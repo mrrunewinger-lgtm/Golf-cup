@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="no"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123e2a"><title>Purra Golf Cup 1.6</title>
+<html lang="no"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123e2a"><title>Purra Golf Cup 2.0</title>
 <link rel="apple-touch-icon" sizes="180x180" href="./purra-icon.png">
 <link rel="icon" type="image/png" href="./purra-icon.png">
 <meta name="apple-mobile-web-app-title" content="Purra Golf Cup">
@@ -47,8 +47,19 @@ body:not(.editing) [data-edit]{display:none!important}body:not(.editing) .round-
 }
 </script><main>
 <div class="panel turneringsvalg"><div class="row"><label><select id="tournament" aria-label="Turnering" onchange="switchTournament(this.value)"></select></label><button data-edit onclick="newTournament()">Ny turnering</button><button data-edit onclick="renameTournament()">Endre navn</button><button data-edit class="danger" onclick="removeTournament()">Slett turnering</button></div></div>
-<nav><button id="tab-stand" class="active" onclick="tab('stand')">Resultater</button><button id="tab-rounds" onclick="tab('rounds')">Alle runder</button><button data-edit id="tab-players" onclick="tab('players')">Spillere</button></nav>
+<nav><button id="tab-stand" class="active" onclick="tab('stand')">Resultater</button><button id="tab-rounds" onclick="tab('rounds')">Alle runder</button><button id="tab-stableford" onclick="tab('stableford')">Stableford</button><button data-edit id="tab-players" onclick="tab('players')">Spillere</button></nav>
 <section id="stand"><div data-edit class="panel"><h3>Registrer runde</h3><div class="row"><label>Spiller<select id="who" style="width:100%;padding:10px;font-size:16px"></select></label><label>Brutto slag<input id="gross" type="number" min="0" step="1" inputmode="numeric" placeholder="Slag"></label><button onclick="addRound()">Lagre</button></div><p class="note">0 slag kan lagres, men teller aldri blant de fire beste rundene. Netto = brutto − fast handicap.</p></div><div class="panel resultat-panel"><h3 class="resultat-tittel">Stilling</h3><div class="scroll"><table><thead><tr><th scope="col" aria-label="Plassering"></th><th>Spiller</th><th>HCP</th><th>Runder</th><th>Netto hittil</th><th>4 beste netto</th></tr></thead><tbody id="board"></tbody></table></div></div></section>
+<section id="stableford" class="hidden"><div class="panel">
+<h2>Stableford</h2><p>Høyest poengsum vinner. På hvert hull får du 2 poeng for netto par, 3 for netto birdie og 1 for netto bogey. To over netto par eller et plukket hull gir 0 poeng.</p>
+<h3>Prøv et hull</h3><p>Finn spillehandicapet for banen og utslagsstedet i slopetabellen, og ta hensyn til eventuell handicapgodtgjørelse. Bruk hullets par og indeks fra scorekortet.</p>
+<form id="sfForm" oninput="scoreStableford()" onsubmit="return false"><div class="row">
+<label>Spillehandicap (18 hull)<input name="hcp" type="number" step="1" required value="19"></label>
+<label>Par<input name="par" type="number" min="1" required value="4"></label>
+<label>Hullindeks<input name="si" type="number" min="1" max="18" required value="1"></label>
+<label>Bruttoslag<input name="gross" type="number" min="0" required value="6"></label></div>
+<p class="note">Bruk 0 for plukket hull og negativt tall for plusshandicap.</p><p><strong><output id="sfResult" aria-live="polite"></output></strong></p></form>
+<p>Eksemplet starter med 19 mottatte slag. Da får du ett ekstra slag på alle hull og to på hullet med indeks 1.</p>
+<p><a href="https://www.randa.org/rog/the-rules-of-golf/rule-21">Stableford-reglene hos R&amp;A</a></p><small>Purra Golf Cup 2.0</small></div></section>
 <section id="rounds" class="hidden"><div class="panel resultat-panel"><h3 class="resultat-tittel">Alle spilte runder</h3><div class="scroll"><table><thead id="roundHead"></thead><tbody id="roundBody"></tbody></table></div></div></section>
 <section data-edit id="players" class="hidden"><div class="panel"><h3>Administrer spillere</h3><p class="note">Navn kan være opptil 10 tegn. Endring av handicap beregner alle nettoscorer på nytt.</p><div id="playerRows"></div><div class="row"><label>Nytt navn<input id="newName" maxlength="10" placeholder="Navn"></label><label>HCP<input id="newHcp" type="number" step="0.1" value="0" inputmode="decimal"></label><button onclick="addPlayer()">Legg til</button></div></div></section>
 <div class="panel" id="backupPanel" hidden><div class="row"><button onclick="exportData()">Eksporter sikkerhetskopi</button><label data-edit style="flex:1">Importer sikkerhetskopi<input type="file" accept="application/json" onchange="importData(event)"></label></div><p class="note">Eksport lagrer en kopi av turneringene som vises.</p></div>
@@ -226,7 +237,21 @@ function valid(p){return p.rounds.map((g,i)=>({g:Number(g),i,net:Number(g)-Numbe
 function best(p){return valid(p).slice(0,4)}
 function score(p){return best(p).length===4?best(p).reduce((s,r)=>s+r.net,0):null}
 function fmt(n){return Number.isInteger(n)?String(n):n.toFixed(1)}
-function tab(t){for(const id of ['stand','rounds','players']){document.getElementById(id).classList.toggle('hidden',id!==t);document.getElementById('tab-'+id).classList.toggle('active',id===t)}}
+function scoreStableford() {
+  const form = document.getElementById('sfForm');
+  const result = document.getElementById('sfResult');
+  if (!form.checkValidity()) {
+    result.textContent = 'Fyll ut alle fire feltene med gyldige heltall.';
+    return;
+  }
+  const [hcp, par, index, gross] = ['hcp','par','si','gross'].map(name => form.elements[name].valueAsNumber);
+  const strokes = Math.floor((hcp + 18 - index) / 18);
+  const net = gross - strokes;
+  const points = Math.max(0, 2 + par - net);
+  result.textContent = gross === 0 ? 'Plukket hull · 0 poeng' : 'Handicapslag: ' + strokes + ' · Netto: ' + net + ' · ' + points + ' poeng';
+}
+scoreStableford();
+function tab(t){for(const id of ['stand','rounds','stableford','players']){document.getElementById(id).classList.toggle('hidden',id!==t);document.getElementById('tab-'+id).classList.toggle('active',id===t)}}
 function addRound(){let p=activeTournament().players.find(x=>x.id===document.getElementById('who').value),raw=document.getElementById('gross').value.trim(),n=Number(raw);if(!p||raw===''||!Number.isInteger(n)||n<0){alert('Skriv inn et gyldig antall slag (0 eller mer).');return}if(p.rounds.length>=10){alert('Denne spilleren har allerede 10 runder.');return}p.rounds.push(n);document.getElementById('gross').value='';save()}
 function addPlayer(){let name=document.getElementById('newName').value.trim().slice(0,10),hcp=Number(document.getElementById('newHcp').value);if(!name||!Number.isFinite(hcp)){alert('Oppgi navn og gyldig handicap.');return}activeTournament().players.push({id:crypto.randomUUID(),name,hcp,rounds:[]});document.getElementById('newName').value='';save()}
 function updatePlayer(id){let p=activeTournament().players.find(x=>x.id===id),name=document.getElementById('n'+id).value.trim().slice(0,10),hcp=Number(document.getElementById('h'+id).value);if(!name||!Number.isFinite(hcp)){alert('Ugyldig navn eller handicap.');return}p.name=name;p.hcp=hcp;save()}
@@ -251,7 +276,7 @@ document.getElementById('board').innerHTML=sorted.map(({p,total,count})=>{
 return `<tr><td>${s===null?'':rank}</td><td class="name" title="${esc(p.name)}">${esc(p.name)}</td><td>${fmt(Number(p.hcp))}</td><td>${p.rounds.length}/10</td><td>${count?fmt(total)+' ('+count+'/4)':'– (0/4)'}</td><td>${s===null?'– ('+count+'/4)':fmt(s)}</td></tr>`}).join('');
 document.getElementById('roundHead').innerHTML='<tr><th>Spiller</th>'+Array.from({length:10},(_,i)=>'<th>R'+(i+1)+'</th>').join('')+'</tr>';document.getElementById('roundBody').innerHTML=activeTournament().players.map(p=>{let indices=new Set(best(p).map(r=>r.i));return `<tr><td class="name" title="${esc(p.name)}">${esc(p.name)}</td>`+Array.from({length:10},(_,i)=>`<td class="${indices.has(i)?'best':''}">${i<p.rounds.length?`<button class="round-btn" onclick="editRound('${p.id}',${i})">${p.rounds[i]}<span class="round-net">${Number(p.rounds[i])>0?'Netto '+fmt(Number(p.rounds[i])-Number(p.hcp)):'Ikke tellende'}</span></button>`:'–'}</td>`).join('')+'</tr>'}).join('');
 document.getElementById('playerRows').innerHTML=activeTournament().players.map(p=>`<div class="player"><input id="n${p.id}" maxlength="10" aria-label="Navn" value="${esc(p.name)}"><input id="h${p.id}" type="number" step="0.1" aria-label="Handicap" value="${Number(p.hcp)}"><button onclick="updatePlayer('${p.id}')">Lagre</button><button class="danger" onclick="removePlayer('${p.id}')">Slett</button></div>`).join('')}
-function exportData(){let blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='purra-golf-cup-1.6-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function exportData(){let blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='purra-golf-cup-2.0-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 function validPlayers(players) {
   return Array.isArray(players) && players.every(player =>
     player && typeof player.id === 'string' && /^[a-zA-Z0-9_-]+$/.test(player.id) &&
