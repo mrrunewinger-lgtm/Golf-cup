@@ -1,1 +1,311 @@
-<!doctype html><html lang="no"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#103b29"><link rel="apple-touch-icon" href="purra-icon.png"><title>Purra Golf Cup 2.0 TEST</title><style>*{box-sizing:border-box}body{margin:0;background:#103b29;color:#f6f0dd;font:16px system-ui;display:flex;flex-direction:column;height:100vh;height:100dvh}header{text-align:center;padding:10px}h1{font-size:clamp(22px,7vw,36px);margin:0}nav{display:flex;gap:8px;padding:8px}button{flex:1;padding:12px;border:0;border-radius:8px;background:#e9e2ca;color:#123b29;font:700 16px system-ui}button[aria-pressed=true]{background:#9acb83}iframe{border:0;width:100%;flex:1;min-height:0}iframe[hidden]{display:none}small{display:block}</style></head><body><header><h1>Purra Golf Cup 2.0</h1><small>TEST · Stableford med manuell baneinfo</small></header><nav><button id="winter" aria-pressed="true">Vintercup</button><button id="stable" aria-pressed="false">Stableford</button></nav><iframe id="w" title="Vintercup" src="index.html"></iframe><iframe id="s" title="Stableford" src="stableford-test.html" hidden></iframe><script>const w=document.getElementById('w'),s=document.getElementById('s'),a=document.getElementById('winter'),b=document.getElementById('stable');function show(stable){w.hidden=stable;s.hidden=!stable;a.setAttribute('aria-pressed',String(!stable));b.setAttribute('aria-pressed',String(stable))}a.onclick=()=>show(false);b.onclick=()=>show(true);</script></body></html>
+<!doctype html>
+<html lang="no"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123e2a"><title>Purra Golf Cup 2.0 TEST</title>
+<link rel="apple-touch-icon" sizes="180x180" href="./purra-icon.png">
+<link rel="icon" type="image/png" href="./purra-icon.png">
+<meta name="apple-mobile-web-app-title" content="Purra Golf Cup">
+<style>:root{font-family:system-ui,-apple-system,sans-serif;color:#f6f0dd;background:#103b29}*{box-sizing:border-box}body{margin:0}header{background:#09291d;padding:16px;text-align:center}header h1{display:flex;align-items:center;gap:8px;max-width:826px;margin:0 auto;white-space:nowrap;line-height:1.1}header h1 img{flex:none}header h1 span{display:block}small{color:#d5dbc9}main{max-width:850px;margin:auto;padding:12px}nav{display:flex;gap:6px;margin:12px 0}button{border:0;border-radius:8px;padding:11px 12px;background:#e9e2ca;color:#123b29;font-weight:700;cursor:pointer}button.active{background:#9acb83}button.danger{background:#f3c4b8}input{padding:10px;border-radius:6px;border:1px solid #9ab5a1;background:#fffdf3;color:#122d20;min-width:0;width:100%;font-size:16px}#tournament{width:100%;padding:10px;font-size:16px}.panel{background:#195137;border:1px solid #4c785a;border-radius:12px;padding:12px;margin-bottom:12px}.row{display:flex;gap:8px;align-items:end;flex-wrap:wrap}.row label{flex:1;min-width:95px;font-size:13px}.row button{align-self:end}.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}th,td{border-bottom:1px solid #52745c;padding:9px 6px;text-align:center;white-space:nowrap}th:first-child,td:first-child{text-align:left}th{color:#f8e7b7}td.name{font-weight:700;max-width:115px;overflow:hidden;text-overflow:ellipsis}.muted{opacity:.75}.best{background:#2e7650}.round-net{display:block;font-size:12px;color:#145a30;margin-top:3px}#board td:nth-child(5),#board td:nth-child(6){color:#a4f5ae}.round-btn{min-width:48px;padding:5px 7px}.hidden{display:none}.note{font-size:12px;color:#d9e4d3}.player{display:grid;grid-template-columns:minmax(100px,1fr) 80px auto auto;gap:6px;align-items:center;margin:8px 0}.player input{font-size:16px}.player button{padding:10px 8px}@media(max-width:400px){main{padding:8px}.player{grid-template-columns:minmax(90px,1fr) 65px auto auto}.player button{font-size:12px;padding:10px 6px}th,td{padding:8px 4px}}
+#rounds th:first-child, #rounds td.name {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: #195137;
+  box-shadow: 1px 0 #52745c;
+}
+body:not(.editing) [data-edit]{display:none!important}body:not(.editing) .round-btn{pointer-events:none} [hidden]{display:none!important}
+.resultat-panel { padding-top: 6px; }
+.resultat-tittel { font-size: 1.375rem; text-align: center; margin: 0; line-height: 1.2; }
+#tab-stand, #tab-rounds { box-sizing: border-box; width: 7rem; padding: 8px 9px; align-self: stretch; }
+#syncStatus { margin: 0 0 6px; }
+#syncStatus:empty { margin: 0; }
+.admin-actions { display: grid; grid-template-columns: minmax(0, 1fr) auto auto minmax(0, 1fr); align-items: center; gap: 6px; }
+.admin-actions #reload { grid-area: 1 / 1; justify-self: start; }
+.admin-actions [aria-controls="app-docs"] { grid-area: 1 / 2; }
+.admin-actions [aria-controls="app-link"] { grid-area: 1 / 3; }
+.admin-actions button { padding-inline: clamp(4px, 1.4vw, 12px); }
+.admin-actions #login { grid-area: 1 / 4; justify-self: end; }
+.admin-actions :is(#publish, #original, #pending) { grid-column: 1 / -1; justify-self: start; }
+#stand .resultat-tittel { font-size: 1.5rem; }
+#stand .resultat-panel table { font-size: 1rem; }
+.turneringsvalg { padding-block: 18px; }
+#tournament { min-height: 3.5rem; padding: 18px 16px; }
+#stand th:nth-child(2), #board .name { text-align: left; }
+#tab-stable{flex:1} nav{flex-wrap:wrap} #tab-stand,#tab-rounds{flex:1;width:auto} #stable iframe{width:100%;height:80vh;border:0;border-radius:8px} </style></head>
+<body><header><h1><img src="./purra-icon.png" width="30" height="30" alt="" style="vertical-align:middle;border-radius:6px"><span>Purra Golf Cup</span></h1></header>
+<script>
+{
+  const heading = document.querySelector('header h1');
+  const title = heading.querySelector('span');
+  function fitTitle() {
+    const available = heading.clientWidth - heading.querySelector('img').offsetWidth - 8;
+    title.style.fontSize = '64px';
+    const width = title.getBoundingClientRect().width;
+    if (width && available > 0) title.style.fontSize = Math.floor(64 * available / width) + 'px';
+  }
+  fitTitle();
+  window.addEventListener('resize', fitTitle);
+  document.fonts.ready.then(fitTitle);
+}
+</script><main>
+<div class="panel turneringsvalg"><div class="row"><label><select id="tournament" aria-label="Turnering" onchange="switchTournament(this.value)"></select></label><button data-edit onclick="newTournament()">Ny turnering</button><button data-edit onclick="renameTournament()">Endre navn</button><button data-edit class="danger" onclick="removeTournament()">Slett turnering</button></div></div>
+<nav><button id="tab-stand" class="active" onclick="tab('stand')">Resultater</button><button id="tab-rounds" onclick="tab('rounds')">Alle runder</button><button id="tab-stable" onclick="tab('stable')">Stableford</button><button data-edit id="tab-players" onclick="tab('players')">Spillere</button></nav>
+<section id="stand"><div data-edit class="panel"><h3>Registrer runde</h3><div class="row"><label>Spiller<select id="who" style="width:100%;padding:10px;font-size:16px"></select></label><label>Brutto slag<input id="gross" type="number" min="0" step="1" inputmode="numeric" placeholder="Slag"></label><button onclick="addRound()">Lagre</button></div><p class="note">0 slag kan lagres, men teller aldri blant de fire beste rundene. Netto = brutto − fast handicap.</p></div><div class="panel resultat-panel"><h3 class="resultat-tittel">Stilling</h3><div class="scroll"><table><thead><tr><th scope="col" aria-label="Plassering"></th><th>Spiller</th><th>HCP</th><th>Runder</th><th>Netto hittil</th><th>4 beste netto</th></tr></thead><tbody id="board"></tbody></table></div></div></section>
+<section id="rounds" class="hidden"><div class="panel resultat-panel"><h3 class="resultat-tittel">Alle spilte runder</h3><div class="scroll"><table><thead id="roundHead"></thead><tbody id="roundBody"></tbody></table></div></div></section>
+<section id="stable" class="hidden"><p class="note">TEST – manuell baneinformasjon, lokal lagring.</p><iframe title="Stableford" src="stableford-test.html"></iframe></section><section data-edit id="players" class="hidden"><div class="panel"><h3>Administrer spillere</h3><p class="note">Navn kan være opptil 10 tegn. Endring av handicap beregner alle nettoscorer på nytt.</p><div id="playerRows"></div><div class="row"><label>Nytt navn<input id="newName" maxlength="10" placeholder="Navn"></label><label>HCP<input id="newHcp" type="number" step="0.1" value="0" inputmode="decimal"></label><button onclick="addPlayer()">Legg til</button></div></div></section>
+<div class="panel" id="backupPanel" hidden><div class="row"><button onclick="exportData()">Eksporter sikkerhetskopi</button><label data-edit style="flex:1">Importer sikkerhetskopi<input type="file" accept="application/json" onchange="importData(event)"></label></div><p class="note">Eksport lagrer en kopi av turneringene som vises.</p></div>
+<div class="panel"><p id="syncStatus" role="status">Henter turneringer …</p><div class="admin-actions"><button id="reload" onclick="refreshCup()">Oppdater</button> <button type="button" aria-label="Dok. – appdokumentasjon" aria-expanded="false" aria-controls="app-docs" onclick="const guide=document.getElementById('app-docs'); guide.hidden=!guide.hidden; this.setAttribute('aria-expanded', String(!guide.hidden))">Dok.</button> <button type="button" aria-controls="app-link" aria-expanded="false" onclick="const panel=document.getElementById('app-link'); panel.hidden=!panel.hidden; this.setAttribute('aria-expanded', String(!panel.hidden))">Lenke</button> <button hidden id="publish" onclick="publishCup()">Overfør til D1</button> <button hidden id="original" onclick="downloadLocal('purra-before-d1','purra-for-d1.json')">Last ned kopi fra før overføring</button> <button hidden id="pending" onclick="downloadLocal(pendingKey,'purra-ulagret.json')">Last ned ulagret endring</button> <button id="login" aria-controls="credentials" aria-expanded="false" disabled onclick="loginCup()">Admin login</button></div><p id="app-link" hidden><a href="https://mrrunewinger-lgtm.github.io/Golf-cup/cup-2.html" style="overflow-wrap:anywhere">https://mrrunewinger-lgtm.github.io/Golf-cup/cup-2.html</a></p><form hidden id="credentials" onsubmit="authenticate(event)"><label>Administratorpassord <input id="secret" type="password" required autocomplete="current-password"></label><button>Logg inn</button></form></div>
+<footer>
+<div id="app-docs" class="panel" hidden>
+<h3>Resultater og runder</h3>
+<p>Velg turnering øverst. Under «Resultater» ser du netto hittil fra første gyldige runde. Nettoscoren er brutto slag minus spillerens faste handicap. Med 95 slag og handicap 18 blir nettoscoren 77.</p>
+<p>Hver spiller kan registrere opptil ti runder. Etter fire gyldige runder får spilleren en plassering. Lavest sum av de fire beste nettoscorene vinner. Runder med 0 slag vises i oversikten og holdes utenfor beregningen.</p>
+<p>Åpne «Alle runder» for å se brutto og netto per runde. Grønne felt viser rundene som teller. Sveip sidelengs for å se flere runder. Trykk «Oppdater» for å hente siste resultatliste.</p>
+<h3>For administrator</h3>
+<p>Trykk «Admin login» og logg inn. Under «Resultater» velger du spiller, skriver inn brutto slag og trykker «Lagre». For å rette eller slette en runde, trykk på resultatet under «Alle runder».</p>
+<p>Under «Spillere» kan du endre navn og handicap. Endrer du handicap, beregnes også tidligere nettoscorer på nytt. Med «Eksporter sikkerhetskopi» kan du lagre en kopi av turneringene.</p>
+</div>
+</footer>
+</main><script>
+const KEY = 'purra-golf-cup-v16';
+const LEGACY_KEY = 'purra-golf-cup-v14';
+
+function readLocal(key) {
+  return JSON.parse(localStorage.getItem(key));
+}
+
+function firstTournament(players) {
+  const id = crypto.randomUUID();
+  return {activeId: id, tournaments: [{id, name: 'Purra Golf Cup', players}]};
+}
+
+function loadState() {
+  const saved = readLocal(KEY);
+  if (saved) return normalizeBackup(saved);
+  const legacy = readLocal(LEGACY_KEY);
+  if (legacy) return normalizeBackup(legacy);
+  const players = Array.from({length: 8}, (_, index) => ({
+    id: crypto.randomUUID(), name: 'Spiller ' + (index + 1), hcp: 0, rounds: []
+  }));
+  return firstTournament(players);
+}
+
+function activeTournament() {
+  return state.tournaments.find(tournament => tournament.id === state.activeId);
+}
+
+
+const api = 'https://purra-cup-sync.ruwi60.workers.dev/api/state';
+const pendingKey = 'purra-d1-unsent';
+let password = '', revision = null, ready = false, busy = false, shared = false;
+const el = id => document.getElementById(id);
+function message(text) { el('syncStatus').textContent = text; }
+function controls() {
+  el('backupPanel').hidden = !password;
+  const editing = Boolean(password && ready && !busy && shared);
+  document.body.classList.toggle('editing', editing);
+  el('login').disabled = busy || !ready;
+  const open = !el('credentials').hidden;
+  el('login').setAttribute('aria-expanded', String(open));
+  el('login').textContent = password ? 'Logg ut' : open ? 'Lukk innlogging' : 'Admin login';
+  el('publish').hidden = !(password && ready && !shared);
+  el('publish').disabled = busy;
+  el('reload').disabled = busy;
+  el('original').hidden = !localStorage.getItem('purra-before-d1');
+  el('pending').hidden = !localStorage.getItem(pendingKey);
+  el('tournament').disabled = busy;
+}
+function downloadLocal(key, filename) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([localStorage.getItem(key)], {type:'application/json'}));
+  a.download = filename; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+async function refreshCup() {
+  if (busy) return;
+  busy = true; controls();
+  try {
+    const response = await fetch(api, {cache:'no-store'});
+    if (!response.ok) throw Error();
+    const result = await response.json();
+    const selected = state.activeId;
+    shared = result.state !== null;
+    state = shared ? normalizeBackup(result.state) : loadState();
+    if (state.tournaments.some(t=>t.id===selected)) state.activeId=selected;
+    revision = result.revision; ready = true;
+    message(shared ? '' : 'Ingen felles turnering ennå. Åpne appen på administratorens iPhone for å overføre lokale turneringer.');
+    render();
+  } catch { ready = false; message('Kunne ikke hente fra D1. Viser sist åpnede oversikt. Trykk Oppdater.'); }
+  finally { busy = false; controls(); }
+}
+async function loginCup() {
+  if (password) { password=''; el('credentials').hidden=true; controls(); return; }
+  const form = el('credentials');
+  form.hidden = !form.hidden;
+  if (form.hidden) el('secret').value = '';
+  else el('secret').focus();
+  controls();
+}
+async function authenticate(event) {
+  event.preventDefault(); if(busy) return;
+  const value=el('secret').value;
+  busy=true; controls();
+  try {
+    const response=await fetch(api,{method:'POST',headers:{Authorization:'Bearer '+encodeURIComponent(value)}});
+    if (!response.ok) {
+      const detail = await response.json().catch(() => ({}));
+      message(detail.code === 'admin_unconfigured' ? 'ADMIN_PASSWORD mangler i produksjon på purra-cup-sync.' :
+        response.status === 401 ? 'Passordet ble avvist. Bruk administratorpassordet for Golf Cup.' :
+        'Innloggingstjenesten svarte med HTTP ' + response.status + '.');
+      return;
+    }
+    password=value; el('secret').value=''; el('credentials').hidden=true;
+    message(shared?'Administrator er innlogget.':'Kontroller spillerne og rundene før du trykker «Overfør til D1».');
+  } catch { message('Appen fikk ikke kontakt med innloggingstjenesten. Trykk Oppdater og prøv igjen.'); }
+  finally {busy=false;controls();}
+}
+async function save() {
+  if (!password || !ready || busy) return;
+  busy=true; controls();
+  const draft=JSON.stringify(state);
+  try {
+    if (!shared && !localStorage.getItem('purra-before-d1')) localStorage.setItem('purra-before-d1',draft);
+    localStorage.setItem(pendingKey,draft);
+    message('Lagrer i D1 …');
+    const response=await fetch(api,{method:'PUT',headers:{Authorization:'Bearer '+encodeURIComponent(password),'Content-Type':'application/json'},body:JSON.stringify({state,revision})});
+    if(!response.ok) throw Error(response.status===409?'En annen endring er lagret i D1.':'D1 kunne ikke bekrefte lagringen.');
+    revision=(await response.json()).revision; shared=true;
+    localStorage.removeItem(pendingKey);
+    message('Lagret i D1.'); render();
+  } catch(error) {
+    ready=false;
+    message(error.message+' Last ned en kopi av endringen og trykk Oppdater før du fortsetter.');
+  } finally {busy=false;controls();}
+}
+function publishCup() {
+  if(shared || !password || busy || !ready) return;
+  if(confirm('Overføre alle turneringene som vises her til felles resultatliste? Spillernavn, handicap og runder blir synlige via applenken.')) save();
+}
+
+
+function switchTournament(id) {
+  if (!state.tournaments.some(tournament => tournament.id === id)) return;
+  state.activeId = id;
+  document.getElementById('gross').value = '';
+  render();
+}
+
+function newTournament() {
+  const name = prompt('Navn på ny turnering (gjerne med årstall)')?.trim();
+  if (!name) return;
+  const players = activeTournament().players.map(({name, hcp}) => ({
+    id: crypto.randomUUID(), name, hcp, rounds: []
+  }));
+  const id = crypto.randomUUID();
+  state.tournaments.push({id, name, players});
+  state.activeId = id;
+  save();
+}
+
+function removeTournament() {
+  const current = activeTournament();
+  const remaining = state.tournaments.filter(t => t.id !== current.id);
+  const last = remaining.length === 0;
+  if (!confirm('Slette «' + current.name + '» og alle resultatene i turneringen?' + (last ? ' En ny, tom turnering opprettes.' : ''))) return;
+  state = last ? firstTournament([]) : {activeId: remaining[0].id, tournaments: remaining};
+  save();
+}
+
+function renameTournament() {
+  const tournament = activeTournament();
+  const name = prompt('Turneringsnavn', tournament.name)?.trim();
+  if (!name) return;
+  tournament.name = name;
+  save();
+}
+
+function esc(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function valid(p){return p.rounds.map((g,i)=>({g:Number(g),i,net:Number(g)-Number(p.hcp)})).filter(r=>Number.isFinite(r.g)&&r.g>0).sort((a,b)=>a.net-b.net||a.i-b.i)}
+function best(p){return valid(p).slice(0,4)}
+function score(p){return best(p).length===4?best(p).reduce((s,r)=>s+r.net,0):null}
+function fmt(n){return Number.isInteger(n)?String(n):n.toFixed(1)}
+function tab(t){for(const id of ['stand','rounds','stable','players']){document.getElementById(id).classList.toggle('hidden',id!==t);document.getElementById('tab-'+id).classList.toggle('active',id===t)}}
+function addRound(){let p=activeTournament().players.find(x=>x.id===document.getElementById('who').value),raw=document.getElementById('gross').value.trim(),n=Number(raw);if(!p||raw===''||!Number.isInteger(n)||n<0){alert('Skriv inn et gyldig antall slag (0 eller mer).');return}if(p.rounds.length>=10){alert('Denne spilleren har allerede 10 runder.');return}p.rounds.push(n);document.getElementById('gross').value='';save()}
+function addPlayer(){let name=document.getElementById('newName').value.trim().slice(0,10),hcp=Number(document.getElementById('newHcp').value);if(!name||!Number.isFinite(hcp)){alert('Oppgi navn og gyldig handicap.');return}activeTournament().players.push({id:crypto.randomUUID(),name,hcp,rounds:[]});document.getElementById('newName').value='';save()}
+function updatePlayer(id){let p=activeTournament().players.find(x=>x.id===id),name=document.getElementById('n'+id).value.trim().slice(0,10),hcp=Number(document.getElementById('h'+id).value);if(!name||!Number.isFinite(hcp)){alert('Ugyldig navn eller handicap.');return}p.name=name;p.hcp=hcp;save()}
+function removePlayer(id){let p=activeTournament().players.find(x=>x.id===id);if(confirm('Slette '+p.name+' og alle rundene?')){activeTournament().players=activeTournament().players.filter(x=>x.id!==id);save()}}
+function editRound(id,i){if(!password||busy||!ready||!shared)return;let p=activeTournament().players.find(x=>x.id===id),raw=prompt('Brutto slag for runde '+(i+1)+' (skriv SLETT for å fjerne)',p.rounds[i]);if(raw===null)return;if(raw.trim().toUpperCase()==='SLETT'){if(confirm('Slette runden?')){p.rounds.splice(i,1);save()}return}let n=Number(raw);if(raw.trim()===''||!Number.isInteger(n)||n<0){alert('Ugyldig antall slag');return}p.rounds[i]=n;save()}
+function render(){const select = document.getElementById('tournament');
+select.innerHTML = state.tournaments.map(t => `<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('');
+select.value = state.activeId;
+let who=document.getElementById('who'),old=who.value;who.innerHTML=activeTournament().players.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');if(activeTournament().players.some(p=>p.id===old))who.value=old;
+let sorted=activeTournament().players.map(p=>{
+  const rounds=best(p);
+  const total=rounds.length?rounds.reduce((sum,r)=>sum+r.net,0):null;
+  return {p,total,count:rounds.length};
+}).sort((a,b)=>(a.total??Infinity)-(b.total??Infinity)||a.p.name.localeCompare(b.p.name,'no'));
+let prev=null,rank=0,qualified=0;
+document.getElementById('board').innerHTML=sorted.map(({p,total,count})=>{
+  const s=count===4?total:null;
+  if(s!==null){
+    qualified++;
+    if(s!==prev){rank=qualified;prev=s}
+  }
+return `<tr><td>${s===null?'':rank}</td><td class="name" title="${esc(p.name)}">${esc(p.name)}</td><td>${fmt(Number(p.hcp))}</td><td>${p.rounds.length}/10</td><td>${count?fmt(total)+' ('+count+'/4)':'– (0/4)'}</td><td>${s===null?'– ('+count+'/4)':fmt(s)}</td></tr>`}).join('');
+document.getElementById('roundHead').innerHTML='<tr><th>Spiller</th>'+Array.from({length:10},(_,i)=>'<th>R'+(i+1)+'</th>').join('')+'</tr>';document.getElementById('roundBody').innerHTML=activeTournament().players.map(p=>{let indices=new Set(best(p).map(r=>r.i));return `<tr><td class="name" title="${esc(p.name)}">${esc(p.name)}</td>`+Array.from({length:10},(_,i)=>`<td class="${indices.has(i)?'best':''}">${i<p.rounds.length?`<button class="round-btn" onclick="editRound('${p.id}',${i})">${p.rounds[i]}<span class="round-net">${Number(p.rounds[i])>0?'Netto '+fmt(Number(p.rounds[i])-Number(p.hcp)):'Ikke tellende'}</span></button>`:'–'}</td>`).join('')+'</tr>'}).join('');
+document.getElementById('playerRows').innerHTML=activeTournament().players.map(p=>`<div class="player"><input id="n${p.id}" maxlength="10" aria-label="Navn" value="${esc(p.name)}"><input id="h${p.id}" type="number" step="0.1" aria-label="Handicap" value="${Number(p.hcp)}"><button onclick="updatePlayer('${p.id}')">Lagre</button><button class="danger" onclick="removePlayer('${p.id}')">Slett</button></div>`).join('')}
+function exportData(){let blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='purra-golf-cup-1.6-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function validPlayers(players) {
+  return Array.isArray(players) && players.every(player =>
+    player && typeof player.id === 'string' && /^[a-zA-Z0-9_-]+$/.test(player.id) &&
+    typeof player.name === 'string' && Number.isFinite(Number(player.hcp)) &&
+    Array.isArray(player.rounds) && player.rounds.length <= 10 &&
+    player.rounds.every(strokes => Number.isInteger(strokes) && strokes >= 0)
+  ) && new Set(players.map(player => player.id)).size === players.length;
+}
+
+function normalizeBackup(data) {
+  if (data && validPlayers(data.players)) return firstTournament(data.players);
+  const tournaments = data?.tournaments;
+  if (!Array.isArray(tournaments) || !tournaments.length ||
+      !tournaments.every(tournament => tournament && typeof tournament.id === 'string' &&
+        tournament.id && typeof tournament.name === 'string' && tournament.name.trim() &&
+        validPlayers(tournament.players)) ||
+      new Set(tournaments.map(tournament => tournament.id)).size !== tournaments.length ||
+      !tournaments.some(tournament => tournament.id === data.activeId)) {
+    throw new Error('Ugyldig sikkerhetskopi');
+  }
+  return {activeId: data.activeId, tournaments};
+}
+
+async function importData(event) {
+  const input = event.target;
+  const file = input.files[0];
+  if (!file) return;
+  try {
+    const data = normalizeBackup(JSON.parse(await file.text()));
+    if (confirm('Erstatte alle felles turneringer med sikkerhetskopien?')) {
+      const previous = state;
+      state = data;
+      try {
+        save();
+      } catch (error) {
+        state = previous;
+        throw error;
+      }
+    }
+  } catch {
+    alert('Kunne ikke importere sikkerhetskopien.');
+  } finally {
+    input.value = '';
+  }
+}
+
+let state;
+try {
+  state = loadState();
+  render();
+  refreshCup();
+  window.addEventListener('focus',()=>{if(!password && ready) refreshCup();});
+} catch {
+  document.querySelector('main').textContent =
+    'Kunne ikke laste de lokale dataene. Åpne appen på nytt for å prøve igjen.';
+}
+</script></body></html>
