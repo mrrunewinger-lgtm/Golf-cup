@@ -35,7 +35,9 @@ body:not(.editing) [data-edit]{display:none!important}body:not(.editing) .round-
 #sfMultiCard .hole-score input{border:0;background:transparent;text-align:center;padding:10px 2px;color:#122d20}
 #sfMultiCard .hole-score output{font-size:12px;color:#22623c;font-weight:600}
 #sfMultiCard .stroke-dots{display:block;height:1rem;line-height:1rem;font-size:12px;letter-spacing:1px;color:#a4f5ae;text-align:center;white-space:nowrap}
-#sfMultiCard th:first-child,#sfMultiCard td:first-child{position:sticky;left:0;background:#195137;z-index:1} #sfMultiPlayers label{display:inline-block;margin:5px} #sfMultiPlayers input[type=number]{width:115px;display:block} nav{flex-wrap:wrap} nav button{flex:1;min-width:0} #rounds td.name{max-width:none;overflow:visible}</style></head>
+#sfMultiCard th:first-child,#sfMultiCard td:first-child{position:sticky;left:0;background:#195137;z-index:1} #sfMultiPlayers label{display:inline-block;margin:5px} #sfMultiPlayers input[type=number]{width:115px;display:block} nav{flex-wrap:wrap} nav button{flex:1;min-width:0} #rounds td.name{max-width:none;overflow:visible}.tournament-actions { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin-top:8px; }
+.tournament-actions button { min-width:0; padding-inline:4px; white-space:normal; }
+</style></head>
 <body><header><h1><img src="../purra-icon.png" width="30" height="30" alt="" style="vertical-align:middle;border-radius:6px"><span>Purra Golf Cup</span></h1></header>
 <script>
 {
@@ -52,7 +54,7 @@ body:not(.editing) [data-edit]{display:none!important}body:not(.editing) .round-
   document.fonts.ready.then(fitTitle);
 }
 </script><main>
-<div class="panel turneringsvalg"><div class="row"><label><select id="tournament" aria-label="Turnering" onchange="switchTournament(this.value)"></select></label><button data-edit onclick="newTournament()">Ny turnering</button><button data-edit onclick="renameTournament()">Endre navn</button><button data-edit class="danger" onclick="removeTournament()">Slett turnering</button></div></div>
+<div class="panel turneringsvalg"><label><select id="tournament" aria-label="Turnering" onchange="switchTournament(this.value)"></select></label><div class="tournament-actions" data-edit><button data-edit class="danger" onclick="removeTournament()">Slett turnering</button><button data-edit onclick="newTournament()">Ny turnering</button><button data-edit onclick="renameTournament()">Endre navn</button></div></div>
 <nav><button id="tab-stand" class="active" onclick="tab('stand')">Resultater</button><button id="tab-rounds" onclick="tab('rounds')">Alle runder</button><button data-edit id="tab-players" onclick="tab('players')">Spillere</button><button id="tab-stableford" onclick="tab('stableford');sfPlayers()">Stableford</button></nav>
 <section id="stand"><div data-edit class="panel"><h3>Registrer runde</h3><div class="row"><label>Spiller<select id="who" style="width:100%;padding:10px;font-size:16px"></select></label><label>Brutto slag<input id="gross" type="number" min="0" step="1" inputmode="numeric" placeholder="Slag"></label><button onclick="addRound()">Lagre</button></div><p class="note">0 slag kan lagres, men teller aldri blant de fire beste rundene. Netto = brutto − avrundet fast handicap.</p></div><div class="panel resultat-panel"><h3 class="resultat-tittel">Stilling</h3><div class="scroll"><table><thead><tr><th scope="col" aria-label="Plassering"></th><th>Spiller</th><th>Tildelte slag</th><th>Brutto</th><th>Netto</th></tr></thead><tbody id="board"></tbody></table></div></div></section>
 <section id="rounds" class="hidden"><div class="panel resultat-panel"><h3 class="resultat-tittel">Alle spilte runder</h3><div class="scroll"><table><thead id="roundHead"></thead><tbody id="roundBody"></tbody></table></div></div></section>
