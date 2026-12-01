@@ -62,9 +62,41 @@ async function cupApi(request, env) {
   } catch { return reply({},503); }
 }
 
+async function stablefordApi(request, env) {
+  const origin = request.headers.get('Origin');
+  const cors = {...headers, Vary:'Origin'};
+  if (origins.has(origin)) cors['Access-Control-Allow-Origin'] = origin;
+  const reply = (data,status=200) => Response.json(data,{status,headers:cors});
+  if (request.method === 'OPTIONS') return new Response(null,{status:204,headers:{
+    ...cors,'Access-Control-Allow-Headers':'Authorization, Content-Type','Access-Control-Allow-Methods':'GET, PUT, OPTIONS'
+  }});
+  if (!['GET','PUT'].includes(request.method)) return reply({},405);
+  try {
+    if (request.method === 'PUT' && (!env.ADMIN_PASSWORD || request.headers.get('Authorization') !== 'Bearer '+encodeURIComponent(env.ADMIN_PASSWORD))) return reply({},401);
+    await env.DB.prepare('CREATE TABLE IF NOT EXISTS stableford_rounds (id TEXT PRIMARY KEY, data TEXT NOT NULL)').run();
+    if (request.method === 'GET') {
+      const {results} = await env.DB.prepare('SELECT data FROM stableford_rounds ORDER BY rowid DESC').all();
+      return reply({rounds:results.map(row=>JSON.parse(row.data))});
+    }
+    const raw = await request.text();
+    if (raw.length > 200000) return reply({},413);
+    let rounds;
+    try { rounds = JSON.parse(raw).rounds; } catch { return reply({},400); }
+    if (!Array.isArray(rounds) || !rounds.length || rounds.length>50 || rounds.some(r=>
+      !r || typeof r.id!=='string' || !/^[a-f0-9-]{36}$/.test(r.id) ||
+      typeof r.name!=='string' || !r.name.trim() || typeof r.course!=='string' ||
+      typeof r.tee!=='string' || !Number.isInteger(r.points) || r.played!==18 ||
+      !Array.isArray(r.holes) || r.holes.length!==18 || !r.holes.every(h=>h && Number.isInteger(h.g) && h.g>=0)
+    )) return reply({},400);
+    await env.DB.batch(rounds.map(r=>env.DB.prepare('INSERT INTO stableford_rounds(id,data) VALUES(?,?) ON CONFLICT(id) DO NOTHING').bind(r.id,JSON.stringify(r))));
+    return reply({saved:true});
+  } catch {return reply({},503);}
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === '/api/stableford') return stablefordApi(request,env);
     if (url.pathname === '/api/state') return cupApi(request, env);
     try {
       if (request.method === "GET" && url.pathname === "/health") {
