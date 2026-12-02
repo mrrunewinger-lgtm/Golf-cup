@@ -38,19 +38,18 @@ body:not(.editing) [data-edit]{display:none!important}body:not(.editing) .round-
 #sfMultiCard tbody td:first-child{line-height:26px}
 #sfMultiCard input{box-sizing:border-box;height:26px;padding:1px;text-align:center;font-size:16px;appearance:textfield}
 #sfMultiCard input::-webkit-inner-spin-button{appearance:none}
-#sfMultiCard tbody td:nth-child(2) input,#sfMultiCard tbody td:nth-child(3) input{width:32px;background:#dce6ee;color:#203547;border:0;border-radius:3px;font-weight:600}
-#sfMultiCard thead th:nth-child(2),#sfMultiCard thead th:nth-child(3){background:#dce6ee;color:#203547}
+#sfMultiCard tbody td:nth-child(2) input,#sfMultiCard tbody td:nth-child(3) input{width:32px;background:transparent;color:inherit;border:0;border-radius:3px;font-weight:600}
 #sfMultiCard .hole-score{display:inline-flex;box-sizing:border-box;width:38px;flex-direction:column;align-items:center;background:#fffdf3;border:1px solid #9ab5a1;border-radius:5px}
 #sfMultiCard .hole-score input{width:100%;height:24px;border:0;background:transparent;color:#122d20}
 #sfMultiCard .score-details{display:flex;align-items:center;justify-content:center;gap:2px;box-sizing:border-box;width:100%;border-top:1px solid #9ab5a1;border-radius:0 0 4px 4px;background:#dcefe1;color:#17492e;text-align:center;line-height:14px;font-weight:700;font-variant-numeric:tabular-nums}
 #sfMultiCard .stroke-dots{color:#285b3a;font-size:10px;line-height:12px;overflow-wrap:anywhere;min-width:0}
 #sfMultiCard .stroke-dots:empty{display:none}
-#sfMultiCard{--hole-width:30px;--par-width:36px}
-#sfMultiCard th:first-child,#sfMultiCard td:first-child{position:sticky;left:0;background:#195137;z-index:1}
+#sfMultiCard{--hole-background:#195137;--hole-width:30px;--par-width:36px}
+#sfMultiCard th:first-child,#sfMultiCard td:first-child{position:sticky;left:0;background:var(--hole-background);z-index:1}
 #sfMultiCard :is(thead,tbody) tr>:first-child{box-sizing:border-box;width:var(--hole-width);min-width:var(--hole-width);max-width:var(--hole-width)}
 #sfMultiCard :is(thead,tbody) tr>:nth-child(2){box-sizing:border-box;width:var(--par-width);min-width:var(--par-width);max-width:var(--par-width);left:var(--hole-width)}
 #sfMultiCard :is(thead,tbody) tr>:nth-child(3){left:calc(var(--hole-width) + var(--par-width));box-shadow:2px 0 #83a68e}
-#sfMultiCard :is(thead,tbody) tr>:is(:nth-child(2),:nth-child(3)){position:sticky;background:#dce6ee;color:#203547;z-index:1} #sfMultiPlayers{display:grid;grid-template-columns:minmax(0,1fr) 5.5rem;align-items:center;gap:3px 8px;border:1px solid #83a68e;border-radius:8px;padding:6px 9px;margin:6px 0;font-size:14px}
+#sfMultiCard :is(thead,tbody) tr>:is(:nth-child(2),:nth-child(3)){position:sticky;background:var(--hole-background);z-index:1} #sfMultiPlayers{display:grid;grid-template-columns:minmax(0,1fr) 5.5rem;align-items:center;gap:3px 8px;border:1px solid #83a68e;border-radius:8px;padding:6px 9px;margin:6px 0;font-size:14px}
 #sfMultiPlayers:empty{display:none}
 #sfMultiPlayers label{display:flex;align-items:center;gap:7px;min-width:0;min-height:34px;margin:0;overflow-wrap:anywhere}
 #sfMultiPlayers input[type=checkbox]{flex:none;margin:0}
