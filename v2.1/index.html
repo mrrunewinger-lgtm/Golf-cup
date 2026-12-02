@@ -585,8 +585,8 @@ if (outPar) outPar.textContent = firstNine.every(h => Number.isInteger(h.par) &&
 const rows=multi.flatMap((p,j)=>{if(!p.selected)return [];let ph=p.override!==''?Number(p.override):Math.round(p.hcp*slope/113+cr-par);let ok=valid&&Number.isInteger(ph)&&Math.abs(ph)<=100&&(p.override!==''||(slope>=55&&slope<=155&&cr>0));let gross=0,net=0,points=0,played=0,picked=false;let results=holes.map((h,i)=>{let g=p.scores[i]===''?NaN:Number(p.scores[i]),received=ph>=0?Math.floor(ph/18)+(h.si<=ph%18?1:0):-(Math.floor(-ph/18)+(h.si>18-(-ph%18)?1:0));let pts=ok&&Number.isInteger(g)&&g>=0?(g===0?0:Math.max(0,2+h.par+received-g)):null;if(pts!==null){played++;points+=pts;gross+=g;net+=g-received;if(g===0)picked=true}
 if (i === 8) {
   const cell = sfGet('outScore' + j);
-  if (cell) cell.textContent = 'Brutto ' + (played && !picked ? gross : '–')
-    + '\nPoeng ' + (played ? points : '–');
+  if (cell) cell.textContent = (played && !picked ? gross : '–')
+    + '\n' + (played ? points + 'P' : '–');
 }
 let e=sfGet('mp'+j+'-'+i);if(e)e.textContent=pts===null?'–':pts+'P';let a=sfGet('ma'+j+'-'+i);if(a){
   const label=ok?(received<0?'Avgitte slag: ':'Tildelte slag: ')+Math.abs(received):'Tildelte slag er ukjent';
