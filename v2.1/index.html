@@ -57,6 +57,7 @@ body:not(.editing) [data-edit]{display:none!important}body:not(.editing) .round-
 #sfMultiPlayers strong:last-of-type{text-align:center} nav{flex-wrap:wrap} nav button{flex:1;min-width:0} #rounds td.name{max-width:none;overflow:visible}.tournament-actions { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin-top:8px; }
 .tournament-actions button { min-width:0; padding-inline:4px; white-space:normal; }
 #quickScores{margin:12px 0;padding:10px;min-width:0} .quick-select{display:flex;gap:8px}.quick-select label{min-width:0}.quick-select select{display:block;max-width:100%;font-size:16px}#quickFacts{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;padding:5px 8px;background:#dcefe1;color:#173e29;border-radius:4px;font-size:14px}#quickKeys{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:8px 0}#quickKeys button{margin:0;min-height:44px;touch-action:manipulation}#quickKeys [aria-pressed=true]{outline:3px solid currentColor;outline-offset:-5px}#sfMultiCard tfoot td{font-weight:700;background:#195137;color:white;border-top:1px solid #83a68e}
+#sfMultiCard .out-summary td:first-child{font-size:1.2rem}
 #sfMultiCard .out-summary td{font-weight:700;border-block:2px solid currentColor;white-space:pre-line}
 </style></head>
 <body><header><h1><img src="../purra-icon.png" width="30" height="30" alt="" style="vertical-align:middle;border-radius:6px"><span>Purra Golf Cup</span></h1></header>
@@ -585,7 +586,7 @@ const rows=multi.flatMap((p,j)=>{if(!p.selected)return [];let ph=p.override!==''
 if (i === 8) {
   const cell = sfGet('outScore' + j);
   if (cell) cell.textContent = 'Brutto ' + (played && !picked ? gross : '–')
-    + '\nNetto ' + (played && !picked ? net : '–') + '\nPoeng ' + (played ? points : '–');
+    + '\nPoeng ' + (played ? points : '–');
 }
 let e=sfGet('mp'+j+'-'+i);if(e)e.textContent=pts===null?'–':pts+'P';let a=sfGet('ma'+j+'-'+i);if(a){
   const label=ok?(received<0?'Avgitte slag: ':'Tildelte slag: ')+Math.abs(received):'Tildelte slag er ukjent';
