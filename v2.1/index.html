@@ -29,12 +29,19 @@ body:not(.editing) [data-edit]{display:none!important}body:not(.editing) .round-
 .turneringsvalg { padding-block: 18px; }
 #tournament { min-height: 3.5rem; padding: 18px 16px; }
 #stand th:nth-child(2), #board .name { text-align: left; }
-#sfMultiCard tbody td{vertical-align:top;padding-top:9px}
-#sfMultiCard tbody td:nth-child(-n+3){padding-top:calc(9px + 1rem)}
-#sfMultiCard .hole-score{display:inline-flex;flex-direction:column;align-items:center;vertical-align:top;min-width:58px;background:#fffdf3;border:1px solid #9ab5a1;border-radius:6px;padding-bottom:4px}
-#sfMultiCard .hole-score input{border:0;background:transparent;text-align:center;padding:10px 2px;color:#122d20}
-#sfMultiCard .hole-score output{font-size:12px;color:#22623c;font-weight:600}
-#sfMultiCard .stroke-dots{display:block;height:1rem;line-height:1rem;font-size:12px;letter-spacing:1px;color:#a4f5ae;text-align:center;white-space:nowrap}
+#sfMultiCard{width:max-content;font-size:12px}
+#sfMultiCard th,#sfMultiCard td{padding:2px;text-align:center}
+#sfMultiCard thead th:nth-child(n+4){max-width:50px;white-space:normal;overflow-wrap:anywhere}
+#sfMultiCard tbody td{vertical-align:top}
+#sfMultiCard tbody td:nth-child(-n+3){padding-top:12px}
+#sfMultiCard tbody td:first-child{line-height:26px}
+#sfMultiCard input{box-sizing:border-box;height:26px;padding:1px;text-align:center;font-size:16px;appearance:textfield}
+#sfMultiCard input::-webkit-inner-spin-button{appearance:none}
+#sfMultiCard tbody td:nth-child(2) input,#sfMultiCard tbody td:nth-child(3) input{width:32px}
+#sfMultiCard .hole-score{display:inline-flex;box-sizing:border-box;width:50px;flex-direction:column;align-items:center;background:#fffdf3;border:1px solid #9ab5a1;border-radius:5px}
+#sfMultiCard .hole-score input{width:100%;border:0;background:transparent;color:#122d20}
+#sfMultiCard .hole-score output{line-height:14px;color:#22623c;font-weight:600}
+#sfMultiCard .stroke-dots{display:block;height:10px;line-height:10px;font-size:10px;letter-spacing:1px;color:#a4f5ae;text-align:center}
 #sfMultiCard th:first-child,#sfMultiCard td:first-child{position:sticky;left:0;background:#195137;z-index:1} #sfMultiPlayers{display:grid;grid-template-columns:minmax(0,1fr) 5.5rem;align-items:center;gap:3px 8px;border:1px solid #83a68e;border-radius:8px;padding:6px 9px;margin:6px 0;font-size:14px}
 #sfMultiPlayers:empty{display:none}
 #sfMultiPlayers label{display:flex;align-items:center;gap:7px;min-width:0;min-height:34px;margin:0;overflow-wrap:anywhere}
@@ -528,7 +535,7 @@ if (multi.length) {
     root.append(heading);
   }
 }
-multi.forEach((p,j)=>{let l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.style.width='auto';c.checked=p.selected;c.onchange=()=>{p.selected=c.checked;sfMultiRender()};l.append(c,document.createTextNode(p.name+' · HCP '+p.hcp));let n=document.createElement('input');n.type='number';n.placeholder='Auto';n.setAttribute('aria-label','Overstyr spille-HCP for '+p.name);n.value=p.override;n.oninput=()=>{p.override=n.value;sfMultiCalc()};root.append(l,n)});let head=table.createTHead().insertRow();['Hull','Par','Indeks',...multi.filter(p=>p.selected).map(p=>p.name)].forEach(v=>{let th=document.createElement('th');th.textContent=v;head.append(th)});let body=table.createTBody();for(let i=0;i<18;i++){let r=body.insertRow();r.insertCell().textContent=i+1;for(let k of ['par','si']){let c=r.insertCell();c.id='m'+k+i;let n=document.createElement('input');n.type='number';n.inputMode='numeric';n.style.width='48px';n.value=sfGet('sf'+k+i).value;n.oninput=()=>{sfGet('sf'+k+i).value=n.value;sfMultiCalc()};c.append(n)}multi.forEach((p,j)=>{if(!p.selected)return;let c=r.insertCell(),n=document.createElement('input'),q=document.createElement('output');n.type='number';n.min=0;n.step=1;n.inputMode='numeric';n.style.width='54px';n.value=p.scores[i];n.placeholder='Brutto';n.setAttribute('aria-label',p.name+' bruttoslag hull '+(i+1));n.oninput=()=>{p.scores[i]=n.value;sfMultiCalc();showQuickScore()};q.id='mp'+j+'-'+i;q.style.fontSize='12px';q.style.whiteSpace='nowrap';let a=document.createElement('div');a.id='ma'+j+'-'+i;a.className='stroke-dots';a.setAttribute('role','img');const box=document.createElement('div');
+multi.forEach((p,j)=>{let l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.style.width='auto';c.checked=p.selected;c.onchange=()=>{p.selected=c.checked;sfMultiRender()};l.append(c,document.createTextNode(p.name+' · HCP '+p.hcp));let n=document.createElement('input');n.type='number';n.placeholder='Auto';n.setAttribute('aria-label','Overstyr spille-HCP for '+p.name);n.value=p.override;n.oninput=()=>{p.override=n.value;sfMultiCalc()};root.append(l,n)});let head=table.createTHead().insertRow();['Hull','Par','Indeks',...multi.filter(p=>p.selected).map(p=>p.name)].forEach(v=>{let th=document.createElement('th');th.textContent=v;head.append(th)});let body=table.createTBody();for(let i=0;i<18;i++){let r=body.insertRow();r.insertCell().textContent=i+1;for(let k of ['par','si']){let c=r.insertCell();c.id='m'+k+i;let n=document.createElement('input');n.type='number';n.inputMode='numeric';n.value=sfGet('sf'+k+i).value;n.oninput=()=>{sfGet('sf'+k+i).value=n.value;sfMultiCalc()};c.append(n)}multi.forEach((p,j)=>{if(!p.selected)return;let c=r.insertCell(),n=document.createElement('input'),q=document.createElement('output');n.type='number';n.min=0;n.step=1;n.inputMode='numeric';n.value=p.scores[i];n.placeholder='Brutto';n.setAttribute('aria-label',p.name+' bruttoslag hull '+(i+1));n.oninput=()=>{p.scores[i]=n.value;sfMultiCalc();showQuickScore()};q.id='mp'+j+'-'+i;q.style.fontSize='12px';q.style.whiteSpace='nowrap';let a=document.createElement('div');a.id='ma'+j+'-'+i;a.className='stroke-dots';a.setAttribute('role','img');const box=document.createElement('div');
 box.className='hole-score';
 n.id='gross-'+j+'-'+i;
 q.htmlFor.add(n.id);
