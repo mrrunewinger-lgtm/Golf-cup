@@ -56,7 +56,7 @@ body:not(.editing) [data-edit]{display:none!important}body:not(.editing) .round-
 #sfMultiPlayers input[type=number]{width:100%;box-sizing:border-box;margin:0;padding:4px;text-align:center;font-size:16px}
 #sfMultiPlayers strong:last-of-type{text-align:center} nav{flex-wrap:wrap} nav button{flex:1;min-width:0} #rounds td.name{max-width:none;overflow:visible}.tournament-actions { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin-top:8px; }
 .tournament-actions button { min-width:0; padding-inline:4px; white-space:normal; }
-#quickScores{margin:12px 0;padding:10px;min-width:0} .quick-select{display:flex;gap:8px}.quick-select label{min-width:0}.quick-select select{display:block;max-width:100%;font-size:16px}#quickFacts{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;padding:5px 8px;background:#dcefe1;color:#173e29;border-radius:4px;font-size:14px}#quickKeys{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:8px 0}#quickKeys button{margin:0;min-height:44px;touch-action:manipulation}#quickKeys button:last-child{grid-column:span 2}#quickKeys [aria-pressed=true]{outline:3px solid currentColor;outline-offset:-5px}#sfMultiCard tfoot td{font-weight:700;background:#195137;color:white;border-top:1px solid #83a68e}
+#quickScores{margin:12px 0;padding:10px;min-width:0} .quick-select{display:flex;gap:8px}.quick-select label{min-width:0}.quick-select select{display:block;max-width:100%;font-size:16px}#quickFacts{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;padding:5px 8px;background:#dcefe1;color:#173e29;border-radius:4px;font-size:14px}#quickKeys{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:8px 0}#quickKeys button{margin:0;min-height:44px;touch-action:manipulation}#quickKeys [aria-pressed=true]{outline:3px solid currentColor;outline-offset:-5px}#sfMultiCard tfoot td{font-weight:700;background:#195137;color:white;border-top:1px solid #83a68e}
 </style></head>
 <body><header><h1><img src="../purra-icon.png" width="30" height="30" alt="" style="vertical-align:middle;border-radius:6px"><span>Purra Golf Cup</span></h1></header>
 <script>
@@ -523,11 +523,11 @@ quickPlayer.onchange = quickHole.onchange = () => {
   sfGet('quickStatus').textContent = '';
   showQuickScore();
 };
-for (const strokes of [1,2,3,4,5,6,7,8,9,10,0]) {
+for (const strokes of [1,2,3,4,5,6,7,8,9,10]) {
   const key = document.createElement('button');
   key.type = 'button';
   key.value = String(strokes);
-  key.textContent = strokes ? strokes : 'Plukket opp';
+  key.textContent = String(strokes);
   key.onclick = () => {
     const field = sfGet('gross-' + quickPlayer.value + '-' + quickHole.value);
     if (!field) return;
@@ -542,7 +542,7 @@ for (const strokes of [1,2,3,4,5,6,7,8,9,10,0]) {
       quickHole.selectedIndex = 0;
     }
     quickPlayerIndex = quickPlayer.value;
-    sfGet('quickStatus').textContent = name + ', hull ' + hole + ' · ' + (strokes ? strokes + ' slag' : 'plukket opp') + ' · ' + facts;
+    sfGet('quickStatus').textContent = name + ', hull ' + hole + ' · ' + strokes + ' slag' + ' · ' + facts;
     showQuickScore();
   };
   sfGet('quickKeys').append(key);
