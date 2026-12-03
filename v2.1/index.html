@@ -59,6 +59,11 @@ body:not(.editing) [data-edit]{display:none!important}body:not(.editing) .round-
 #quickScores{margin:12px 0;padding:10px;min-width:0} .quick-select{display:flex;gap:8px}.quick-select label{min-width:0}.quick-select select{display:block;max-width:100%;font-size:16px}#quickFacts{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;padding:5px 8px;background:#dcefe1;color:#173e29;border-radius:4px;font-size:14px}#quickKeys{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:8px 0}#quickKeys button{margin:0;min-height:44px;touch-action:manipulation}#quickKeys [aria-pressed=true]{outline:3px solid currentColor;outline-offset:-5px}#sfMultiCard tfoot td{font-weight:700;background:#195137;color:white;border-top:1px solid #83a68e}
 #sfMultiCard .out-summary td:nth-child(-n+2){font-size:1.2rem}
 #sfMultiCard .out-summary td{font-weight:700;border-block:2px solid currentColor;white-space:pre-line}
+#sfD1List table{width:max-content;border-collapse:separate;border-spacing:0;--fixed-col:3rem}
+#sfD1List tr>:nth-child(-n+3){box-sizing:border-box;width:var(--fixed-col);min-width:var(--fixed-col);max-width:var(--fixed-col);position:sticky;left:0;background:#195137;text-align:center;z-index:1}
+#sfD1List tr>:nth-child(2){left:var(--fixed-col)}
+#sfD1List tr>:nth-child(3){left:calc(var(--fixed-col) + var(--fixed-col));box-shadow:2px 0 #83a68e}
+#sfD1List tr>:nth-child(n+4){min-width:4rem}
 </style></head>
 <body><header><h1><img src="../purra-icon.png" width="30" height="30" alt="" style="vertical-align:middle;border-radius:6px"><span>Purra Golf Cup</span></h1></header>
 <script>
@@ -462,15 +467,13 @@ function renderD1Groups(){
       const holes=group.map(p=>p.holes?.[i]);
       const h=holes.find(Boolean);
       const row=body.insertRow();
-      for(const value of [i+1,h?.par,h?.si,...holes.map(x=>x ? (x.g===0?'Plukket opp':(x.g??'–')+' slag')+' · '+(x.points??'–')+'P':'–')]){
+      for(const value of [i+1,h?.par,h?.si,...holes.map(x=>x?.g > 0 ? x.g : '–')]){
         row.insertCell().textContent=value??'–';
       }
     }
-    for(const [label,read] of [['Brutto',p=>p.gross],['Netto',p=>Number.isFinite(p.gross)&&Number.isFinite(p.ph)?p.gross-p.ph:null],['Poeng',p=>p.points],['Tildelte slag',p=>p.ph]]){
-      const row=body.insertRow(), title=row.insertCell();
-      title.colSpan=3;
-      title.textContent=label;
-      for(const p of group)row.insertCell().textContent=read(p)??'–';
+    const total=table.createTFoot().insertRow();
+    for(const value of ['Brutto','','',...group.map(p=>p.gross)]){
+      total.insertCell().textContent=value??'–';
     }
     frame.append(table);
     details.append(frame);
