@@ -578,7 +578,7 @@ if (i === 8 || i === 17) {
     if (player.selected) row.insertCell().id = half + 'Score' + j;
   });
 }
-}let f=table.createTFoot();for(let k of ['Brutto','Netto','Poeng']){let r=f.insertRow();let label=r.insertCell();label.colSpan=3;label.textContent=k;multi.forEach((p,j)=>{if(p.selected)r.insertCell().id='mt'+k+j})}sfMultiCalc();refreshQuickPlayers()}
+}let f=table.createTFoot();for(let k of ['Brutto','Netto','Poeng','Tildelte slag']){let r=f.insertRow();let label=r.insertCell();label.colSpan=3;label.textContent=k;multi.forEach((p,j)=>{if(p.selected)r.insertCell().id='mt'+k+j})}sfMultiCalc();refreshQuickPlayers()}
 function sfMultiCalc(){let holes=Array.from({length:18},(_,i)=>({par:sfNum('sfpar'+i),si:sfNum('sfsi'+i)}));let par=holes.reduce((a,h)=>a+h.par,0),slope=sfNum('sfSlope'),cr=sfNum('sfCR');let valid=holes.every(h=>Number.isInteger(h.par)&&h.par>=3&&h.par<=6&&Number.isInteger(h.si)&&h.si>=1&&h.si<=18)&&new Set(holes.map(h=>h.si)).size===18;holes.forEach((h,i)=>{for(let k of ['par','si']){let e=sfGet('m'+k+i);if(e&&e.firstElementChild&&document.activeElement!==e.firstElementChild)e.firstElementChild.value=Number.isFinite(h[k])?h[k]:''}});for (const [half, start] of [['out', 0], ['in', 9]]) {
   const nine = holes.slice(start, start + 9);
   const cell = sfGet(half + 'Par');
@@ -601,7 +601,7 @@ for (const [half, start] of [['out', 0], ['in', 9]]) {
     cell.textContent = strokes + '\n' + subtotal;
   }
 }
-for(let [k,v] of [['Brutto',played&&!picked?gross:'–'],['Netto',played&&!picked?net:'–'],['Poeng',played?points:'–']]){let e=sfGet('mt'+k+j);if(e)e.textContent=v}return [{name:p.name,h:p.hcp,slope,cr,ph,holes:results,points,played,gross:picked?null:gross,course:sfGet('sfCourse').value,country:sfGet('sfCountry').value,tee:sfGet('sfTee').value,date:new Date().toISOString()}]});updateQuickFacts();return rows}
+for(let [k,v] of [['Brutto',played&&!picked?gross:'–'],['Netto',played&&!picked?net:'–'],['Poeng',played?points:'–'],['Tildelte slag',ok?ph:'–']]){let e=sfGet('mt'+k+j);if(e)e.textContent=v}return [{name:p.name,h:p.hcp,slope,cr,ph,holes:results,points,played,gross:picked?null:gross,course:sfGet('sfCourse').value,country:sfGet('sfCountry').value,tee:sfGet('sfTee').value,date:new Date().toISOString()}]});updateQuickFacts();return rows}
 function sfMultiSave(){let rows=sfMultiCalc();if(!rows.length||rows.some(r=>r.played!==18)||!sfGet('sfCourse').value.trim()||!sfGet('sfTee').value.trim()){alert('Velg bane, tee og fullfør alle valgte spillere.');return}if(cardKey(rows)===sfLastCard){sfGet('sfMultiStatus').textContent='Dette scorekortet er allerede lagret.';return}sfUpload(rows)}
 sfGet('stableford').addEventListener('input',sfMultiCalc);sfGet('sfTees').addEventListener('change',()=>queueMicrotask(sfMultiCalc));
 
