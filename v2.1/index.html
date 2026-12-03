@@ -567,33 +567,41 @@ details.className='score-details';
 details.append(a,q);
 box.append(n,details);
 c.append(box)})
-if (i === 8) {
+if (i === 8 || i === 17) {
+  const half = i === 8 ? 'out' : 'in';
   const row = body.insertRow();
   row.className = 'out-summary';
-  row.insertCell().textContent = 'Ut';
-  row.insertCell().id = 'outPar';
+  row.insertCell().textContent = i === 8 ? 'Ut' : 'INN';
+  row.insertCell().id = half + 'Par';
   row.insertCell();
   multi.forEach((player, j) => {
-    if (player.selected) row.insertCell().id = 'outScore' + j;
+    if (player.selected) row.insertCell().id = half + 'Score' + j;
   });
 }
 }let f=table.createTFoot();for(let k of ['Brutto','Netto','Poeng']){let r=f.insertRow();let label=r.insertCell();label.colSpan=3;label.textContent=k;multi.forEach((p,j)=>{if(p.selected)r.insertCell().id='mt'+k+j})}sfMultiCalc();refreshQuickPlayers()}
-function sfMultiCalc(){let holes=Array.from({length:18},(_,i)=>({par:sfNum('sfpar'+i),si:sfNum('sfsi'+i)}));let par=holes.reduce((a,h)=>a+h.par,0),slope=sfNum('sfSlope'),cr=sfNum('sfCR');let valid=holes.every(h=>Number.isInteger(h.par)&&h.par>=3&&h.par<=6&&Number.isInteger(h.si)&&h.si>=1&&h.si<=18)&&new Set(holes.map(h=>h.si)).size===18;holes.forEach((h,i)=>{for(let k of ['par','si']){let e=sfGet('m'+k+i);if(e&&e.firstElementChild&&document.activeElement!==e.firstElementChild)e.firstElementChild.value=Number.isFinite(h[k])?h[k]:''}});const outPar = sfGet('outPar');
-const firstNine = holes.slice(0, 9);
-if (outPar) outPar.textContent = firstNine.every(h => Number.isInteger(h.par) && h.par >= 3 && h.par <= 6)
-  ? firstNine.reduce((sum, h) => sum + h.par, 0) : '–';
-const rows=multi.flatMap((p,j)=>{if(!p.selected)return [];let ph=p.override!==''?Number(p.override):Math.round(p.hcp*slope/113+cr-par);let ok=valid&&Number.isInteger(ph)&&Math.abs(ph)<=100&&(p.override!==''||(slope>=55&&slope<=155&&cr>0));let gross=0,net=0,points=0,played=0,picked=false;let results=holes.map((h,i)=>{let g=p.scores[i]===''?NaN:Number(p.scores[i]),received=ph>=0?Math.floor(ph/18)+(h.si<=ph%18?1:0):-(Math.floor(-ph/18)+(h.si>18-(-ph%18)?1:0));let pts=ok&&Number.isInteger(g)&&g>=0?(g===0?0:Math.max(0,2+h.par+received-g)):null;if(pts!==null){played++;points+=pts;gross+=g;net+=g-received;if(g===0)picked=true}
-if (i === 8) {
-  const cell = sfGet('outScore' + j);
-  if (cell) cell.textContent = (played && !picked ? gross : '–')
-    + '\n' + (played ? points + 'P' : '–');
+function sfMultiCalc(){let holes=Array.from({length:18},(_,i)=>({par:sfNum('sfpar'+i),si:sfNum('sfsi'+i)}));let par=holes.reduce((a,h)=>a+h.par,0),slope=sfNum('sfSlope'),cr=sfNum('sfCR');let valid=holes.every(h=>Number.isInteger(h.par)&&h.par>=3&&h.par<=6&&Number.isInteger(h.si)&&h.si>=1&&h.si<=18)&&new Set(holes.map(h=>h.si)).size===18;holes.forEach((h,i)=>{for(let k of ['par','si']){let e=sfGet('m'+k+i);if(e&&e.firstElementChild&&document.activeElement!==e.firstElementChild)e.firstElementChild.value=Number.isFinite(h[k])?h[k]:''}});for (const [half, start] of [['out', 0], ['in', 9]]) {
+  const nine = holes.slice(start, start + 9);
+  const cell = sfGet(half + 'Par');
+  if (cell) cell.textContent = nine.every(h => Number.isInteger(h.par) && h.par >= 3 && h.par <= 6)
+    ? nine.reduce((sum, h) => sum + h.par, 0) : '–';
 }
+const rows=multi.flatMap((p,j)=>{if(!p.selected)return [];let ph=p.override!==''?Number(p.override):Math.round(p.hcp*slope/113+cr-par);let ok=valid&&Number.isInteger(ph)&&Math.abs(ph)<=100&&(p.override!==''||(slope>=55&&slope<=155&&cr>0));let gross=0,net=0,points=0,played=0,picked=false;let results=holes.map((h,i)=>{let g=p.scores[i]===''?NaN:Number(p.scores[i]),received=ph>=0?Math.floor(ph/18)+(h.si<=ph%18?1:0):-(Math.floor(-ph/18)+(h.si>18-(-ph%18)?1:0));let pts=ok&&Number.isInteger(g)&&g>=0?(g===0?0:Math.max(0,2+h.par+received-g)):null;if(pts!==null){played++;points+=pts;gross+=g;net+=g-received;if(g===0)picked=true}
 let e=sfGet('mp'+j+'-'+i);if(e)e.textContent=pts===null?'–':pts+'P';let a=sfGet('ma'+j+'-'+i);if(a){
   const label=ok?(received<0?'Avgitte slag: ':'Tildelte slag: ')+Math.abs(received):'Tildelte slag er ukjent';
   a.textContent=ok?(received<0?'−':'')+'•'.repeat(Math.abs(received)):'–';
   a.setAttribute('aria-label',label);
   a.title=label;
-}return {...h,g,received,points:pts}});for(let [k,v] of [['Brutto',played&&!picked?gross:'–'],['Netto',played&&!picked?net:'–'],['Poeng',played?points:'–']]){let e=sfGet('mt'+k+j);if(e)e.textContent=v}return [{name:p.name,h:p.hcp,slope,cr,ph,holes:results,points,played,gross:picked?null:gross,course:sfGet('sfCourse').value,country:sfGet('sfCountry').value,tee:sfGet('sfTee').value,date:new Date().toISOString()}]});updateQuickFacts();return rows}
+}return {...h,g,received,points:pts}});
+for (const [half, start] of [['out', 0], ['in', 9]]) {
+  const scored = results.slice(start, start + 9).filter(h => h.points !== null);
+  const cell = sfGet(half + 'Score' + j);
+  if (cell) {
+    const strokes = scored.length && scored.every(h => h.g > 0) ? scored.reduce((sum, h) => sum + h.g, 0) : '–';
+    const subtotal = scored.length ? scored.reduce((sum, h) => sum + h.points, 0) + 'P' : '–';
+    cell.textContent = strokes + '\n' + subtotal;
+  }
+}
+for(let [k,v] of [['Brutto',played&&!picked?gross:'–'],['Netto',played&&!picked?net:'–'],['Poeng',played?points:'–']]){let e=sfGet('mt'+k+j);if(e)e.textContent=v}return [{name:p.name,h:p.hcp,slope,cr,ph,holes:results,points,played,gross:picked?null:gross,course:sfGet('sfCourse').value,country:sfGet('sfCountry').value,tee:sfGet('sfTee').value,date:new Date().toISOString()}]});updateQuickFacts();return rows}
 function sfMultiSave(){let rows=sfMultiCalc();if(!rows.length||rows.some(r=>r.played!==18)||!sfGet('sfCourse').value.trim()||!sfGet('sfTee').value.trim()){alert('Velg bane, tee og fullfør alle valgte spillere.');return}if(cardKey(rows)===sfLastCard){sfGet('sfMultiStatus').textContent='Dette scorekortet er allerede lagret.';return}sfUpload(rows)}
 sfGet('stableford').addEventListener('input',sfMultiCalc);sfGet('sfTees').addEventListener('change',()=>queueMicrotask(sfMultiCalc));
 
