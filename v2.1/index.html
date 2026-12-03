@@ -476,7 +476,23 @@ function renderD1Groups(){
       total.insertCell().textContent=value??'–';
     }
     frame.append(table);
-    details.append(frame);
+    const remove=document.createElement('button');
+    remove.type='button';
+    remove.className='danger';
+    remove.dataset.edit='';
+    remove.textContent='Slett denne runden';
+    remove.onclick=async()=>{
+      if(!password || !confirm('Slette skårkortet fra D1?\n'+summary.textContent))return;
+      remove.disabled=true;
+      const status=sfGet('sfD1Status');
+      try{
+        const response=await fetch(sfApi,{method:'DELETE',headers:{Authorization:'Bearer '+encodeURIComponent(password),'Content-Type':'application/json'},body:JSON.stringify({ids:group.map(p=>p.id)})});
+        if(!response.ok || !(await response.json()).deleted)throw Error();
+        status.textContent=await sfRefresh()?'Runden er slettet.':'Runden er slettet. Trykk Oppdater for å hente listen.';
+      }catch{status.textContent='Kunne ikke bekrefte slettingen. Oppdater listen og prøv igjen.'}
+      finally{remove.disabled=false}
+    };
+    details.append(frame,remove);
     list.append(details);
   }
 }
