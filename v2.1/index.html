@@ -457,7 +457,7 @@ function renderD1Groups(){
     const frame=document.createElement('div'), table=document.createElement('table');
     frame.className='scroll';
     const heading=table.createTHead().insertRow();
-    for(const title of ['Hull','Par','Index',...group.map(p=>p.name)]){
+    for(const title of ['Hull','Par','Index',...group.map(p=>p.name+' · Brutto')]){
       const th=document.createElement('th');
       th.textContent=title;
       heading.append(th);
@@ -467,7 +467,7 @@ function renderD1Groups(){
       const holes=group.map(p=>p.holes?.[i]);
       const h=holes.find(Boolean);
       const row=body.insertRow();
-      for(const value of [i+1,h?.par,h?.si,...holes.map(x=>x?.g > 0 ? x.g : '–')]){
+      for(const value of [i+1,h?.par,h?.si,...holes.map(x=>x?.g > 0 ? x.g+' slag' : x?.g===0 ? 'Plukket opp' : '–')]){
         row.insertCell().textContent=value??'–';
       }
     }
