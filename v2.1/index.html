@@ -431,9 +431,39 @@ function sfRender(){
   history.replaceChildren();
   for(const [label,rounds] of [['D1',sfShared],['På denne enheten',sfHistory()]]){
     for(const r of rounds){
-      const p=document.createElement('p');
-      p.textContent=r.name+' · '+r.course+' · '+r.points+' poeng · '+label;
-      history.append(p);
+      const details=document.createElement('details');
+      const summary=document.createElement('summary');
+      const date=new Date(r.date);
+      summary.textContent=[r.name,r.course,r.tee,Number.isFinite(date.getTime())?date.toLocaleDateString('nb-NO'):null,r.points+' poeng',label].filter(Boolean).join(' · ');
+      details.append(summary);
+      details.addEventListener('toggle',()=>{
+        if(!details.open || details.children.length>1)return;
+        if(!Array.isArray(r.holes) || !r.holes.length){
+          details.append('Hullresultater mangler for denne runden.');
+          return;
+        }
+        const frame=document.createElement('div');
+        frame.className='scroll';
+        const table=document.createElement('table');
+        const heading=table.createTHead().insertRow();
+        for(const name of ['Hull','Par','Index','Tildelte','Brutto','Netto','Poeng']){
+          const th=document.createElement('th');
+          th.textContent=name;
+          heading.append(th);
+        }
+        const body=table.createTBody();
+        r.holes.forEach((hole,i)=>{
+          const h=hole||{};
+          const row=body.insertRow();
+          const net=h.g>0 && Number.isFinite(h.received)?h.g-h.received:null;
+          for(const value of [i+1,h.par,h.si,h.received,h.g===0?'Plukket opp':h.g,net,h.points]){
+            row.insertCell().textContent=value??'–';
+          }
+        });
+        frame.append(table);
+        details.append(frame);
+      });
+      history.append(details);
     }
   }
   sfGet('sfTransfer').hidden=!sfHistory().length&&!localStorage.getItem(sfPending);
