@@ -86,7 +86,12 @@ body:not(.editing) [data-edit]{display:none!important}body:not(.editing) .round-
 <section id="stand"><div data-edit class="panel"><h3>Registrer runde</h3><div class="row"><label>Spiller<select id="who" style="width:100%;padding:10px;font-size:16px"></select></label><label>Brutto slag<input id="gross" type="number" min="0" step="1" inputmode="numeric" placeholder="Slag"></label><button onclick="addRound()">Lagre</button></div><p class="note">0 slag kan lagres, men teller aldri blant de fire beste rundene. Netto = brutto − avrundet fast handicap.</p></div><div class="panel resultat-panel"><h3 class="resultat-tittel">Stilling</h3><div class="scroll"><table><thead><tr><th scope="col" aria-label="Plassering"></th><th>Spiller</th><th>Tildelte slag</th><th>Brutto</th><th>Netto</th></tr></thead><tbody id="board"></tbody></table></div></div></section>
 <section id="rounds" class="hidden"><div class="panel resultat-panel"><h3 class="resultat-tittel">Alle spilte runder</h3><div class="scroll"><table><thead id="roundHead"></thead><tbody id="roundBody"></tbody></table></div></div></section>
 <section data-edit id="players" class="hidden"><div class="panel"><h3>Administrer spillere</h3><p class="note">Navn kan være opptil 10 tegn. Endring av handicap beregner alle nettoscorer på nytt.</p><div id="playerRows"></div><div class="row"><label>Nytt navn<input id="newName" maxlength="10" placeholder="Navn"></label><label>HCP<input id="newHcp" type="number" step="0.1" value="0" inputmode="decimal"></label><button onclick="addPlayer()">Legg til</button></div></div></section>
-<section id="stableford" class="hidden"><div class="panel"><h3>Stableford</h3><p class="note">Bruk offisiell slopetabell og scorekort. Admin kan lagre Stableford-runder i D1.</p><div class="row"><label hidden>Spiller<input id="sfName" list="sfNames"><datalist id="sfNames"></datalist></label><label>Land<input id="sfCountry"></label><label>Bane<input id="sfCourse"></label><label>Utslagssted<input id="sfTee"></label></div><div class="panel"><label>Lagrede og tidligere spilte baner<select id="sfPrevious" style="width:100%;font-size:16px"></select></label><button type="button" id="sfSearch">Søk etter bane</button> <button type="button" id="sfClearCourse">Tøm banedata</button><p id="sfLookupStatus" role="status">Skriv land og banenavn, og trykk Søk.</p><label>Velg bane<select id="sfMatches" style="width:100%;font-size:16px"></select></label><br><label>Velg utslagssted og ratinggruppe<select id="sfTees" style="width:100%;font-size:16px"></select></label><p class="note">Kontroller banedata mot offisielt scorekort. Manuell registrering er fortsatt mulig.</p></div><div class="row"><label hidden>Handicapindeks<input id="sfHcp" type="number" step="0.1"></label><label>Slope<input id="sfSlope" type="number"></label><label>Course Rating<input id="sfCR" type="number" step="0.1"></label></div><p id="sfAllowance" hidden></p><div class="scroll" hidden><table><thead><tr><th>Hull</th><th>Par</th><th>Indeks</th><th>Brutto</th><th>Mottatt</th><th>Poeng</th></tr></thead><tbody id="sfRows"></tbody></table></div><p id="sfTotal" hidden></p><div id="sfMulti"><h3>Alle spillere – 18 hull</h3><button type="button" id="sfPlayerToggle" aria-expanded="false" aria-controls="sfPlayerPanel">Vis spillere</button><div id="sfPlayerPanel" hidden><button type="button" onclick="sfMultiLoad()">Hent spillere fra valgt turnering</button><p class="note">Velg bane og utslagssted ovenfor. Alle bruker valgt tee som standard; spillehandicap kan justeres individuelt.</p><div id="sfMultiPlayers"></div></div><fieldset id="quickScores"><legend>Hurtigregistrering</legend>
+<section id="stableford" class="hidden"><div class="panel"><h3>Stableford</h3><p class="note">Bruk offisiell slopetabell og scorekort. Admin kan lagre Stableford-runder i D1.</p><div class="row"><label hidden>Spiller<input id="sfName" list="sfNames"><datalist id="sfNames"></datalist></label><label>Land<input id="sfCountry"></label><label>Bane<input id="sfCourse"></label><label>Utslagssted<input id="sfTee"></label></div><div class="panel"><label>Lagrede og tidligere spilte baner<select id="sfPrevious" style="width:100%;font-size:16px"></select></label><button type="button" id="sfSearch">Søk etter bane</button> <button type="button" id="sfClearCourse">Tøm banedata</button><p id="sfLookupStatus" role="status">Skriv land og banenavn, og trykk Søk.</p><details id="manualCourse"><summary>Registrer bane manuelt</summary>
+<div class="row"><label>Land<input id="manualCountry"></label><label>Bane<input id="manualName"></label><label>Utslagssted og ratinggruppe<input id="manualTee" placeholder="Gul (herre)"></label></div>
+<div class="row"><label>Slope<input type="number" id="manualSlope"></label><label>Course Rating<input type="number" step="0.1" id="manualRating"></label></div>
+<p>Bruk verdiene fra skårkortet. Hvis rating mangler, angi tildelte slag under Vis spillere.</p>
+<div class="scroll"><table><thead><tr><th>Hull</th><th>Par</th><th>Indeks</th></tr></thead><tbody id="manualHoles"></tbody></table></div>
+<button type="button" id="manualSave">Lagre og bruk utslagssted</button> <button type="button" id="manualAdd" hidden>Legg til utslagssted</button><p role="status" id="manualStatus"></p></details><label>Velg bane<select id="sfMatches" style="width:100%;font-size:16px"></select></label><br><label>Velg utslagssted og ratinggruppe<select id="sfTees" style="width:100%;font-size:16px"></select></label><p class="note">Kontroller banedata mot offisielt scorekort. Manuell registrering er fortsatt mulig.</p></div><div class="row"><label hidden>Handicapindeks<input id="sfHcp" type="number" step="0.1"></label><label>Slope<input id="sfSlope" type="number"></label><label>Course Rating<input id="sfCR" type="number" step="0.1"></label></div><p id="sfAllowance" hidden></p><div class="scroll" hidden><table><thead><tr><th>Hull</th><th>Par</th><th>Indeks</th><th>Brutto</th><th>Mottatt</th><th>Poeng</th></tr></thead><tbody id="sfRows"></tbody></table></div><p id="sfTotal" hidden></p><div id="sfMulti"><h3>Alle spillere – 18 hull</h3><button type="button" id="sfPlayerToggle" aria-expanded="false" aria-controls="sfPlayerPanel">Vis spillere</button><div id="sfPlayerPanel" hidden><button type="button" onclick="sfMultiLoad()">Hent spillere fra valgt turnering</button><p class="note">Velg bane og utslagssted ovenfor. Alle bruker valgt tee som standard; spillehandicap kan justeres individuelt.</p><div id="sfMultiPlayers"></div></div><fieldset id="quickScores"><legend>Hurtigregistrering</legend>
 <div class="quick-select"><label>Hull<select id="quickHole"></select></label><label>Spiller<select id="quickPlayer"></select></label></div>
 <div id="quickFacts" aria-live="polite"><strong id="quickPar">Par –</strong><span id="quickReceived">Tildelte slag –</span><span id="quickPoints">Poeng –</span></div><div id="quickKeys" aria-label="Bruttoslag"></div><small id="quickStatus" role="status"></small></fieldset><div class="scroll sf-card-frame"><table id="sfMultiCard"></table></div><button type="button" onclick="saveCourse()">Lagre bane</button><p id="sfCourseStatus" role="status"></p><button type="button" onclick="sfMultiSave()">Lagre alle valgte runder i D1</button> <button type="button" id="sfD1Button" aria-expanded="false" aria-controls="sfD1Panel">Se lagrede runder i D1</button> <button type="button" hidden id="sfNewRound">Ny runde</button> <button hidden id="sfTransfer" onclick="sfUpload(null)">Overfør lokale eller ventende runder</button><p id="sfMultiStatus" role="status"></p><div id="sfD1Panel" hidden><small id="sfD1Status" role="status"></small><div id="sfD1List"></div></div></div></div></section><div class="panel" id="backupPanel" hidden><div class="row"><button onclick="exportData()">Eksporter sikkerhetskopi</button><label data-edit style="flex:1">Importer sikkerhetskopi<input type="file" accept="application/json" onchange="importData(event)"></label></div><p class="note">Eksport lagrer en kopi av turneringene som vises.</p></div>
 <div class="panel"><p id="syncStatus" role="status">Henter turneringer …</p><div class="admin-actions"><button id="reload" onclick="refreshCup()">Oppdater</button> <button type="button" aria-label="Dok. – appdokumentasjon" aria-expanded="false" aria-controls="app-docs" onclick="const guide=document.getElementById('app-docs'); guide.hidden=!guide.hidden; this.setAttribute('aria-expanded', String(!guide.hidden))">Dok.</button> <button type="button" aria-controls="app-link" aria-expanded="false" onclick="const panel=document.getElementById('app-link'); panel.hidden=!panel.hidden; this.setAttribute('aria-expanded', String(!panel.hidden))">Lenke</button> <button hidden id="publish" onclick="publishCup()">Overfør til D1</button> <button hidden id="original" onclick="downloadLocal('purra-before-d1','purra-for-d1.json')">Last ned kopi fra før overføring</button> <button hidden id="pending" onclick="downloadLocal(pendingKey,'purra-ulagret.json')">Last ned ulagret endring</button> <button id="login" aria-controls="credentials" aria-expanded="false" disabled onclick="loginCup()">Admin login</button></div><p id="app-link" hidden><a href="https://mrrunewinger-lgtm.github.io/Golf-cup/v2.1/" style="overflow-wrap:anywhere">https://mrrunewinger-lgtm.github.io/Golf-cup/v2.1/</a></p><form hidden id="credentials" onsubmit="authenticate(event)"><label>Administratorpassord <input id="secret" type="password" required autocomplete="current-password"></label><button>Logg inn</button></form></div>
@@ -745,9 +750,10 @@ get('sfPrevious').onchange=()=>{
   generation++;
   fill('sfMatches',[]);
   fill('sfTees',[]);
+  const sameCourse=get('sfCourse').value===r.course && get('sfCountry').value===(r.country||'');
   get('sfCountry').value=r.country||'';
   get('sfCourse').value=r.course;
-  resetPlayerTees();
+  if(!sameCourse)resetPlayerTees();
   get('sfTee').value=r.tee||'';
   get('sfSlope').value=r.slope??'';
   get('sfCR').value=r.cr??'';
@@ -758,6 +764,53 @@ get('sfPrevious').onchange=()=>{
   sfCalc();
   sfMultiCalc();
   status(r.slope && r.cr?'Par og indeks er hentet for alle 18 hull.':'Par og indeks er hentet for alle 18 hull. Kontroller slope og Course Rating.');
+};
+const editor=get('manualCourse');
+const rows=get('manualHoles');
+editor.ontoggle=()=>{
+  if(!editor.open || rows.rows.length)return;
+  get('manualCountry').value=get('sfCountry').value;
+  get('manualName').value=get('sfCourse').value;
+  for(let i=0;i<18;i++){
+    const row=rows.insertRow();
+    row.insertCell().textContent=i+1;
+    for(const [key,label,max] of [['par','Par',6],['si','Indeks',18]]){
+      const input=document.createElement('input');
+      input.type='number';input.inputMode='numeric';input.min=key==='par'?3:1;input.max=max;
+      input.setAttribute('aria-label',label+' hull '+(i+1));
+      input.value=get('sf'+key+i).value;
+      row.insertCell().append(input);
+    }
+  }
+};
+get('manualSave').onclick=()=>{
+  const field=id=>get(id).value.trim();
+  const r={country:field('manualCountry'),course:field('manualName'),tee:field('manualTee'),
+    slope:field('manualSlope'),cr:field('manualRating'),holes:Array.from(rows.rows,row=>({
+      par:Number(row.cells[1].firstChild.value),si:Number(row.cells[2].firstChild.value)
+    }))};
+  const msg=get('manualStatus');
+  if(!r.course || !r.tee || !validCourseHoles(r.holes)){
+    msg.textContent='Oppgi bane og utslagssted, par 3–6 og hver indeks fra 1 til 18 én gang.';return;
+  }
+  if((r.slope || r.cr) && !(Number(r.slope)>0 && Number(r.cr)>0)){
+    msg.textContent='Fyll ut både slope og Course Rating, eller la begge stå tomme.';return;
+  }
+  try{
+    const courses=savedCourses().filter(t=>courseKey(t)!==courseKey(r));
+    localStorage.setItem(savedCourseKey,JSON.stringify([...courses,r]));
+  }catch{msg.textContent='Kunne ikke lagre utslagsstedet på denne enheten.';return}
+  renderPreviousCourses();
+  const list=get('sfPrevious');
+  list.value=String(previousCourses.findIndex(t=>courseKey(t)===courseKey(r)));
+  list.onchange();
+  get('manualAdd').hidden=false;
+  msg.textContent=r.tee+' er lagret og valgt for gruppen. Velg eventuelt eget utslagssted under Vis spillere.';
+};
+get('manualAdd').onclick=()=>{
+  for(const id of ['manualTee','manualSlope','manualRating'])get(id).value='';
+  get('manualStatus').textContent='Par og indeks er kopiert. Juster dem for neste utslagssted.';
+  get('manualTee').focus();
 };
 get('sfClearCourse').onclick=()=>{
   generation++;
@@ -771,7 +824,7 @@ get('sfClearCourse').onclick=()=>{
   status('Skriv inn neste banenavn og trykk Søk etter bane.');
   get('sfCourse').focus();
 };
-get('sfSearch').onclick=async()=>{const country=norm(get('sfCountry').value),q=get('sfCourse').value.trim();if(!country||q.length<3){status('Oppgi land og minst tre tegn i banenavnet.');return}const token=++generation;fill('sfMatches',[]);fill('sfTees',[]);clearRatings();status('Søker …');try{const d=await load({q});if(token!==generation)return;if(!Array.isArray(d.courses))throw Error('Uventet API-svar');const all=d.courses;const matching=all.filter(c=>norm(c.location?.country)===country);matches=matching.length?matching:all;fill('sfMatches',matches.map(c=>[...new Set([c.club_name,c.course_name,c.location?.city,c.location?.country].filter(Boolean))].join(' · ')));status(matches.length?(matching.length?matching.length+' baner funnet. Velg riktig bane i listen.':'Ingen eksakt landmatch. Kontroller landet i trefflisten før du velger.'):'API-et returnerte ingen baner. Prøv et kortere banenavn, for eksempel Campoamor eller Roda.')}catch(e){if(token===generation)status(e.message)}};
+get('sfSearch').onclick=async()=>{const country=norm(get('sfCountry').value),q=get('sfCourse').value.trim();if(!country||q.length<3){status('Oppgi land og minst tre tegn i banenavnet.');return}const token=++generation;fill('sfMatches',[]);fill('sfTees',[]);clearRatings();status('Søker …');try{const d=await load({q});if(token!==generation)return;if(!Array.isArray(d.courses))throw Error('Uventet API-svar');const all=d.courses;const matching=all.filter(c=>norm(c.location?.country)===country);matches=matching.length?matching:all;fill('sfMatches',matches.map(c=>[...new Set([c.club_name,c.course_name,c.location?.city,c.location?.country].filter(Boolean))].join(' · ')));status(matches.length?(matching.length?matching.length+' baner funnet. Velg riktig bane i listen.':'Ingen eksakt landmatch. Kontroller landet i trefflisten før du velger.'):'Ingen baner funnet. Velg Registrer bane manuelt eller prøv et kortere navn.')}catch(e){if(token===generation)status(e.message)}};
 get('sfMatches').onchange=async()=>{const v=get('sfMatches').value;if(v==='')return;const c=matches[Number(v)],token=++generation;get('sfCourse').value=c.course_name||c.club_name;get('sfTee').value='';resetPlayerTees();clearRatings();fill('sfTees',[]);status('Henter utslagssteder …');try{const d=await load({id:c.id});if(token!==generation)return;tees=Object.entries(d.course?.tees||{}).flatMap(([group,items])=>Array.isArray(items)?items.filter(t=>t.holes?.length===18).map(t=>({t,group})):[]);apiTees=tees.map(({t,group})=>({course:get('sfCourse').value,country:get('sfCountry').value,
 tee:t.tee_name+' ('+(group==='male'?'Herre':group==='female'?'Dame':group)+')',
 slope:t.slope_rating,cr:t.course_rating,holes:t.holes.map(h=>({par:Number(h.par),si:Number(h.handicap)}))}));
