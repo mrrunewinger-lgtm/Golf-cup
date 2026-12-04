@@ -86,12 +86,7 @@ body:not(.editing) [data-edit]{display:none!important}body:not(.editing) .round-
 <section id="stand"><div data-edit class="panel"><h3>Registrer runde</h3><div class="row"><label>Spiller<select id="who" style="width:100%;padding:10px;font-size:16px"></select></label><label>Brutto slag<input id="gross" type="number" min="0" step="1" inputmode="numeric" placeholder="Slag"></label><button onclick="addRound()">Lagre</button></div><p class="note">0 slag kan lagres, men teller aldri blant de fire beste rundene. Netto = brutto − avrundet fast handicap.</p></div><div class="panel resultat-panel"><h3 class="resultat-tittel">Stilling</h3><div class="scroll"><table><thead><tr><th scope="col" aria-label="Plassering"></th><th>Spiller</th><th>Tildelte slag</th><th>Brutto</th><th>Netto</th></tr></thead><tbody id="board"></tbody></table></div></div></section>
 <section id="rounds" class="hidden"><div class="panel resultat-panel"><h3 class="resultat-tittel">Alle spilte runder</h3><div class="scroll"><table><thead id="roundHead"></thead><tbody id="roundBody"></tbody></table></div></div></section>
 <section data-edit id="players" class="hidden"><div class="panel"><h3>Administrer spillere</h3><p class="note">Navn kan være opptil 10 tegn. Endring av handicap beregner alle nettoscorer på nytt.</p><div id="playerRows"></div><div class="row"><label>Nytt navn<input id="newName" maxlength="10" placeholder="Navn"></label><label>HCP<input id="newHcp" type="number" step="0.1" value="0" inputmode="decimal"></label><button onclick="addPlayer()">Legg til</button></div></div></section>
-<section id="stableford" class="hidden"><div class="panel"><h3>Stableford</h3><p class="note">Bruk offisiell slopetabell og scorekort. Admin kan lagre Stableford-runder i D1.</p><div class="row"><label hidden>Spiller<input id="sfName" list="sfNames"><datalist id="sfNames"></datalist></label><label>Land<input id="sfCountry"></label><label>Bane<input id="sfCourse"></label><label>Utslagssted<input id="sfTee"></label></div><div class="panel"><label>Lagrede og tidligere spilte baner<select id="sfPrevious" style="width:100%;font-size:16px"></select></label><button type="button" id="sfSearch">Søk etter bane</button> <button type="button" id="sfClearCourse">Tøm banedata</button><p id="sfLookupStatus" role="status">Skriv land og banenavn, og trykk Søk.</p><details id="manualCourse"><summary>Registrer bane manuelt</summary>
-<div class="row"><label>Land<input id="manualCountry"></label><label>Bane<input id="manualName"></label><label>Utslagssted og ratinggruppe<input id="manualTee" placeholder="Gul (herre)"></label></div>
-<div class="row"><label>Slope<input type="number" id="manualSlope"></label><label>Course Rating<input type="number" step="0.1" id="manualRating"></label></div>
-<p>Bruk verdiene fra skårkortet. Hvis rating mangler, angi tildelte slag under Vis spillere.</p>
-<div class="scroll"><table><thead><tr><th>Hull</th><th>Par</th><th>Indeks</th></tr></thead><tbody id="manualHoles"></tbody></table></div>
-<button type="button" id="manualSave">Lagre og bruk utslagssted</button> <button type="button" id="manualAdd" hidden>Legg til utslagssted</button><p role="status" id="manualStatus"></p></details><label>Velg bane<select id="sfMatches" style="width:100%;font-size:16px"></select></label><br><label>Velg utslagssted og ratinggruppe<select id="sfTees" style="width:100%;font-size:16px"></select></label><p class="note">Kontroller banedata mot offisielt scorekort. Manuell registrering er fortsatt mulig.</p></div><div class="row"><label hidden>Handicapindeks<input id="sfHcp" type="number" step="0.1"></label><label>Slope<input id="sfSlope" type="number"></label><label>Course Rating<input id="sfCR" type="number" step="0.1"></label></div><p id="sfAllowance" hidden></p><div class="scroll" hidden><table><thead><tr><th>Hull</th><th>Par</th><th>Indeks</th><th>Brutto</th><th>Mottatt</th><th>Poeng</th></tr></thead><tbody id="sfRows"></tbody></table></div><p id="sfTotal" hidden></p><div id="sfMulti"><h3>Alle spillere – 18 hull</h3><button type="button" id="sfPlayerToggle" aria-expanded="false" aria-controls="sfPlayerPanel">Vis spillere</button><div id="sfPlayerPanel" hidden><button type="button" onclick="sfMultiLoad()">Hent spillere fra valgt turnering</button><p class="note">Velg bane og utslagssted ovenfor. Alle bruker valgt tee som standard; spillehandicap kan justeres individuelt.</p><div id="sfMultiPlayers"></div></div><fieldset id="quickScores"><legend>Hurtigregistrering</legend>
+<section id="stableford" class="hidden"><div class="panel"><h3>Stableford</h3><p class="note">Bruk offisiell slopetabell og scorekort. Admin kan lagre Stableford-runder i D1.</p><div class="row"><label hidden>Spiller<input id="sfName" list="sfNames"><datalist id="sfNames"></datalist></label><label>Land<input id="sfCountry"></label><label>Bane<input id="sfCourse"></label><label>Utslagssted<input id="sfTee"></label></div><div class="panel"><label>Lagrede og tidligere spilte baner<select id="sfPrevious" style="width:100%;font-size:16px"></select></label><button type="button" id="sfSearch">Søk etter bane</button> <button type="button" id="sfClearCourse">Tøm banedata</button><p id="sfLookupStatus" role="status">Skriv land og banenavn, og trykk Søk.</p><button type="button" id="openManual">Registrer bane manuelt</button><label>Velg bane<select id="sfMatches" style="width:100%;font-size:16px"></select></label><br><label>Velg utslagssted og ratinggruppe<select id="sfTees" style="width:100%;font-size:16px"></select></label><p class="note">Kontroller banedata mot offisielt scorekort. Manuell registrering er fortsatt mulig.</p></div><div class="row"><label hidden>Handicapindeks<input id="sfHcp" type="number" step="0.1"></label><label>Slope<input id="sfSlope" type="number"></label><label>Course Rating<input id="sfCR" type="number" step="0.1"></label></div><p id="sfAllowance" hidden></p><div class="scroll" hidden><table><thead><tr><th>Hull</th><th>Par</th><th>Indeks</th><th>Brutto</th><th>Mottatt</th><th>Poeng</th></tr></thead><tbody id="sfRows"></tbody></table></div><p id="sfTotal" hidden></p><div id="sfMulti"><h3>Alle spillere – 18 hull</h3><button type="button" id="sfPlayerToggle" aria-expanded="false" aria-controls="sfPlayerPanel">Vis spillere</button><div id="sfPlayerPanel" hidden><button type="button" onclick="sfMultiLoad()">Hent spillere fra valgt turnering</button><p class="note">Velg bane og utslagssted ovenfor. Alle bruker valgt tee som standard; spillehandicap kan justeres individuelt.</p><div id="sfMultiPlayers"></div></div><fieldset id="quickScores"><legend>Hurtigregistrering</legend>
 <div class="quick-select"><label>Hull<select id="quickHole"></select></label><label>Spiller<select id="quickPlayer"></select></label></div>
 <div id="quickFacts" aria-live="polite"><strong id="quickPar">Par –</strong><span id="quickReceived">Tildelte slag –</span><span id="quickPoints">Poeng –</span></div><div id="quickKeys" aria-label="Bruttoslag"></div><small id="quickStatus" role="status"></small></fieldset><div class="scroll sf-card-frame"><table id="sfMultiCard"></table></div><button type="button" onclick="saveCourse()">Lagre bane</button><p id="sfCourseStatus" role="status"></p><button type="button" onclick="sfMultiSave()">Lagre alle valgte runder i D1</button> <button type="button" id="sfD1Button" aria-expanded="false" aria-controls="sfD1Panel">Se lagrede runder i D1</button> <button type="button" hidden id="sfNewRound">Ny runde</button> <button hidden id="sfTransfer" onclick="sfUpload(null)">Overfør lokale eller ventende runder</button><p id="sfMultiStatus" role="status"></p><div id="sfD1Panel" hidden><small id="sfD1Status" role="status"></small><div id="sfD1List"></div></div></div></div></section><div class="panel" id="backupPanel" hidden><div class="row"><button onclick="exportData()">Eksporter sikkerhetskopi</button><label data-edit style="flex:1">Importer sikkerhetskopi<input type="file" accept="application/json" onchange="importData(event)"></label></div><p class="note">Eksport lagrer en kopi av turneringene som vises.</p></div>
 <div class="panel"><p id="syncStatus" role="status">Henter turneringer …</p><div class="admin-actions"><button id="reload" onclick="refreshCup()">Oppdater</button> <button type="button" aria-label="Dok. – appdokumentasjon" aria-expanded="false" aria-controls="app-docs" onclick="const guide=document.getElementById('app-docs'); guide.hidden=!guide.hidden; this.setAttribute('aria-expanded', String(!guide.hidden))">Dok.</button> <button type="button" aria-controls="app-link" aria-expanded="false" onclick="const panel=document.getElementById('app-link'); panel.hidden=!panel.hidden; this.setAttribute('aria-expanded', String(!panel.hidden))">Lenke</button> <button hidden id="publish" onclick="publishCup()">Overfør til D1</button> <button hidden id="original" onclick="downloadLocal('purra-before-d1','purra-for-d1.json')">Last ned kopi fra før overføring</button> <button hidden id="pending" onclick="downloadLocal(pendingKey,'purra-ulagret.json')">Last ned ulagret endring</button> <button id="login" aria-controls="credentials" aria-expanded="false" disabled onclick="loginCup()">Admin login</button></div><p id="app-link" hidden><a href="https://mrrunewinger-lgtm.github.io/Golf-cup/v2.1/" style="overflow-wrap:anywhere">https://mrrunewinger-lgtm.github.io/Golf-cup/v2.1/</a></p><form hidden id="credentials" onsubmit="authenticate(event)"><label>Administratorpassord <input id="secret" type="password" required autocomplete="current-password"></label><button>Logg inn</button></form></div>
@@ -106,7 +101,12 @@ body:not(.editing) [data-edit]{display:none!important}body:not(.editing) .round-
 <p>Under «Spillere» kan du endre navn og handicap. Endrer du handicap, beregnes også tidligere nettoscorer på nytt. Med «Eksporter sikkerhetskopi» kan du lagre en kopi av turneringene.</p>
 </div>
 </footer>
-</main><script>
+</main><main id="manualCourse" hidden><section class="panel"><button type="button" id="backManual">Tilbake til Stableford</button><h2 tabindex="-1" id="manualTitle">Registrer bane manuelt</h2>
+<div class="row"><label>Land<input id="manualCountry"></label><label>Bane<input id="manualName"></label><label>Utslagssted og ratinggruppe<input id="manualTee" placeholder="Gul (herre)"></label></div>
+<div class="row"><label>Slope<input type="number" id="manualSlope"></label><label>Course Rating<input type="number" step="0.1" id="manualRating"></label></div>
+<p>Bruk verdiene fra skårkortet. Hvis rating mangler, angi tildelte slag under Vis spillere.</p>
+<div class="scroll"><table><thead><tr><th>Hull</th><th>Par</th><th>Indeks</th></tr></thead><tbody id="manualHoles"></tbody></table></div>
+<button type="button" id="manualSave">Lagre og bruk utslagssted</button> <button type="button" id="manualAdd" hidden>Legg til utslagssted</button><p role="status" id="manualStatus"></p><button type="button" id="doneManual">Tilbake til skårkortet</button></section></main><script>
 const KEY = 'purra-golf-cup-v16';
 const LEGACY_KEY = 'purra-golf-cup-v14';
 
@@ -767,8 +767,15 @@ get('sfPrevious').onchange=()=>{
 };
 const editor=get('manualCourse');
 const rows=get('manualHoles');
-editor.ontoggle=()=>{
-  if(!editor.open || rows.rows.length)return;
+const cupPage=get('stableford').closest('main');
+function showManualPage(){
+  const open=location.hash==='#registrer-bane';
+  editor.hidden=!open;
+  cupPage.hidden=open;
+  if(!open)return;
+  get('manualTitle').focus();
+  window.scrollTo(0,0);
+  if(rows.rows.length)return;
   get('manualCountry').value=get('sfCountry').value;
   get('manualName').value=get('sfCourse').value;
   for(let i=0;i<18;i++){
@@ -782,7 +789,18 @@ editor.ontoggle=()=>{
       row.insertCell().append(input);
     }
   }
-};
+}
+get('openManual').onclick=()=>{location.hash='registrer-bane'};
+function returnToCard(){
+  history.replaceState(history.state,'',location.pathname+location.search);
+  showManualPage();
+  tab('stableford');
+  get('openManual').focus();
+}
+get('backManual').onclick=returnToCard;
+get('doneManual').onclick=returnToCard;
+window.addEventListener('hashchange',showManualPage);
+if(location.hash==='#registrer-bane'){tab('stableford');showManualPage()}
 get('manualSave').onclick=()=>{
   const field=id=>get(id).value.trim();
   const r={country:field('manualCountry'),course:field('manualName'),tee:field('manualTee'),
