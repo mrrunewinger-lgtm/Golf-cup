@@ -110,7 +110,7 @@ body:not(.editing) [data-edit]{display:none!important}body:not(.editing) .round-
   outline: 2px solid #fffdf3;
   outline-offset: 3px;
 }
-.home-return {margin-bottom: 10px}
+.home-return {display: flex; width: max-content; margin: 10px auto 0}
 </style></head>
 <body><header><h1><img src="../purra-icon.png" width="30" height="30" alt="" style="vertical-align:middle;border-radius:6px"><span>Purra Golf Cup</span></h1></header>
 <script>
@@ -135,8 +135,7 @@ body:not(.editing) [data-edit]{display:none!important}body:not(.editing) .round-
     <a id="homeCup" href="#golf-cup">Golf Cup</a>
   </nav>
 </main>
-<main id="cupPage" hidden>
-<a class="home-return" id="homeReturn" href="#forside">Forside</a>
+<main id="cupPage" tabindex="-1" hidden>
 <div class="panel turneringsvalg"><label><select id="tournament" aria-label="Turnering" onchange="switchTournament(this.value)"></select></label><div class="tournament-actions" data-edit><button data-edit class="danger" onclick="removeTournament()">Slett turnering</button><button data-edit onclick="newTournament()">Ny turnering</button><button data-edit onclick="renameTournament()">Endre navn</button></div></div>
 <nav id="cupTabs" aria-label="Golf Cup"><button id="tab-stand" class="active" onclick="tab('stand')">Resultater</button><button id="tab-rounds" onclick="tab('rounds')">Alle runder</button><button data-edit id="tab-players" onclick="tab('players')">Spillere</button></nav>
 <section id="stand"><div data-edit class="panel"><h3>Registrer runde</h3><div class="row"><label>Spiller<select id="who" style="width:100%;padding:10px;font-size:16px"></select></label><label>Brutto slag<input id="gross" type="number" min="0" step="1" inputmode="numeric" placeholder="Slag"></label><button onclick="addRound()">Lagre</button></div><p class="note">0 slag kan lagres, men teller aldri blant de fire beste rundene. Netto = brutto − avrundet fast handicap.</p></div><div class="panel resultat-panel"><h3 class="resultat-tittel">Stilling</h3><div class="scroll"><table><thead><tr><th scope="col" aria-label="Plassering"></th><th>Spiller</th><th>Tildelte slag</th><th>Brutto</th><th>Netto</th></tr></thead><tbody id="board"></tbody></table></div></div></section>
@@ -156,6 +155,7 @@ body:not(.editing) [data-edit]{display:none!important}body:not(.editing) .round-
 <p>Trykk «Admin login» og logg inn. Under «Resultater» velger du spiller, skriver inn brutto slag og trykker «Lagre». For å rette eller slette en runde, trykk på resultatet under «Alle runder».</p>
 <p>Under «Spillere» kan du endre navn og handicap. Endrer du handicap, beregnes også tidligere nettoscorer på nytt. Med «Eksporter sikkerhetskopi» kan du lagre en kopi av turneringene.</p>
 </div>
+<a class="home-return" id="homeReturn" href="#forside">Forside</a>
 </footer>
 </main><main id="manualCourse" hidden><section class="panel"><button type="button" id="backManual">Tilbake til Stableford</button><h2 tabindex="-1" id="manualTitle">Registrer bane</h2>
 <div class="row"><label>Land<input id="manualCountry"></label><label>Bane<input id="manualName"></label></div><button type="button" id="sfSearch">Søk etter bane</button> <button type="button" id="sfClearCourse">Tøm banedata</button><p id="sfLookupStatus" role="status">Søk med land og banenavn, eller fyll inn banedata manuelt.</p><label>Velg bane<select id="sfMatches" style="width:100%;font-size:16px"></select></label><br><label>Velg utslagssted og ratinggruppe<select id="sfTees" style="width:100%;font-size:16px"></select></label><h3>Banedata</h3><div class="row"><label>Utslagssted og ratinggruppe<input id="manualTee" placeholder="Gul (herre)"></label></div>
@@ -854,10 +854,10 @@ function openPage(previousPage) {
   } else if (stableford) {
     tab('stableford');
     if (state) sfPlayers();
-    (previousPage === '#registrer-bane' ? get('openManual') : get('homeReturn')).focus();
+    (previousPage === '#registrer-bane' ? get('openManual') : get('cupPage')).focus();
   } else if (cup) {
     tab('stand');
-    get('homeReturn').focus();
+    get('cupPage').focus();
   } else if (previousPage) {
     (previousPage === '#golf-cup' ? get('homeCup') : get('homeStableford')).focus();
   }
