@@ -69,6 +69,48 @@ body:not(.editing) [data-edit]{display:none!important}body:not(.editing) .round-
 #manualHoles input {box-sizing:border-box;width:48px;height:28px;padding:1px 3px;font-size:16px;text-align:center;vertical-align:middle;appearance:textfield}
 #manualHoles input::-webkit-inner-spin-button {appearance:none}
 .sf-course-actions {display:flex;flex-wrap:wrap;gap:6px}
+.home-page {
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+  max-width: 620px;
+}
+.home-poster {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: max(240px, calc(100vh - 150px));
+  max-height: max(240px, calc(100svh - 150px));
+  border: 1px solid #b4883b;
+  border-radius: 8px;
+}
+.home-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+  margin: 0;
+}
+.home-actions a, .home-return {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #e9e2ca;
+  color: #123b29;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+}
+.home-actions a:first-child {background: #e9c36e}
+.home-actions a:focus-visible, .home-return:focus-visible {
+  outline: 2px solid #fffdf3;
+  outline-offset: 3px;
+}
+.home-return {margin-bottom: 10px}
 </style></head>
 <body><header><h1><img src="../purra-icon.png" width="30" height="30" alt="" style="vertical-align:middle;border-radius:6px"><span>Purra Golf Cup</span></h1></header>
 <script>
@@ -85,9 +127,18 @@ body:not(.editing) [data-edit]{display:none!important}body:not(.editing) .round-
   window.addEventListener('resize', fitTitle);
   document.fonts.ready.then(fitTitle);
 }
-</script><main>
+</script>
+<main id="homePage" class="home-page">
+  <img class="home-poster" src="./champion-2026.webp" width="1085" height="1450" alt="Champion 2026 – golfplakat med spiller og pokal">
+  <nav class="home-actions" aria-label="Velg del av appen">
+    <a id="homeStableford" href="#stableford">Stableford</a>
+    <a id="homeCup" href="#golf-cup">Golf Cup</a>
+  </nav>
+</main>
+<main id="cupPage" hidden>
+<a class="home-return" id="homeReturn" href="#forside">Forside</a>
 <div class="panel turneringsvalg"><label><select id="tournament" aria-label="Turnering" onchange="switchTournament(this.value)"></select></label><div class="tournament-actions" data-edit><button data-edit class="danger" onclick="removeTournament()">Slett turnering</button><button data-edit onclick="newTournament()">Ny turnering</button><button data-edit onclick="renameTournament()">Endre navn</button></div></div>
-<nav><button id="tab-stand" class="active" onclick="tab('stand')">Resultater</button><button id="tab-rounds" onclick="tab('rounds')">Alle runder</button><button data-edit id="tab-players" onclick="tab('players')">Spillere</button><button id="tab-stableford" onclick="tab('stableford');sfPlayers()">Stableford</button></nav>
+<nav id="cupTabs" aria-label="Golf Cup"><button id="tab-stand" class="active" onclick="tab('stand')">Resultater</button><button id="tab-rounds" onclick="tab('rounds')">Alle runder</button><button data-edit id="tab-players" onclick="tab('players')">Spillere</button></nav>
 <section id="stand"><div data-edit class="panel"><h3>Registrer runde</h3><div class="row"><label>Spiller<select id="who" style="width:100%;padding:10px;font-size:16px"></select></label><label>Brutto slag<input id="gross" type="number" min="0" step="1" inputmode="numeric" placeholder="Slag"></label><button onclick="addRound()">Lagre</button></div><p class="note">0 slag kan lagres, men teller aldri blant de fire beste rundene. Netto = brutto − avrundet fast handicap.</p></div><div class="panel resultat-panel"><h3 class="resultat-tittel">Stilling</h3><div class="scroll"><table><thead><tr><th scope="col" aria-label="Plassering"></th><th>Spiller</th><th>Tildelte slag</th><th>Brutto</th><th>Netto</th></tr></thead><tbody id="board"></tbody></table></div></div></section>
 <section id="rounds" class="hidden"><div class="panel resultat-panel"><h3 class="resultat-tittel">Alle spilte runder</h3><div class="scroll"><table><thead id="roundHead"></thead><tbody id="roundBody"></tbody></table></div></div></section>
 <section data-edit id="players" class="hidden"><div class="panel"><h3>Administrer spillere</h3><p class="note">Navn kan være opptil 10 tegn. Endring av handicap beregner alle nettoscorer på nytt.</p><div id="playerRows"></div><div class="row"><label>Nytt navn<input id="newName" maxlength="10" placeholder="Navn"></label><label>HCP<input id="newHcp" type="number" step="0.1" value="0" inputmode="decimal"></label><button onclick="addPlayer()">Legg til</button></div></div></section>
@@ -274,7 +325,14 @@ function valid(p){return p.rounds.map((g,i)=>({g:Number(g),i,net:Number(g)-cupHa
 function best(p){return valid(p).slice(0,4)}
 function score(p){return best(p).length===4?best(p).reduce((s,r)=>s+r.net,0):null}
 function fmt(n){return Number.isInteger(n)?String(n):n.toFixed(1)}
-function tab(t){for(const id of ['stand','rounds','players','stableford']){document.getElementById(id).classList.toggle('hidden',id!==t);document.getElementById('tab-'+id).classList.toggle('active',id===t)}}
+function tab(selected) {
+  for (const id of ['stand', 'rounds', 'players', 'stableford']) {
+    document.getElementById(id).classList.toggle('hidden', id !== selected);
+  }
+  for (const button of document.querySelectorAll('#cupTabs button')) {
+    button.classList.toggle('active', button.id === 'tab-' + selected);
+  }
+}
 function addRound(){let p=activeTournament().players.find(x=>x.id===document.getElementById('who').value),raw=document.getElementById('gross').value.trim(),n=Number(raw);if(!p||raw===''||!Number.isInteger(n)||n<0){alert('Skriv inn et gyldig antall slag (0 eller mer).');return}if(p.rounds.length>=10){alert('Denne spilleren har allerede 10 runder.');return}p.rounds.push(n);document.getElementById('gross').value='';save()}
 function addPlayer(){let name=document.getElementById('newName').value.trim().slice(0,10),hcp=Number(document.getElementById('newHcp').value);if(!name||!Number.isFinite(hcp)){alert('Oppgi navn og gyldig handicap.');return}activeTournament().players.push({id:crypto.randomUUID(),name,hcp,rounds:[]});document.getElementById('newName').value='';save()}
 function updatePlayer(id){let p=activeTournament().players.find(x=>x.id===id),name=document.getElementById('n'+id).value.trim().slice(0,10),hcp=Number(document.getElementById('h'+id).value);if(!name||!Number.isFinite(hcp)){alert('Ugyldig navn eller handicap.');return}p.name=name;p.hcp=hcp;save()}
@@ -354,7 +412,7 @@ try {
   refreshCup();
   window.addEventListener('focus',()=>{if(!password && ready) refreshCup();});
 } catch {
-  document.querySelector('main').textContent =
+  document.getElementById('syncStatus').textContent =
     'Kunne ikke laste de lokale dataene. Åpne appen på nytt for å prøve igjen.';
 }
 </script><script>
@@ -765,14 +823,7 @@ get('sfPrevious').onchange=()=>{
 };
 const editor=get('manualCourse');
 const rows=get('manualHoles');
-const cupPage=get('stableford').closest('main');
-function showManualPage(){
-  const open=location.hash==='#registrer-bane';
-  editor.hidden=!open;
-  cupPage.hidden=open;
-  if(!open)return;
-  get('manualTitle').focus();
-  window.scrollTo(0,0);
+function prepareManualPage(){
   if(rows.rows.length)return;
   for(let i=0;i<18;i++){
     const row=rows.insertRow();
@@ -786,17 +837,48 @@ function showManualPage(){
     }
   }
 }
-get('openManual').onclick=()=>{location.hash='registrer-bane'};
+function openPage(previousPage) {
+  const page = location.hash;
+  const manual = page === '#registrer-bane';
+  const stableford = page === '#stableford';
+  const cup = page === '#golf-cup';
+
+  get('homePage').hidden = manual || stableford || cup;
+  get('cupPage').hidden = !stableford && !cup;
+  editor.hidden = !manual;
+  get('cupTabs').hidden = stableford;
+
+  if (manual) {
+    prepareManualPage();
+    get('manualTitle').focus();
+  } else if (stableford) {
+    tab('stableford');
+    if (state) sfPlayers();
+    (previousPage === '#registrer-bane' ? get('openManual') : get('homeReturn')).focus();
+  } else if (cup) {
+    tab('stand');
+    get('homeReturn').focus();
+  } else if (previousPage) {
+    (previousPage === '#golf-cup' ? get('homeCup') : get('homeStableford')).focus();
+  }
+  window.scrollTo(0, 0);
+}
+get('openManual').onclick = () => {
+  history.pushState({fromStableford: true}, '', '#registrer-bane');
+  openPage('#stableford');
+};
 function returnToCard(){
-  history.replaceState(history.state,'',location.pathname+location.search);
-  showManualPage();
-  tab('stableford');
-  get('openManual').focus();
+  if (history.state?.fromStableford) {
+    history.back();
+  } else {
+    history.replaceState(history.state, '', '#stableford');
+    openPage('#registrer-bane');
+  }
 }
 get('backManual').onclick=returnToCard;
 get('doneManual').onclick=returnToCard;
-window.addEventListener('hashchange',showManualPage);
-if(location.hash==='#registrer-bane'){tab('stableford');showManualPage()}
+window.addEventListener('hashchange', event => openPage(new URL(event.oldURL).hash));
+openPage();
 get('manualSave').onclick=()=>{
   const field=id=>get(id).value.trim();
   const r={country:field('manualCountry'),course:field('manualName'),tee:field('manualTee'),
