@@ -899,6 +899,16 @@ get('sfPrevious').onchange=()=>{
 const editor=get('manualCourse');
 const holeTables=get('manualHoles');
 const holeRows=()=>Array.from(holeTables.querySelectorAll('tbody tr'));
+function advancePar(holeIndex){
+  const rows=holeRows();
+  const nextPar=rows[holeIndex+1]?.cells[1].firstChild;
+  if(nextPar){
+    nextPar.focus();
+    nextPar.select();
+  }else{
+    rows[0].cells[2].firstChild.focus();
+  }
+}
 function prepareManualPage(){
   const front=get('manualFront');
   const back=get('manualBack');
@@ -906,11 +916,23 @@ function prepareManualPage(){
   for(let i=0;i<18;i++){
     const row=(i<9?front:back).insertRow();
     row.insertCell().textContent=i+1;
-    for(const [key,label,max] of [['par','Par',6],['si','Indeks',18]]){
+    for(const [isPar,label] of [[true,'Par'],[false,'Indeks']]){
       const input=document.createElement('input');
-      input.type='number';input.inputMode='numeric';input.min=key==='par'?3:1;input.max=max;
+      input.inputMode='numeric';
+      if(isPar){
+        input.type='text';
+        input.maxLength=1;
+        input.pattern='[3-6]';
+        input.addEventListener('input',event=>{
+          if(!event.isComposing && /^[3-6]$/.test(input.value))advancePar(i);
+        });
+      }else{
+        input.type='number';
+        input.min=1;
+        input.max=18;
+      }
       input.setAttribute('aria-label',label+' hull '+(i+1));
-      input.enterKeyHint=i===17 && key==='si'?'done':'next';
+      input.enterKeyHint=i===17 && !isPar?'done':'next';
       row.insertCell().append(input);
     }
   }
