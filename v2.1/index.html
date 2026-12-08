@@ -166,7 +166,17 @@ body:has(:is(#homePage, #cupPage):not([hidden])) .home-banner {
 <nav id="cupTabs" aria-label="Golf Cup"><button id="tab-stand" class="active" onclick="tab('stand')">Resultater</button><button id="tab-rounds" onclick="tab('rounds')">Alle runder</button><button data-edit id="tab-players" onclick="tab('players')">Spillere</button></nav>
 <section id="stand"><div data-edit class="panel"><h3>Registrer runde</h3><div class="row"><label>Spiller<select id="who" style="width:100%;padding:10px;font-size:16px"></select></label><label>Brutto slag<input id="gross" type="number" min="0" step="1" inputmode="numeric" placeholder="Slag"></label><button onclick="addRound()">Lagre</button></div><p class="note">0 slag kan lagres, men teller aldri blant de fire beste rundene. Netto = brutto − avrundet fast handicap.</p></div><div class="panel resultat-panel"><h3 class="resultat-tittel">Stilling</h3><div class="scroll"><table><thead><tr><th scope="col" aria-label="Plassering"></th><th>Spiller</th><th>Tildelte slag</th><th>Brutto</th><th>Netto</th></tr></thead><tbody id="board"></tbody></table></div></div></section>
 <section id="rounds" class="hidden"><div class="panel resultat-panel"><h3 class="resultat-tittel">Alle spilte runder</h3><div class="scroll"><table><thead id="roundHead"></thead><tbody id="roundBody"></tbody></table></div></div></section>
-<section data-edit id="players" class="hidden"><div class="panel"><h3>Administrer spillere</h3><p class="note">Navn kan være opptil 10 tegn. Endring av handicap beregner alle nettoscorer på nytt.</p><div id="playerRows"></div><div class="row"><label>Nytt navn<input id="newName" maxlength="10" placeholder="Navn"></label><label>HCP<input id="newHcp" type="number" step="0.1" value="0" inputmode="decimal"></label><button onclick="addPlayer()">Legg til</button></div></div></section>
+<section data-edit id="players" class="hidden"><div class="panel"><h3>Administrer spillere</h3><p class="note">Navn kan være opptil 10 tegn. Endring av handicap beregner alle nettoscorer på nytt.</p><div id="playerRows"></div><div class="row"><label>Nytt navn<input id="newName" maxlength="10" placeholder="Navn"></label><label>HCP<input id="newHcp" type="number" step="0.1" value="0" inputmode="decimal"></label><button onclick="addPlayer()">Legg til</button></div></div><div class="panel" id="weightPanel">
+<h3>Vekthistorikk</h3>
+<form id="weightForm" class="row">
+<label>Spiller<select id="weightPlayer" required></select></label>
+<label>Måleår<input id="weightYear" type="number" min="1900" step="1" inputmode="numeric" required></label>
+<label>Vekt (kg)<input id="weightKg" type="text" inputmode="decimal" placeholder="84,5" required></label>
+<button type="submit">Lagre vekt</button>
+</form>
+<p id="weightStatus" role="status"></p>
+<div class="scroll" id="weightHistory" hidden><table><thead><tr><th>Måleår</th><th>Vekt</th><th>Endring siden forrige måling</th></tr></thead><tbody id="weightRows"></tbody></table></div>
+</div></section>
 <section id="stableford" class="hidden"><div class="panel"><button type="button" id="openManual">Registrer bane</button><h3>Stableford</h3><p class="note">Bruk offisiell slopetabell og scorekort. Admin kan lagre Stableford-runder i D1.</p><div hidden><label hidden>Spiller<input id="sfName" list="sfNames"><datalist id="sfNames"></datalist></label><label>Land<input id="sfCountry"></label><label>Bane<input id="sfCourse"></label><label>Utslagssted<input id="sfTee"></label></div><div class="panel"><label>Velg registrert bane og utslagssted<select id="sfPrevious" style="width:100%;font-size:16px"></select></label> </div><div hidden><label hidden>Handicapindeks<input id="sfHcp" type="number" step="0.1"></label><label>Slope<input id="sfSlope" type="number"></label><label>Course Rating<input id="sfCR" type="number" step="0.1"></label></div><p id="sfAllowance" hidden></p><div class="scroll" hidden><table><thead><tr><th>Hull</th><th>Par</th><th>Indeks</th><th>Brutto</th><th>Mottatt</th><th>Poeng</th></tr></thead><tbody id="sfRows"></tbody></table></div><p id="sfTotal" hidden></p><div id="sfMulti"><div id="roundEntry" hidden><h3>Alle spillere – 18 hull</h3><button type="button" id="sfPlayerToggle" aria-expanded="false" aria-controls="sfPlayerPanel">Vis spillere</button><div id="sfPlayerPanel" hidden><button type="button" onclick="sfMultiLoad()">Hent spillere fra valgt turnering</button><p class="note">Velg bane og utslagssted ovenfor. Alle bruker valgt tee som standard; spillehandicap kan justeres individuelt.</p><div id="sfMultiPlayers"></div></div><fieldset id="quickScores"><legend>Hurtigregistrering</legend>
 <div class="quick-select"><label>Hull<select id="quickHole"></select></label><label>Spiller<select id="quickPlayer"></select></label></div>
 <div id="quickFacts" aria-live="polite"><strong id="quickPar">Par –</strong><span id="quickReceived">Tildelte slag –</span><span id="quickPoints">Poeng –</span></div><div id="quickKeys" aria-label="Bruttoslag"></div><small id="quickStatus" role="status"></small></fieldset><div class="scroll sf-card-frame"><table id="sfMultiCard"></table></div><button type="button" onclick="sfMultiSave()">Lagre alle valgte runder i D1</button></div> <button type="button" id="sfD1Button" aria-expanded="false" aria-controls="sfD1Panel">Se lagrede runder i D1</button> <button type="button" hidden id="sfNewRound">Ny runde</button> <button hidden id="sfTransfer" onclick="sfUpload(null)">Overfør lokale eller ventende runder</button><p id="sfMultiStatus" role="status"></p><div id="sfD1Panel" hidden><small id="sfD1Status" role="status"></small><div id="sfD1List"></div></div></div></div></section><div class="panel" id="backupPanel" hidden><div class="row"><button onclick="exportData()">Eksporter sikkerhetskopi</button><label data-edit style="flex:1">Importer sikkerhetskopi<input type="file" accept="application/json" onchange="importData(event)"></label></div><p class="note">Eksport lagrer en kopi av turneringene som vises.</p></div>
@@ -278,6 +288,99 @@ const api = 'https://purra-cup-sync.ruwi60.workers.dev/api/state';
 const pendingKey = 'purra-d1-unsent';
 let password = '', revision = null, ready = false, busy = false, shared = false;
 const el = id => document.getElementById(id);
+const weightsApi = 'https://purra-cup-weights.ruwi60.workers.dev/api/weights';
+const kgFormat = new Intl.NumberFormat('nb-NO', {minimumFractionDigits: 1, maximumFractionDigits: 1});
+const yearInput = el('weightYear');
+yearInput.value = new Date().getFullYear();
+let weightRequest = 0;
+
+function clearWeights() {
+  weightRequest++;
+  el('weightKg').value = '';
+  el('weightRows').replaceChildren();
+  el('weightHistory').hidden = true;
+  el('weightStatus').textContent = '';
+}
+
+function renderWeightPlayers() {
+  const select = el('weightPlayer');
+  const previous = select.value;
+  const players = activeTournament().players;
+  select.replaceChildren(...players.map(p => new Option(p.name, p.id)));
+  if (players.some(p => p.id === previous)) select.value = previous;
+  if (!el('players').classList.contains('hidden')) loadWeights();
+}
+
+async function requestWeights(playerId, options = {}) {
+  const response = await fetch(weightsApi + '?' + new URLSearchParams({playerId}), {
+    cache: 'no-store', ...options,
+    headers: {Authorization: 'Bearer ' + encodeURIComponent(password), ...options.headers}
+  });
+  if (!response.ok) throw Error('Tjenesten for vekthistorikk svarte med HTTP ' + response.status + '.');
+  return response.json();
+}
+
+function showWeightHistory(measurements) {
+  const rows = measurements.map(({year, tenths}, index) => {
+    const change = index ? tenths - measurements[index - 1].tenths : null;
+    const formattedChange = change === null ? '–' :
+      (change > 0 ? '+' : '') + kgFormat.format(change / 10) + ' kg';
+    return '<tr><th scope="row">' + year + '</th><td>' + kgFormat.format(tenths / 10) +
+      ' kg</td><td>' + formattedChange + '</td></tr>';
+  });
+  el('weightRows').innerHTML = rows.reverse().join('');
+  el('weightHistory').hidden = !rows.length;
+}
+
+async function loadWeights() {
+  clearWeights();
+  const playerId = el('weightPlayer').value;
+  if (!password || !playerId) return;
+  const request = weightRequest;
+  el('weightStatus').textContent = 'Henter vekthistorikk …';
+  try {
+    const result = await requestWeights(playerId);
+    if (request !== weightRequest) return;
+    showWeightHistory(result.measurements);
+    el('weightStatus').textContent = result.measurements.length ? '' : 'Ingen målinger registrert.';
+  } catch {
+    if (request === weightRequest) el('weightStatus').textContent = 'Kunne ikke hente vekthistorikken.';
+  }
+}
+
+el('weightPlayer').addEventListener('change', loadWeights);
+el('weightForm').addEventListener('submit', async event => {
+  event.preventDefault();
+  const playerId = el('weightPlayer').value;
+  if (!password || !ready || busy || !shared || !playerId) return;
+  const raw = el('weightKg').value.trim().replace(',', '.');
+  const year = Number(yearInput.value);
+  const tenths = Math.round(Number(raw) * 10);
+  const status = el('weightStatus');
+  if (!Number.isInteger(year) || year < 1900 || year > 9999 ||
+      !/^\d+(?:\.\d)?$/.test(raw) || tenths < 1 || tenths > 10000) {
+    status.textContent = 'Oppgi et gyldig måleår og vekt i kg med maks én desimal.';
+    return;
+  }
+  const request = ++weightRequest;
+  const button = event.submitter;
+  button.disabled = true;
+  status.textContent = 'Lagrer vekt …';
+  try {
+    const result = await requestWeights(playerId, {
+      method: 'PUT', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({year, tenths})
+    });
+    if (request !== weightRequest) return;
+    showWeightHistory(result.measurements);
+    el('weightKg').value = '';
+    status.textContent = 'Vekten er lagret.';
+  } catch {
+    if (request === weightRequest) status.textContent = 'Kunne ikke bekrefte lagringen. Prøv igjen.';
+  } finally {
+    button.disabled = false;
+  }
+});
+
 function message(text) { el('syncStatus').textContent = text; }
 function controls() {
   el('backupPanel').hidden = !password;
@@ -317,7 +420,7 @@ async function refreshCup() {
   finally { busy = false; controls(); }
 }
 async function loginCup() {
-  if (password) { password=''; el('credentials').hidden=true; controls(); return; }
+  if (password) { password=''; clearWeights(); if (!el('players').classList.contains('hidden')) tab('stand'); el('credentials').hidden=true; controls(); return; }
   const form = el('credentials');
   form.hidden = !form.hidden;
   if (form.hidden) el('secret').value = '';
@@ -376,8 +479,8 @@ function switchTournament(id) {
 function newTournament() {
   const name = prompt('Navn på ny turnering (gjerne med årstall)')?.trim();
   if (!name) return;
-  const players = activeTournament().players.map(({name, hcp}) => ({
-    id: crypto.randomUUID(), name, hcp, rounds: []
+  const players = activeTournament().players.map(({id, name, hcp}) => ({
+    id, name, hcp, rounds: []
   }));
   const id = crypto.randomUUID();
   state.tournaments.push({id, name, players});
@@ -415,6 +518,7 @@ function tab(selected) {
   for (const button of document.querySelectorAll('#cupTabs button')) {
     button.classList.toggle('active', button.id === 'tab-' + selected);
   }
+  if (selected === 'players') loadWeights();
 }
 function addRound(){let p=activeTournament().players.find(x=>x.id===document.getElementById('who').value),raw=document.getElementById('gross').value.trim(),n=Number(raw);if(!p||raw===''||!Number.isInteger(n)||n<0){alert('Skriv inn et gyldig antall slag (0 eller mer).');return}if(p.rounds.length>=10){alert('Denne spilleren har allerede 10 runder.');return}p.rounds.push(n);document.getElementById('gross').value='';save()}
 function addPlayer(){let name=document.getElementById('newName').value.trim().slice(0,10),hcp=Number(document.getElementById('newHcp').value);if(!name||!Number.isFinite(hcp)){alert('Oppgi navn og gyldig handicap.');return}activeTournament().players.push({id:crypto.randomUUID(),name,hcp,rounds:[]});document.getElementById('newName').value='';save()}
@@ -440,7 +544,9 @@ document.getElementById('board').innerHTML=sorted.map(({p,total,grossTotal,count
   }
 return `<tr><td>${s===null?'':rank}</td><td class="name" title="${esc(p.name)}">${esc(p.name)}</td><td>${cupHandicap(p)}</td><td>${count?fmt(grossTotal):'–'}</td><td>${count?fmt(total):'–'}</td></tr>`}).join('');
 document.getElementById('roundHead').innerHTML='<tr><th>Spiller</th>'+Array.from({length:10},(_,i)=>'<th>R'+(i+1)+'</th>').join('')+'</tr>';document.getElementById('roundBody').innerHTML=activeTournament().players.map(p=>{let indices=new Set(best(p).map(r=>r.i));return `<tr><td class="name" title="${esc(p.name)}">${esc(p.name)}</td>`+Array.from({length:10},(_,i)=>`<td class="${indices.has(i)?'best':''}">${i<p.rounds.length?`<button class="round-btn" onclick="editRound('${p.id}',${i})">${p.rounds[i]}<span class="round-net">${Number(p.rounds[i])>0?'Netto '+fmt(Number(p.rounds[i])-cupHandicap(p)):'Ikke tellende'}</span></button>`:'–'}</td>`).join('')+'</tr>'}).join('');
-document.getElementById('playerRows').innerHTML=activeTournament().players.map(p=>`<div class="player"><input id="n${p.id}" maxlength="10" aria-label="Navn" value="${esc(p.name)}"><input id="h${p.id}" type="number" step="0.1" aria-label="Handicap" value="${Number(p.hcp)}"><button onclick="updatePlayer('${p.id}')">Lagre</button><button class="danger" onclick="removePlayer('${p.id}')">Slett</button></div>`).join('')}
+document.getElementById('playerRows').innerHTML=activeTournament().players.map(p=>`<div class="player"><input id="n${p.id}" maxlength="10" aria-label="Navn" value="${esc(p.name)}"><input id="h${p.id}" type="number" step="0.1" aria-label="Handicap" value="${Number(p.hcp)}"><button onclick="updatePlayer('${p.id}')">Lagre</button><button class="danger" onclick="removePlayer('${p.id}')">Slett</button></div>`).join('');
+renderWeightPlayers();
+}
 function exportData(){let blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='purra-golf-cup-1.6-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 function validPlayers(players) {
   return Array.isArray(players) && players.every(player =>
