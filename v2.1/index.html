@@ -86,8 +86,8 @@ body:not(.editing) [data-edit]{display:none!important}body:not(.editing) .round-
 .sf-course-actions {display:flex;flex-wrap:wrap;gap:6px}
 body {--home-banner-width: min(calc(100vw - 32px), 826px)}
 .home-banner {display: none}
-body:has(#homePage:not([hidden])) header h1 > :not(.home-banner) {display: none}
-body:has(#homePage:not([hidden])) .home-banner {
+body:has(:is(#homePage, #cupPage):not([hidden])) header h1 > :not(.home-banner) {display: none}
+body:has(:is(#homePage, #cupPage):not([hidden])) .home-banner {
   display: block;
   width: 100%;
   height: auto;
