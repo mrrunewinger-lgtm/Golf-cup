@@ -64,9 +64,24 @@ body:not(.editing) [data-edit]{display:none!important}body:not(.editing) .round-
 #sfD1List tr>:nth-child(2){left:var(--fixed-col)}
 #sfD1List tr>:nth-child(3){left:calc(var(--fixed-col) + var(--fixed-col));box-shadow:2px 0 #83a68e}
 #sfD1List tr>:nth-child(n+4){min-width:4rem}
-#manualCourse table {width:auto;min-width:0}
-#manualCourse th, #manualHoles td {padding:1px 5px}
-#manualHoles input {box-sizing:border-box;width:48px;height:28px;padding:1px 3px;font-size:16px;text-align:center;vertical-align:middle;appearance:textfield}
+#manualCourse form, #courseDetails {display:grid;gap:10px}
+#manualCourse select {display:block;width:100%;min-height:40px;font-size:16px}
+#manualCourse summary {cursor:pointer;padding:10px 0}
+.course-actions {display:flex;flex-wrap:wrap;gap:8px}
+.course-actions button {min-height:44px}
+#courseDetails {margin-top:12px;padding-top:12px;border-top:1px solid #83a68e}
+#coursePaste {margin-bottom:8px}
+#coursePaste label {display:block;margin-bottom:6px}
+#coursePaste textarea {display:block;width:100%;padding:8px;border:1px solid #9ab5a1;border-radius:6px;background:#fffdf3;color:#122d20;font:inherit;font-size:16px;resize:vertical}
+#sfLookupStatus, #manualStatus, #coursePasteStatus {margin:0}
+#sfLookupStatus:empty, #manualStatus:empty, #coursePasteStatus:empty {display:none}
+#manualHoles {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,4vw,20px);max-width:24rem}
+#manualHoles table {width:100%;table-layout:fixed}
+#manualHoles caption {padding:6px 0;font-weight:700}
+#manualHoles :is(th,td) {padding:2px;text-align:center}
+#manualHoles thead th {font-size:12px}
+#manualHoles tr>:first-child {width:26%}
+#manualHoles input {width:100%;max-width:48px;height:36px;padding:1px 2px;font-size:16px;text-align:center;vertical-align:middle;appearance:textfield}
 #manualHoles input::-webkit-inner-spin-button {appearance:none}
 .sf-course-actions {display:flex;flex-wrap:wrap;gap:6px}
 .home-page {
@@ -157,12 +172,69 @@ body:not(.editing) [data-edit]{display:none!important}body:not(.editing) .round-
 </div>
 <a class="home-return" id="homeReturn" href="#forside">Forside</a>
 </footer>
-</main><main id="manualCourse" hidden><section class="panel"><button type="button" id="backManual">Tilbake til Stableford</button><h2 tabindex="-1" id="manualTitle">Registrer bane</h2>
-<div class="row"><label>Land<input id="manualCountry"></label><label>Bane<input id="manualName"></label></div><button type="button" id="sfSearch">Søk etter bane</button> <button type="button" id="sfClearCourse">Tøm banedata</button><p id="sfLookupStatus" role="status">Søk med land og banenavn, eller fyll inn banedata manuelt.</p><label>Velg bane<select id="sfMatches" style="width:100%;font-size:16px"></select></label><br><label>Velg utslagssted og ratinggruppe<select id="sfTees" style="width:100%;font-size:16px"></select></label><h3>Banedata</h3><div class="row"><label>Utslagssted og ratinggruppe<input id="manualTee" placeholder="Gul (herre)"></label></div>
-<div class="row"><label>Slope<input type="number" id="manualSlope"></label><label>Course Rating<input type="number" step="0.1" id="manualRating"></label></div>
-<p>Bruk verdiene fra skårkortet. Hvis rating mangler, angi tildelte slag under Vis spillere.</p>
-<div class="scroll"><table><thead><tr><th>Hull</th><th>Par</th><th>Indeks</th></tr></thead><tbody id="manualHoles"></tbody></table></div>
-<button type="button" id="manualSave">Lagre bane og utslagssted</button> <button type="button" id="manualAdd" hidden>Legg til utslagssted</button><p role="status" id="manualStatus"></p><button type="button" id="doneManual">Tilbake til skårkortet</button></section></main><script>
+</main>
+<main id="manualCourse" hidden>
+  <section class="panel">
+    <button type="button" id="backManual">Tilbake til Stableford</button>
+    <h2 tabindex="-1" id="manualTitle">Registrer bane</h2>
+    <form id="courseSearch">
+      <label>Banenavn<input id="courseQuery" type="search" enterkeyhint="search" placeholder="F.eks. Roda Golf"></label>
+      <details>
+        <summary>Filtrer på land</summary>
+        <label>Land (valgfritt)<input id="courseCountryFilter" enterkeyhint="search"></label>
+      </details>
+      <div class="course-actions">
+        <button type="submit" id="sfSearch">Søk etter bane</button>
+        <button type="button" id="enterManual">Registrer manuelt</button>
+      </div>
+      <p id="sfLookupStatus" role="status"></p>
+      <label id="courseMatches" hidden>Velg bane<select id="sfMatches"></select></label>
+      <label id="courseTees" hidden>Velg utslagssted og ratinggruppe<select id="sfTees"></select></label>
+    </form>
+    <div id="courseDetails" hidden>
+      <div class="row">
+        <label>Bane<input id="manualName"></label>
+        <label>Land<input id="manualCountry"></label>
+      </div>
+      <label>Utslagssted og ratinggruppe<input id="manualTee" placeholder="Gul (herre)"></label>
+      <div class="row">
+        <label>Slope<input type="number" inputmode="numeric" id="manualSlope" min="55" max="155"></label>
+        <label>Course Rating<input type="number" inputmode="decimal" step="0.1" id="manualRating"></label>
+      </div>
+      <p class="note">Bruk verdiene fra skårkortet. Hvis rating mangler, kan tildelte slag angis under «Vis spillere».</p>
+      <details id="courseHoles">
+        <summary>Par og indeks for 18 hull</summary>
+        <details id="coursePaste">
+          <summary>Lim inn alle 18 hull</summary>
+          <p class="note">Lim inn 18 tall i hvert felt, skilt med mellomrom, komma eller linjeskift.</p>
+          <label>Par<textarea id="courseParList" rows="2" placeholder="4 4 3 5 …"></textarea></label>
+          <label>Indeks<textarea id="courseIndexList" rows="2" placeholder="7 1 15 3 …"></textarea></label>
+          <button type="button" id="applyCourseHoles">Fyll inn hullene</button>
+          <p id="coursePasteStatus" role="status"></p>
+        </details>
+        <div id="manualHoles">
+          <table>
+            <caption>Front (1–9)</caption>
+            <thead><tr><th scope="col">Hull</th><th scope="col">Par</th><th scope="col">Indeks</th></tr></thead>
+            <tbody id="manualFront"></tbody>
+          </table>
+          <table>
+            <caption>Back (10–18)</caption>
+            <thead><tr><th scope="col">Hull</th><th scope="col">Par</th><th scope="col">Indeks</th></tr></thead>
+            <tbody id="manualBack"></tbody>
+          </table>
+        </div>
+      </details>
+      <div class="course-actions">
+        <button type="button" class="active" id="manualSaveUse">Lagre og bruk bane</button>
+        <button type="button" id="manualSave">Lagre til senere</button>
+        <button type="button" id="manualAdd" hidden>Legg til utslagssted</button>
+        <button type="button" id="sfClearCourse">Tøm banedata</button>
+      </div>
+      <p role="status" id="manualStatus"></p>
+    </div>
+  </section>
+</main><script>
 const KEY = 'purra-golf-cup-v16';
 const LEGACY_KEY = 'purra-golf-cup-v14';
 
@@ -786,26 +858,30 @@ sfGet('stableford').addEventListener('input',sfMultiCalc);sfGet('sfTees').addEve
 {
 const get=sfGet, status=t=>get('sfLookupStatus').textContent=t;
 let matches=[],tees=[],generation=0;
-const fill=(id,arr)=>{const s=get(id);s.replaceChildren(new Option('Velg …',''));arr.forEach((x,i)=>s.add(new Option(x,i)))};
+const fill=(id,arr)=>{
+  const select=get(id);
+  select.replaceChildren(new Option('Velg …',''));
+  arr.forEach((label,index)=>select.add(new Option(label,index)));
+  select.parentElement.hidden=!arr.length;
+};
 const resetPlayerTees=()=>{apiTees=[];for(const p of multi){p.teeData=null;p.override=''}sfMultiRender()};
 const countries={norge:'norway',norway:'norway',no:'norway',spania:'spain',spain:'spain',es:'spain',sverige:'sweden',danmark:'denmark',portugal:'portugal'};
 const norm=x=>{const s=String(x||'').trim().toLowerCase();return countries[s]||s};
 async function load(p){const r=await fetch('https://purra-golf-cup-v2-test.pages.dev/api/golf?'+new URLSearchParams({...p,_:Date.now()}),{cache:'no-store'});const d=await r.json();if(!r.ok)throw Error(d.error||'Oppslag mislyktes');return d}
-['manualCountry','manualName'].forEach(id=>get(id).addEventListener('input',()=>{
+function clearLookup(){
   generation++;
+  matches=[];
+  tees=[];
   fill('sfMatches',[]);
   fill('sfTees',[]);
-  get('manualStatus').textContent='';
-  status('Søk etter banen eller fyll inn banedata manuelt.');
-}));
+  status('');
+}
+for(const id of ['courseQuery','courseCountryFilter'])get(id).addEventListener('input',clearLookup);
 get('sfPrevious').onchange=()=>{
   const list=get('sfPrevious');
   get('roundEntry').hidden=list.value==='';
   if(list.value==='')return;
   const r=previousCourses[Number(list.value)];
-  generation++;
-  fill('sfMatches',[]);
-  fill('sfTees',[]);
   const sameCourse=get('sfCourse').value===r.course && get('sfCountry').value===(r.country||'');
   get('sfCountry').value=r.country||'';
   get('sfCourse').value=r.course;
@@ -819,20 +895,44 @@ get('sfPrevious').onchange=()=>{
   });
   sfCalc();
   sfMultiCalc();
-  status(r.slope && r.cr?'Par og indeks er hentet for alle 18 hull.':'Par og indeks er hentet for alle 18 hull. Kontroller slope og Course Rating.');
 };
 const editor=get('manualCourse');
-const rows=get('manualHoles');
+const holeTables=get('manualHoles');
+const holeRows=()=>Array.from(holeTables.querySelectorAll('tbody tr'));
+function advancePar(holeIndex){
+  const rows=holeRows();
+  const nextPar=rows[holeIndex+1]?.cells[1].firstChild;
+  if(nextPar){
+    nextPar.focus();
+    nextPar.select();
+  }else{
+    rows[0].cells[2].firstChild.focus();
+  }
+}
 function prepareManualPage(){
-  if(rows.rows.length)return;
+  const front=get('manualFront');
+  const back=get('manualBack');
+  if(front.rows.length)return;
   for(let i=0;i<18;i++){
-    const row=rows.insertRow();
+    const row=(i<9?front:back).insertRow();
     row.insertCell().textContent=i+1;
-    for(const [key,label,max] of [['par','Par',6],['si','Indeks',18]]){
+    for(const [isPar,label] of [[true,'Par'],[false,'Indeks']]){
       const input=document.createElement('input');
-      input.type='number';input.inputMode='numeric';input.min=key==='par'?3:1;input.max=max;
+      input.inputMode='numeric';
+      if(isPar){
+        input.type='text';
+        input.maxLength=1;
+        input.pattern='[3-6]';
+        input.addEventListener('input',event=>{
+          if(!event.isComposing && /^[3-6]$/.test(input.value))advancePar(i);
+        });
+      }else{
+        input.type='number';
+        input.min=1;
+        input.max=18;
+      }
       input.setAttribute('aria-label',label+' hull '+(i+1));
-      input.value='';
+      input.enterKeyHint=i===17 && !isPar?'done':'next';
       row.insertCell().append(input);
     }
   }
@@ -876,52 +976,209 @@ function returnToCard(){
   }
 }
 get('backManual').onclick=returnToCard;
-get('doneManual').onclick=returnToCard;
 window.addEventListener('hashchange', event => openPage(new URL(event.oldURL).hash));
 openPage();
-get('manualSave').onclick=()=>{
-  const field=id=>get(id).value.trim();
-  const r={country:field('manualCountry'),course:field('manualName'),tee:field('manualTee'),
-    slope:field('manualSlope'),cr:field('manualRating'),holes:Array.from(rows.rows,row=>({
-      par:Number(row.cells[1].firstChild.value),si:Number(row.cells[2].firstChild.value)
-    }))};
-  const msg=get('manualStatus');
-  if(!r.course || !r.tee || !validCourseHoles(r.holes)){
-    msg.textContent='Oppgi bane og utslagssted, par 3–6 og hver indeks fra 1 til 18 én gang.';return;
+const courseFields=['manualCountry','manualName','manualTee','manualSlope','manualRating'];
+const teeFields=courseFields.slice(2);
+const field=id=>get(id).value.trim();
+const readHoles=()=>holeRows().map(row=>({
+  par:Number(row.cells[1].firstChild.value),
+  si:Number(row.cells[2].firstChild.value)
+}));
+function writeHoles(holes){
+  holeRows().forEach((row,index)=>{
+    row.cells[1].firstChild.value=holes[index]?.par??'';
+    row.cells[2].firstChild.value=holes[index]?.si??'';
+  });
+}
+function clearPaste(){
+  get('coursePaste').open=false;
+  get('courseParList').value='';
+  get('courseIndexList').value='';
+  get('coursePasteStatus').textContent='';
+}
+function clearTee(){
+  for(const id of teeFields)get(id).value='';
+  writeHoles([]);
+  clearPaste();
+  get('manualStatus').textContent='';
+  get('manualAdd').hidden=true;
+}
+get('enterManual').onclick=()=>{
+  generation++;
+  status('');
+  if(get('courseDetails').hidden && !get('sfMatches').value &&
+      field('courseQuery') && field('courseQuery')!==field('manualName')){
+    clearTee();
+    get('manualName').value=field('courseQuery');
+    get('manualCountry').value=field('courseCountryFilter');
   }
-  if((r.slope || r.cr) && !(Number(r.slope)>0 && Number(r.cr)>0)){
-    msg.textContent='Fyll ut både slope og Course Rating, eller la begge stå tomme.';return;
+  get('manualName').value ||= field('courseQuery');
+  get('manualCountry').value ||= field('courseCountryFilter');
+  get('courseDetails').hidden=false;
+  get('courseHoles').open=true;
+  (field('manualName')?get('manualTee'):get('manualName')).focus();
+};
+holeTables.addEventListener('keydown',event=>{
+  if(event.key!=='Enter' || !event.target.matches('input'))return;
+  event.preventDefault();
+  const fields=Array.from(holeTables.querySelectorAll('input'));
+  (fields[fields.indexOf(event.target)+1] || get('manualSaveUse')).focus();
+});
+get('applyCourseHoles').onclick=()=>{
+  const numbers=id=>field(id).split(/[\s,;]+/).map(Number);
+  const pars=numbers('courseParList'),indices=numbers('courseIndexList');
+  const holes=pars.map((par,index)=>({par,si:indices[index]}));
+  if(indices.length!==18 || !validCourseHoles(holes)){
+    get('coursePasteStatus').textContent='Oppgi 18 parverdier fra 3 til 6 og hver indeks fra 1 til 18 én gang.';
+    return;
+  }
+  writeHoles(holes);
+  get('coursePasteStatus').textContent='Alle 18 hull er fylt ut.';
+};
+function saveCourse(useNow){
+  const course={country:field('manualCountry'),course:field('manualName'),tee:field('manualTee'),
+    slope:field('manualSlope'),cr:field('manualRating'),holes:readHoles()};
+  const msg=get('manualStatus');
+  if(!course.course || !course.tee){
+    msg.textContent='Oppgi navn på bane og utslagssted.';
+    (course.course?get('manualTee'):get('manualName')).focus();
+    return;
+  }
+  if(!validCourseHoles(course.holes)){
+    get('courseHoles').open=true;
+    msg.textContent='Oppgi par 3–6 for alle hull og bruk hver indeks fra 1 til 18 én gang.';
+    return;
+  }
+  if((course.slope || course.cr) &&
+      !(course.slope && get('manualSlope').validity.valid && Number(course.cr)>0)){
+    msg.textContent='Oppgi slope fra 55 til 155 og Course Rating, eller la begge stå tomme.';
+    return;
   }
   try{
-    const courses=savedCourses().filter(t=>courseKey(t)!==courseKey(r));
-    localStorage.setItem(savedCourseKey,JSON.stringify([...courses,r]));
-  }catch{msg.textContent='Kunne ikke lagre utslagsstedet på denne enheten.';return}
+    const courses=savedCourses().filter(saved=>courseKey(saved)!==courseKey(course));
+    localStorage.setItem(savedCourseKey,JSON.stringify([...courses,course]));
+  }catch{
+    msg.textContent='Kunne ikke lagre utslagsstedet på denne enheten.';
+    return;
+  }
   renderPreviousCourses();
   get('manualAdd').hidden=false;
-  msg.textContent=r.tee+' er registrert. Velg banen på Stableford-siden når dere skal spille.';
-};
+  msg.textContent=course.tee+' er lagret.';
+  if(!useNow)return;
+  if(multi.some(player=>player.scores.some(score=>score!==''))){
+    msg.textContent+=' Du har et påbegynt skårkort. Banen kan velges når du starter neste runde.';
+    return;
+  }
+  const list=get('sfPrevious');
+  list.value=String(previousCourses.findIndex(saved=>courseKey(saved)===courseKey(course)));
+  list.onchange();
+  returnToCard();
+}
+get('manualSave').onclick=()=>saveCourse(false);
+get('manualSaveUse').onclick=()=>saveCourse(true);
 get('manualAdd').onclick=()=>{
-  for(const id of ['manualTee','manualSlope','manualRating'])get(id).value='';
-  get('manualStatus').textContent='Par og indeks er kopiert. Juster dem for neste utslagssted.';
+  for(const id of teeFields)get(id).value='';
+  clearPaste();
+  get('manualAdd').hidden=true;
+  get('courseHoles').open=true;
+  get('manualStatus').textContent='Par og indeks er kopiert. Kontroller dem for neste utslagssted.';
   get('manualTee').focus();
 };
 get('sfClearCourse').onclick=()=>{
-  generation++;
-  matches=[];
-  tees=[];
-  for(const id of ['manualCountry','manualName','manualTee','manualSlope','manualRating']) get(id).value='';
-  for(const input of rows.querySelectorAll('input'))input.value='';
-  get('manualStatus').textContent='';
-  fill('sfMatches',[]);
-  fill('sfTees',[]);
-
-  status('Skriv inn neste banenavn og trykk Søk etter bane.');
-  get('manualName').focus();
+  clearLookup();
+  for(const id of [...courseFields,'courseQuery','courseCountryFilter'])get(id).value='';
+  clearTee();
+  get('courseDetails').hidden=true;
+  get('courseQuery').focus();
 };
-get('sfSearch').onclick=async()=>{const country=norm(get('manualCountry').value),q=get('manualName').value.trim();if(!country||q.length<3){status('Oppgi land og minst tre tegn i banenavnet.');return}const token=++generation;fill('sfMatches',[]);fill('sfTees',[]);status('Søker …');try{const d=await load({q});if(token!==generation)return;if(!Array.isArray(d.courses))throw Error('Uventet API-svar');const all=d.courses;const matching=all.filter(c=>norm(c.location?.country)===country);matches=matching.length?matching:all;fill('sfMatches',matches.map(c=>[...new Set([c.club_name,c.course_name,c.location?.city,c.location?.country].filter(Boolean))].join(' · ')));status(matches.length?(matching.length?matching.length+' baner funnet. Velg riktig bane i listen.':'Ingen eksakt landmatch. Kontroller landet i trefflisten før du velger.'):'Ingen baner funnet. Velg Registrer bane manuelt eller prøv et kortere navn.')}catch(e){if(token===generation)status(e.message)}};
-get('sfMatches').onchange=async()=>{const v=get('sfMatches').value;if(v==='')return;const c=matches[Number(v)],token=++generation;get('manualName').value=c.course_name||c.club_name;get('manualCountry').value=c.location?.country||get('manualCountry').value;fill('sfTees',[]);status('Henter utslagssteder …');try{const d=await load({id:c.id});if(token!==generation)return;tees=Object.entries(d.course?.tees||{}).flatMap(([group,items])=>Array.isArray(items)?items.filter(t=>t.holes?.length===18).map(t=>({t,group})):[]);fill('sfTees',tees.map(({t,group})=>t.tee_name+' · '+(group==='male'?'Herre':group==='female'?'Dame':group)));status(tees.length?'Velg utslagssted og ratinggruppe.':'Ingen 18-hulls scorekort tilgjengelig. Fyll inn manuelt.')}catch(e){if(token===generation)status(e.message)}};
-get('sfTees').onchange=()=>{const v=get('sfTees').value;if(v==='')return;const {t,group}=tees[Number(v)];get('manualTee').value=t.tee_name+' ('+(group==='male'?'Herre':group==='female'?'Dame':group)+')';get('manualSlope').value=t.slope_rating??'';get('manualRating').value=t.course_rating??'';t.holes.forEach((h,i)=>{rows.rows[i].cells[1].firstChild.value=h.par??'';rows.rows[i].cells[2].firstChild.value=h.handicap??''});const valid=t.holes.every(h=>h.par&&h.handicap);status(valid?'Banedata hentet fra GolfCourseAPI. Kontroller mot offisielt scorekort.':'Banedata er ufullstendige. Kontroller og fyll inn manglende verdier manuelt.')};
-fill('sfMatches',[]);fill('sfTees',[]);
+get('courseSearch').onsubmit=async event=>{
+  event.preventDefault();
+  const q=field('courseQuery'),country=norm(field('courseCountryFilter'));
+  if(q.length<3){
+    status('Skriv minst tre tegn i banenavnet.');
+    get('courseQuery').focus();
+    return;
+  }
+  clearLookup();
+  get('courseDetails').hidden=true;
+  const token=generation;
+  status('Søker …');
+  try{
+    const data=await load({q});
+    if(token!==generation)return;
+    if(!Array.isArray(data.courses))throw Error('Uventet API-svar');
+    const all=data.courses;
+    matches=country?all.filter(course=>norm(course.location?.country)===country):all;
+    fill('sfMatches',matches.map(course=>
+      [...new Set([course.club_name,course.course_name,course.location?.city,course.location?.country].filter(Boolean))].join(' · ')
+    ));
+    if(matches.length===1){
+      get('sfMatches').value='0';
+      await selectCourse(matches[0]);
+    }else{
+      status(matches.length?'Velg riktig bane i listen.':'Ingen treff. Prøv et kortere navn, fjern landfilteret eller registrer manuelt.');
+    }
+  }catch(error){
+    if(token===generation)status(error.message);
+  }
+};
+const groupLabel=group=>({male:'Herre',female:'Dame'}[group]||group);
+async function selectCourse(course){
+  const token=++generation;
+  const name=course.course_name||course.club_name||'';
+  const country=course.location?.country||field('courseCountryFilter');
+  if(name!==field('manualName') || country!==field('manualCountry'))clearTee();
+  get('manualName').value=name;
+  get('manualCountry').value=country;
+  get('courseDetails').hidden=true;
+  tees=[];
+  fill('sfTees',[]);
+  status('Henter utslagssteder …');
+  try{
+    const data=await load({id:course.id});
+    if(token!==generation)return;
+    tees=Object.entries(data.course?.tees||{}).flatMap(([group,items])=>
+      Array.isArray(items)?items.filter(tee=>tee.holes?.length===18).map(tee=>({tee,group,course})):[]
+    );
+    fill('sfTees',tees.map(({tee,group})=>tee.tee_name+' · '+groupLabel(group)));
+    if(tees.length===1){
+      get('sfTees').value='0';
+      applyTee(tees[0]);
+    }else{
+      status(tees.length?'Velg utslagssted og ratinggruppe.':'Ingen 18-hulls scorekort tilgjengelig. Velg «Registrer manuelt».');
+    }
+  }catch(error){
+    if(token===generation)status(error.message);
+  }
+}
+get('sfMatches').onchange=()=>{
+  const value=get('sfMatches').value;
+  if(value!=='')return selectCourse(matches[Number(value)]);
+  generation++;
+  tees=[];
+  fill('sfTees',[]);
+  status('Velg riktig bane i listen.');
+};
+function applyTee({tee,group,course}){
+  clearTee();
+  get('manualName').value=course.course_name||course.club_name||'';
+  get('manualCountry').value=course.location?.country||field('courseCountryFilter');
+  get('manualTee').value=tee.tee_name+' ('+groupLabel(group)+')';
+  get('manualSlope').value=tee.slope_rating??'';
+  get('manualRating').value=tee.course_rating??'';
+  const holes=tee.holes.map(hole=>({par:hole.par,si:hole.handicap}));
+  writeHoles(holes);
+  const valid=validCourseHoles(readHoles());
+  get('courseDetails').hidden=false;
+  get('courseHoles').open=!valid;
+  status(valid?'Banedata er fylt inn. Kontroller dem mot skårkortet.':'Banedata er ufullstendige. Kontroller par og indeks mot skårkortet.');
+}
+get('sfTees').onchange=()=>{
+  const value=get('sfTees').value;
+  if(value!=='')applyTee(tees[Number(value)]);
+};
+clearLookup();
 }
 </script></body></html>
 
