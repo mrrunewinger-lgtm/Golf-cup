@@ -84,6 +84,15 @@ body:not(.editing) [data-edit]{display:none!important}body:not(.editing) .round-
 #manualHoles input {width:100%;max-width:48px;height:36px;padding:1px 2px;font-size:16px;text-align:center;vertical-align:middle;appearance:textfield}
 #manualHoles input::-webkit-inner-spin-button {appearance:none}
 .sf-course-actions {display:flex;flex-wrap:wrap;gap:6px}
+body {--home-banner-width: min(calc(100vw - 32px), 826px)}
+.home-banner {display: none}
+body:has(#homePage:not([hidden])) header h1 > :not(.home-banner) {display: none}
+body:has(#homePage:not([hidden])) .home-banner {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
 .home-page {
   display: grid;
   gap: 12px;
@@ -95,8 +104,8 @@ body:not(.editing) [data-edit]{display:none!important}body:not(.editing) .round-
   width: auto;
   height: auto;
   max-width: 100%;
-  max-height: max(240px, calc(100vh - 150px));
-  max-height: max(240px, calc(100svh - 150px));
+  max-height: max(180px, calc(100vh - 110px - var(--home-banner-width) / 3));
+  max-height: max(180px, calc(100svh - 110px - var(--home-banner-width) / 3));
   border: 1px solid #b4883b;
   border-radius: 8px;
 }
@@ -127,7 +136,7 @@ body:not(.editing) [data-edit]{display:none!important}body:not(.editing) .round-
 }
 .home-return {display: flex; width: max-content; margin: 10px auto 0}
 </style></head>
-<body><header><h1><img src="../purra-icon.png" width="30" height="30" alt="" style="vertical-align:middle;border-radius:6px"><span>Purra Golf Cup</span></h1></header>
+<body><header><h1><img src="../purra-icon.png" width="30" height="30" alt="" style="vertical-align:middle;border-radius:6px"><span>Purra Golf Cup</span><img class="home-banner" src="./purra-golf-cup-banner.webp" width="1662" height="554" alt="Purra Golf Cup" fetchpriority="high"></h1></header>
 <script>
 {
   const heading = document.querySelector('header h1');
@@ -140,6 +149,8 @@ body:not(.editing) [data-edit]{display:none!important}body:not(.editing) .round-
   }
   fitTitle();
   window.addEventListener('resize', fitTitle);
+  window.addEventListener('hashchange', () => requestAnimationFrame(fitTitle));
+  window.addEventListener('DOMContentLoaded', fitTitle);
   document.fonts.ready.then(fitTitle);
 }
 </script>
