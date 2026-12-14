@@ -170,7 +170,7 @@ body:has(:is(#homePage, #cupPage):not([hidden])) .home-banner {
 <section id="stableford" class="hidden"><div class="panel"><button type="button" id="openManual">Registrer bane</button><h3>Stableford</h3><p class="note">Bruk offisiell slopetabell og scorekort. Admin kan lagre Stableford-runder i D1.</p><div hidden><label hidden>Spiller<input id="sfName" list="sfNames"><datalist id="sfNames"></datalist></label><label>Land<input id="sfCountry"></label><label>Bane<input id="sfCourse"></label><label>Utslagssted<input id="sfTee"></label></div><div class="panel"><label>Velg registrert bane og utslagssted<select id="sfPrevious" style="width:100%;font-size:16px"></select></label> </div><div hidden><label hidden>Handicapindeks<input id="sfHcp" type="number" step="0.1"></label><label>Slope<input id="sfSlope" type="number"></label><label>Course Rating<input id="sfCR" type="number" step="0.1"></label></div><p id="sfAllowance" hidden></p><div class="scroll" hidden><table><thead><tr><th>Hull</th><th>Par</th><th>Indeks</th><th>Brutto</th><th>Mottatt</th><th>Poeng</th></tr></thead><tbody id="sfRows"></tbody></table></div><p id="sfTotal" hidden></p><div id="sfMulti"><div id="roundEntry" hidden><h3>Alle spillere – 18 hull</h3><button type="button" id="sfPlayerToggle" aria-expanded="false" aria-controls="sfPlayerPanel">Vis spillere</button><div id="sfPlayerPanel" hidden><button type="button" onclick="sfMultiLoad()">Hent spillere fra valgt turnering</button><p class="note">Velg bane og utslagssted ovenfor. Alle bruker valgt tee som standard; spillehandicap kan justeres individuelt.</p><div id="sfMultiPlayers"></div></div><fieldset id="quickScores"><legend>Hurtigregistrering</legend>
 <div class="quick-select"><label>Hull<select id="quickHole"></select></label><label>Spiller<select id="quickPlayer"></select></label></div>
 <div id="quickFacts" aria-live="polite"><strong id="quickPar">Par –</strong><span id="quickReceived">Tildelte slag –</span><span id="quickPoints">Poeng –</span></div><div id="quickKeys" aria-label="Bruttoslag"></div><small id="quickStatus" role="status"></small></fieldset><div class="scroll sf-card-frame"><table id="sfMultiCard"></table></div><button type="button" onclick="sfMultiSave()">Lagre alle valgte runder i D1</button></div> <button type="button" id="sfD1Button" aria-expanded="false" aria-controls="sfD1Panel">Se lagrede runder i D1</button> <button type="button" hidden id="sfNewRound">Ny runde</button> <button hidden id="sfTransfer" onclick="sfUpload(null)">Overfør lokale eller ventende runder</button><p id="sfMultiStatus" role="status"></p><div id="sfD1Panel" hidden><small id="sfD1Status" role="status"></small><div id="sfD1List"></div></div></div></div></section><div class="panel" id="backupPanel" hidden><div class="row"><button onclick="exportData()">Eksporter sikkerhetskopi</button><label data-edit style="flex:1">Importer sikkerhetskopi<input type="file" accept="application/json" onchange="importData(event)"></label></div><p class="note">Eksport lagrer en kopi av turneringene som vises.</p></div>
-<div class="panel"><p id="syncStatus" role="status">Henter turneringer …</p><div class="admin-actions"><button id="reload" onclick="refreshCup()">Oppdater</button> <button type="button" aria-label="Dok. – appdokumentasjon" aria-expanded="false" aria-controls="app-docs" onclick="const guide=document.getElementById('app-docs'); guide.hidden=!guide.hidden; this.setAttribute('aria-expanded', String(!guide.hidden))">Dok.</button> <button type="button" aria-controls="app-link" aria-expanded="false" onclick="const panel=document.getElementById('app-link'); panel.hidden=!panel.hidden; this.setAttribute('aria-expanded', String(!panel.hidden))">Lenke</button> <button hidden id="publish" onclick="publishCup()">Overfør til D1</button> <button hidden id="original" onclick="downloadLocal('purra-before-d1','purra-for-d1.json')">Last ned kopi fra før overføring</button> <button hidden id="pending" onclick="downloadLocal(pendingKey,'purra-ulagret.json')">Last ned ulagret endring</button> <button id="login" aria-controls="credentials" aria-expanded="false" disabled onclick="loginCup()">Admin login</button></div><p id="app-link" hidden><a href="https://mrrunewinger-lgtm.github.io/Golf-cup/v2.1/" style="overflow-wrap:anywhere">https://mrrunewinger-lgtm.github.io/Golf-cup/v2.1/</a></p><form hidden id="credentials" onsubmit="authenticate(event)"><label>Administratorpassord <input id="secret" type="password" required autocomplete="current-password"></label><button>Logg inn</button></form></div>
+<div class="panel"><p id="syncStatus" role="status">Henter turneringer …</p><div class="admin-actions"><button id="reload" onclick="refreshCup()">Oppdater</button> <button type="button" aria-label="Dok. – appdokumentasjon" aria-expanded="false" aria-controls="app-docs" onclick="const guide=document.getElementById('app-docs'); guide.hidden=!guide.hidden; this.setAttribute('aria-expanded', String(!guide.hidden))">Dok.</button> <button type="button" aria-controls="app-link" aria-expanded="false" onclick="const panel=document.getElementById('app-link'); panel.hidden=!panel.hidden; this.setAttribute('aria-expanded', String(!panel.hidden))">Lenke</button> <button hidden id="publish" onclick="publishCup()">Overfør til D1</button> <button hidden id="original" onclick="downloadLocal('purra-before-d1','purra-for-d1.json')">Last ned kopi fra før overføring</button> <button hidden id="pending" onclick="downloadLocal(pendingKey,'purra-ulagret.json')">Last ned ulagret endring</button> <button type="button" hidden id="cleanCup" onclick="clearCupCopies()">Slett gamle lokale Golf Cup-kopier</button> <button id="login" aria-controls="credentials" aria-expanded="false" disabled onclick="loginCup()">Admin login</button></div><p id="app-link" hidden><a href="https://mrrunewinger-lgtm.github.io/Golf-cup/v2.1/" style="overflow-wrap:anywhere">https://mrrunewinger-lgtm.github.io/Golf-cup/v2.1/</a></p><form hidden id="credentials" onsubmit="authenticate(event)"><label>Administratorpassord <input id="secret" type="password" required autocomplete="current-password"></label><button>Logg inn</button></form></div>
 <footer>
 <div id="app-docs" class="panel" hidden>
 <h3>Resultater og runder</h3>
@@ -239,6 +239,7 @@ body:has(:is(#homePage, #cupPage):not([hidden])) .home-banner {
       <div class="course-actions">
         <button type="button" class="active" id="manualSaveUse">Lagre og bruk bane</button>
         <button type="button" id="manualSave">Lagre til senere</button>
+        <button type="button" id="transferCourses" hidden>Overfør lokale baner til D1</button>
         <button type="button" id="manualAdd" hidden>Legg til utslagssted</button>
         <button type="button" id="sfClearCourse">Tøm banedata</button>
       </div>
@@ -249,8 +250,14 @@ body:has(:is(#homePage, #cupPage):not([hidden])) .home-banner {
 const KEY = 'purra-golf-cup-v16';
 const LEGACY_KEY = 'purra-golf-cup-v14';
 
+function legacyValue(key) {
+  try { return localStorage.getItem(key); } catch { return null; }
+}
 function readLocal(key) {
-  return JSON.parse(localStorage.getItem(key));
+  try { return JSON.parse(legacyValue(key)); } catch { return null; }
+}
+function clearLegacy(key) {
+  try { localStorage.removeItem(key); } catch {}
 }
 
 function firstTournament(players) {
@@ -259,7 +266,7 @@ function firstTournament(players) {
 }
 
 function loadState() {
-  const saved = readLocal(KEY);
+  const saved = readLocal(pendingKey) || readLocal(KEY);
   if (saved) return normalizeBackup(saved);
   const legacy = readLocal(LEGACY_KEY);
   if (legacy) return normalizeBackup(legacy);
@@ -276,6 +283,7 @@ function activeTournament() {
 
 const api = 'https://purra-cup-sync.ruwi60.workers.dev/api/state';
 const pendingKey = 'purra-d1-unsent';
+let unsavedCup = null;
 let password = '', revision = null, ready = false, busy = false, shared = false;
 const el = id => document.getElementById(id);
 function message(text) { el('syncStatus').textContent = text; }
@@ -290,14 +298,25 @@ function controls() {
   el('publish').hidden = !(password && ready && !shared);
   el('publish').disabled = busy;
   el('reload').disabled = busy;
-  el('original').hidden = !localStorage.getItem('purra-before-d1');
-  el('pending').hidden = !localStorage.getItem(pendingKey);
+  el('original').hidden = !legacyValue('purra-before-d1');
+  el('pending').hidden = !unsavedCup && !legacyValue(pendingKey);
+  el('cleanCup').hidden = !(password && ready && shared &&
+    [KEY, LEGACY_KEY, pendingKey, 'purra-before-d1'].some(legacyValue));
   el('tournament').disabled = busy;
 }
 function downloadLocal(key, filename) {
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([localStorage.getItem(key)], {type:'application/json'}));
+  const data = (key === pendingKey && unsavedCup) || legacyValue(key);
+  if (!data) return;
+  a.href = URL.createObjectURL(new Blob([data], {type:'application/json'}));
   a.download = filename; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+function clearCupCopies() {
+  if (!password || !ready || !shared || !confirm(
+    'Slette gamle Golf Cup-kopier fra denne enheten? Kontroller først at alle turneringer og runder finnes i D1, og eksporter eventuelle avvik.'
+  )) return;
+  [KEY, LEGACY_KEY, pendingKey, 'purra-before-d1'].forEach(clearLegacy);
+  controls();
 }
 async function refreshCup() {
   if (busy) return;
@@ -347,17 +366,17 @@ async function save() {
   busy=true; controls();
   const draft=JSON.stringify(state);
   try {
-    if (!shared && !localStorage.getItem('purra-before-d1')) localStorage.setItem('purra-before-d1',draft);
-    localStorage.setItem(pendingKey,draft);
+    unsavedCup = draft;
     message('Lagrer i D1 …');
     const response=await fetch(api,{method:'PUT',headers:{Authorization:'Bearer '+encodeURIComponent(password),'Content-Type':'application/json'},body:JSON.stringify({state,revision})});
     if(!response.ok) throw Error(response.status===409?'En annen endring er lagret i D1.':'D1 kunne ikke bekrefte lagringen.');
     revision=(await response.json()).revision; shared=true;
-    localStorage.removeItem(pendingKey);
+    unsavedCup = null;
+    if (legacyValue(pendingKey) === draft) clearLegacy(pendingKey);
     message('Lagret i D1.'); render();
   } catch(error) {
     ready=false;
-    message(error.message+' Last ned en kopi av endringen og trykk Oppdater før du fortsetter.');
+    message('Lagring ikke bekreftet i D1. Last ned endringen ved behov, og trykk Oppdater for å kontrollere hva som ble lagret.');
   } finally {busy=false;controls();}
 }
 function publishCup() {
@@ -490,13 +509,13 @@ async function importData(event) {
 
 let state;
 try {
-  state = loadState();
+  state = firstTournament([]);
   render();
   refreshCup();
   window.addEventListener('focus',()=>{if(!password && ready) refreshCup();});
 } catch {
   document.getElementById('syncStatus').textContent =
-    'Kunne ikke laste de lokale dataene. Åpne appen på nytt for å prøve igjen.';
+    'Kunne ikke åpne Golf Cup. Åpne appen på nytt for å prøve igjen.';
 }
 </script><script>
 const sfKey='purra-stableford-v2-test';
@@ -518,11 +537,15 @@ function sfCalc(){
  sfGet('sfTotal').textContent=points+' poeng · '+played+'/18 hull'+(played===18&&!picked?' · Brutto '+gross:'')+' (0 = plukket opp)';
  return {h,slope,cr,ph,holes,points,played,gross:picked?null:gross,name:sfGet('sfName').value.trim(),country:sfGet('sfCountry').value,course:sfGet('sfCourse').value,tee:sfGet('sfTee').value,date:new Date().toISOString()};
 }
-function sfHistory(){try{return JSON.parse(localStorage.getItem(sfKey)||'[]')}catch{return []}}
+function sfHistory(){
+  const rounds=readLocal(sfKey);
+  return Array.isArray(rounds)?rounds:[];
+}
 const sfApi=api.replace('/api/state','/api/stableford');
 const sfPending='purra-stableford-pending-v1';
+let pendingScorecard=null;
 sfGet('sfNewRound').onclick=()=>{
-  if(sfSaving || !sfLastCard) return;
+  if(sfSaving || pendingScorecard || !sfLastCard) return;
   if(cardKey(sfMultiCalc())!==sfLastCard && !confirm('Forkaste endringene siden lagring og starte ny runde?')) return;
   for(const player of multi){
     if(player.selected) player.scores.fill('');
@@ -535,6 +558,49 @@ sfGet('sfNewRound').onclick=()=>{
 };
 let sfShared=[], sfSaving=false, sfLastCard='';
 const savedCourseKey='purra-saved-courses-v1';
+const coursesApi=api.replace('/api/state','/api/courses');
+let sharedCourses=[], courseSaving=false, courseRequest=0;
+const localCourses=()=>readLocal(savedCourseKey) || [];
+
+async function fetchCourses() {
+  const request=++courseRequest;
+  const res=await fetch(coursesApi,{cache:'no-store'});
+  if(!res.ok)throw Error();
+  const {courses}=await res.json();
+  if(!Array.isArray(courses))throw Error();
+  if(request===courseRequest){
+    sharedCourses=courses;
+    renderPreviousCourses();
+  }
+}
+async function putCourses(courses, importExisting=false) {
+  const res=await fetch(coursesApi,{method:'PUT',headers:{
+    Authorization:'Bearer '+encodeURIComponent(password),'Content-Type':'application/json'
+  },body:JSON.stringify({courses,importExisting})});
+  if(!res.ok || !(await res.json()).saved)throw Error();
+}
+async function transferCourses() {
+  const msg=sfGet('manualStatus');
+  if(!password){msg.textContent='Logg inn som administrator for å overføre banene.';return}
+  if(courseSaving)return;
+  const raw=legacyValue(savedCourseKey);
+  const courses=localCourses();
+  if(!Array.isArray(courses)||!courses.length)return;
+  courseSaving=true;
+  try{
+    for(let offset=0;offset<courses.length;offset+=25){
+      await putCourses(courses.slice(offset,offset+25),true);
+    }
+    await fetchCourses();
+    const sharedKeys=new Set(sharedCourses.map(courseKey));
+    if(!courses.every(course=>sharedKeys.has(courseKey(course))))throw Error();
+    if(legacyValue(savedCourseKey)===raw)clearLegacy(savedCourseKey);
+    sfGet('transferCourses').hidden=!localCourses().length;
+    msg.textContent='Baner og utslagssteder er bekreftet i D1. Eksisterende banedata i D1 er beholdt.';
+  }catch{
+    msg.textContent='Overføringen kunne ikke bekreftes. Prøv igjen når du har nett.';
+  }finally{courseSaving=false}
+}
 function courseKey(r){
   return JSON.stringify([r.country,r.course,r.tee].map(v=>String(v||'').trim().toLowerCase()));
 }
@@ -544,23 +610,18 @@ function validCourseHoles(holes){
       Number.isInteger(h.si) && h.si>=1 && h.si<=18) &&
     new Set(holes.map(h=>h.si)).size===18;
 }
-function savedCourses(){
-  return JSON.parse(localStorage.getItem(savedCourseKey)||'[]');
-}
 let previousCourses=[];
 function renderPreviousCourses(){
   const list=sfGet('sfPrevious');
   const selected = list.value === "" ? null : previousCourses[Number(list.value)];
   const courses=new Map();
-  for(const r of [...sfShared,...sfHistory()]){
+  for(const r of sfShared){
     if(!r.course || !validCourseHoles(r.holes)) continue;
     const key=courseKey(r);
     const prior=courses.get(key);
     if(!prior || String(r.date||'')>String(prior.date||'')) courses.set(key,r);
   }
-  try{
-    for(const r of savedCourses()) if(r.course && validCourseHoles(r.holes)) courses.set(courseKey(r),r);
-  }catch{}
+  for(const r of sharedCourses) if(r.course && validCourseHoles(r.holes)) courses.set(courseKey(r),r);
   previousCourses=Array.from(courses.values()).sort((a,b)=>a.course.localeCompare(b.course,'nb'));
   list.replaceChildren(new Option(previousCourses.length?'Velg bane og utslagssted …':'Ingen lagrede baner',''));
   previousCourses.forEach((r,i)=>list.add(new Option([r.course,r.tee,r.country].filter(Boolean).join(' · '),i)));
@@ -648,7 +709,7 @@ sfGet('sfD1Button').onclick=async function(){
 function sfRender(){
   renderD1Groups();
   renderPreviousCourses();
-  sfGet('sfTransfer').hidden=!sfHistory().length&&!localStorage.getItem(sfPending);
+  sfGet('sfTransfer').hidden=!sfHistory().length&&!legacyValue(sfPending)&&!pendingScorecard;
 }
 async function sfRefresh(){
   try{
@@ -660,39 +721,56 @@ async function sfRefresh(){
   }catch{return false}
 }
 function cardKey(rows){return JSON.stringify(rows.map(({date,id,groupId,...r})=>r))}
+async function legacyRoundId(round, index){
+  const bytes=new TextEncoder().encode(JSON.stringify([round,index]));
+  const hash=new Uint8Array(await crypto.subtle.digest('SHA-256',bytes));
+  const hex=Array.from(hash.slice(0,16),byte=>byte.toString(16).padStart(2,'0')).join('');
+  return [hex.slice(0,8),hex.slice(8,12),hex.slice(12,16),hex.slice(16,20),hex.slice(20)].join('-');
+}
 async function sfUpload(rows){
   const status=sfGet('sfMultiStatus');
   if(sfSaving)return;
-  if(!password){status.textContent='Logg inn med Admin login nederst på siden for å lagre i D1.';return}
+  if(!password){status.textContent='Logg inn som administrator for å lagre i D1.';return}
+  const legacyPending=readLocal(sfPending);
+  if(rows && (legacyPending || pendingScorecard)){
+    status.textContent='Fullfør forrige lagring med «Overfør lokale eller ventende runder».';
+    return;
+  }
   sfSaving=true;
   try{
-    let pending=JSON.parse(localStorage.getItem(sfPending)||'null');
-    if(pending && rows){status.textContent='Trykk «Overfør lokale eller ventende runder» først.';return}
+    let pending=pendingScorecard || legacyPending;
     if(!pending){
-      const items=rows||sfHistory();
+      const items=rows || sfHistory();
       if(!items.length)return;
       const groupId=rows?crypto.randomUUID():null;
       const date=new Date().toISOString();
-      pending={local:!rows,rounds:items.map(r=>({...r,...(groupId?{groupId,date}:{}),id:crypto.randomUUID()}))};
-      localStorage.setItem(sfPending,JSON.stringify(pending));
+      const batch=await Promise.all(items.map(async (round,index)=>({
+        ...round,...(groupId?{groupId,date}:{}),
+        id:groupId?crypto.randomUUID():await legacyRoundId(round,index)
+      })));
+      pending={local:!rows,rounds:batch};
+      pendingScorecard=pending;
     }
     sfGet('sfTransfer').hidden=false;
+    status.textContent='Lagrer runder i D1 …';
     for(let i=0;i<pending.rounds.length;i+=10){
       const res=await fetch(sfApi,{method:'PUT',headers:{Authorization:'Bearer '+encodeURIComponent(password),'Content-Type':'application/json'},body:JSON.stringify({rounds:pending.rounds.slice(i,i+10)})});
       if(!res.ok || !(await res.json()).saved)throw Error();
     }
     if(pending.local){
-      const transferred=new Set(pending.rounds.map(({id,...r})=>JSON.stringify(r)));
-      localStorage.setItem(sfKey,JSON.stringify(sfHistory().filter(r=>!transferred.has(JSON.stringify(r)))));
-    }else{
+      const saved=new Set(pending.rounds.map(({id,...round})=>JSON.stringify(round)));
+      if(sfHistory().every(round=>saved.has(JSON.stringify(round))))clearLegacy(sfKey);
+    }else if(pending===pendingScorecard){
       sfLastCard=cardKey(pending.rounds);
       sfGet('sfNewRound').hidden=false;
     }
-    localStorage.removeItem(sfPending);
+    if(pending===legacyPending)clearLegacy(sfPending);
+    pendingScorecard=null;
     sfRender();
     status.textContent=await sfRefresh()?'Rundene er lagret i D1.':'Lagret i D1. Oppdater for å hente historikken.';
-  }catch{status.textContent='Lagringen ble ikke bekreftet. Prøv overføring på nytt.'}
-  finally{sfSaving=false}
+  }catch{
+    status.textContent='Lagring ikke bekreftet i D1. Behold appen åpen og prøv overføringen på nytt.';
+  }finally{sfSaving=false}
 }
 sfGet('stableford').addEventListener('input',sfCalc);sfRender();
 sfRefresh().then(ok=>{if(!ok)sfGet('sfMultiStatus').textContent='Kunne ikke hente Stableford-runder fra D1.'});
@@ -1047,7 +1125,7 @@ get('applyCourseHoles').onclick=()=>{
   writeHoles(holes);
   get('coursePasteStatus').textContent='Alle 18 hull er fylt ut.';
 };
-function saveCourse(useNow){
+async function saveCourse(useNow){
   const course={country:field('manualCountry'),course:field('manualName'),tee:field('manualTee'),
     slope:field('manualSlope'),cr:field('manualRating'),holes:readHoles()};
   const msg=get('manualStatus');
@@ -1066,16 +1144,23 @@ function saveCourse(useNow){
     msg.textContent='Oppgi slope fra 55 til 155 og Course Rating, eller la begge stå tomme.';
     return;
   }
+  if(!password){msg.textContent='Logg inn som administrator for å lagre banen i D1.';return}
+  if(courseSaving)return;
+  courseSaving=true;
+  msg.textContent='Lagrer utslagsstedet i D1 …';
   try{
-    const courses=savedCourses().filter(saved=>courseKey(saved)!==courseKey(course));
-    localStorage.setItem(savedCourseKey,JSON.stringify([...courses,course]));
+    await putCourses([course]);
+    ++courseRequest;
+    sharedCourses=sharedCourses.filter(saved=>courseKey(saved)!==courseKey(course));
+    sharedCourses.push(course);
+    renderPreviousCourses();
+    fetchCourses().catch(()=>{});
   }catch{
-    msg.textContent='Kunne ikke lagre utslagsstedet på denne enheten.';
+    msg.textContent='D1 kunne ikke bekrefte lagringen. Prøv igjen når du har nett.';
     return;
-  }
-  renderPreviousCourses();
+  }finally{courseSaving=false}
   get('manualAdd').hidden=false;
-  msg.textContent=course.tee+' er lagret.';
+  msg.textContent=course.tee+' er lagret i D1.';
   if(!useNow)return;
   if(multi.some(player=>player.scores.some(score=>score!==''))){
     msg.textContent+=' Du har et påbegynt skårkort. Banen kan velges når du starter neste runde.';
@@ -1086,6 +1171,15 @@ function saveCourse(useNow){
   list.onchange();
   returnToCard();
 }
+get('transferCourses').onclick=transferCourses;
+get('transferCourses').hidden=!localCourses().length;
+function refreshCourses() {
+  return fetchCourses().catch(()=>{
+    if(!get('manualStatus').textContent)get('manualStatus').textContent='Kunne ikke hente baneregisteret fra D1.';
+  });
+}
+el('reload').addEventListener('click',refreshCourses);
+refreshCourses();
 get('manualSave').onclick=()=>saveCourse(false);
 get('manualSaveUse').onclick=()=>saveCourse(true);
 get('manualAdd').onclick=()=>{

@@ -52,7 +52,7 @@ body:not(.editing) [data-edit]{display:none!important}body:not(.editing) .round-
 <section id="rounds" class="hidden"><div class="panel resultat-panel"><h3 class="resultat-tittel">Alle spilte runder</h3><div class="scroll"><table><thead id="roundHead"></thead><tbody id="roundBody"></tbody></table></div></div></section>
 <section data-edit id="players" class="hidden"><div class="panel"><h3>Administrer spillere</h3><p class="note">Navn kan være opptil 10 tegn. Endring av handicap beregner alle nettoscorer på nytt.</p><div id="playerRows"></div><div class="row"><label>Nytt navn<input id="newName" maxlength="10" placeholder="Navn"></label><label>HCP<input id="newHcp" type="number" step="0.1" value="0" inputmode="decimal"></label><button onclick="addPlayer()">Legg til</button></div></div></section>
 <div class="panel" id="backupPanel" hidden><div class="row"><button onclick="exportData()">Eksporter sikkerhetskopi</button><label data-edit style="flex:1">Importer sikkerhetskopi<input type="file" accept="application/json" onchange="importData(event)"></label></div><p class="note">Eksport lagrer en kopi av turneringene som vises.</p></div>
-<div class="panel"><p id="syncStatus" role="status">Henter turneringer …</p><div class="admin-actions"><button id="reload" onclick="refreshCup()">Oppdater</button> <button type="button" aria-label="Dok. – appdokumentasjon" aria-expanded="false" aria-controls="app-docs" onclick="const guide=document.getElementById('app-docs'); guide.hidden=!guide.hidden; this.setAttribute('aria-expanded', String(!guide.hidden))">Dok.</button> <button type="button" aria-controls="app-link" aria-expanded="false" onclick="const panel=document.getElementById('app-link'); panel.hidden=!panel.hidden; this.setAttribute('aria-expanded', String(!panel.hidden))">Lenke</button> <button hidden id="publish" onclick="publishCup()">Overfør til D1</button> <button hidden id="original" onclick="downloadLocal('purra-before-d1','purra-for-d1.json')">Last ned kopi fra før overføring</button> <button hidden id="pending" onclick="downloadLocal(pendingKey,'purra-ulagret.json')">Last ned ulagret endring</button> <button id="login" aria-controls="credentials" aria-expanded="false" disabled onclick="loginCup()">Admin login</button></div><p id="app-link" hidden><a href="https://mrrunewinger-lgtm.github.io/Golf-cup/" style="overflow-wrap:anywhere">https://mrrunewinger-lgtm.github.io/Golf-cup/</a></p><form hidden id="credentials" onsubmit="authenticate(event)"><label>Administratorpassord <input id="secret" type="password" required autocomplete="current-password"></label><button>Logg inn</button></form></div>
+<div class="panel"><p id="syncStatus" role="status">Henter turneringer …</p><div class="admin-actions"><button id="reload" onclick="refreshCup()">Oppdater</button> <button type="button" aria-label="Dok. – appdokumentasjon" aria-expanded="false" aria-controls="app-docs" onclick="const guide=document.getElementById('app-docs'); guide.hidden=!guide.hidden; this.setAttribute('aria-expanded', String(!guide.hidden))">Dok.</button> <button type="button" aria-controls="app-link" aria-expanded="false" onclick="const panel=document.getElementById('app-link'); panel.hidden=!panel.hidden; this.setAttribute('aria-expanded', String(!panel.hidden))">Lenke</button> <button hidden id="publish" onclick="publishCup()">Overfør til D1</button> <button hidden id="original" onclick="downloadLocal('purra-before-d1','purra-for-d1.json')">Last ned kopi fra før overføring</button> <button hidden id="pending" onclick="downloadLocal(pendingKey,'purra-ulagret.json')">Last ned ulagret endring</button> <button type="button" hidden id="cleanCup" onclick="clearCupCopies()">Slett gamle lokale Golf Cup-kopier</button> <button id="login" aria-controls="credentials" aria-expanded="false" disabled onclick="loginCup()">Admin login</button></div><p id="app-link" hidden><a href="https://mrrunewinger-lgtm.github.io/Golf-cup/" style="overflow-wrap:anywhere">https://mrrunewinger-lgtm.github.io/Golf-cup/</a></p><form hidden id="credentials" onsubmit="authenticate(event)"><label>Administratorpassord <input id="secret" type="password" required autocomplete="current-password"></label><button>Logg inn</button></form></div>
 <footer>
 <div id="app-docs" class="panel" hidden>
 <h3>Resultater og runder</h3>
@@ -68,8 +68,14 @@ body:not(.editing) [data-edit]{display:none!important}body:not(.editing) .round-
 const KEY = 'purra-golf-cup-v16';
 const LEGACY_KEY = 'purra-golf-cup-v14';
 
+function legacyValue(key) {
+  try { return localStorage.getItem(key); } catch { return null; }
+}
 function readLocal(key) {
-  return JSON.parse(localStorage.getItem(key));
+  try { return JSON.parse(legacyValue(key)); } catch { return null; }
+}
+function clearLegacy(key) {
+  try { localStorage.removeItem(key); } catch {}
 }
 
 function firstTournament(players) {
@@ -78,7 +84,7 @@ function firstTournament(players) {
 }
 
 function loadState() {
-  const saved = readLocal(KEY);
+  const saved = readLocal(pendingKey) || readLocal(KEY);
   if (saved) return normalizeBackup(saved);
   const legacy = readLocal(LEGACY_KEY);
   if (legacy) return normalizeBackup(legacy);
@@ -95,6 +101,7 @@ function activeTournament() {
 
 const api = 'https://purra-cup-sync.ruwi60.workers.dev/api/state';
 const pendingKey = 'purra-d1-unsent';
+let unsavedCup = null;
 let password = '', revision = null, ready = false, busy = false, shared = false;
 const el = id => document.getElementById(id);
 function message(text) { el('syncStatus').textContent = text; }
@@ -109,14 +116,25 @@ function controls() {
   el('publish').hidden = !(password && ready && !shared);
   el('publish').disabled = busy;
   el('reload').disabled = busy;
-  el('original').hidden = !localStorage.getItem('purra-before-d1');
-  el('pending').hidden = !localStorage.getItem(pendingKey);
+  el('original').hidden = !legacyValue('purra-before-d1');
+  el('pending').hidden = !unsavedCup && !legacyValue(pendingKey);
+  el('cleanCup').hidden = !(password && ready && shared &&
+    [KEY, LEGACY_KEY, pendingKey, 'purra-before-d1'].some(legacyValue));
   el('tournament').disabled = busy;
 }
 function downloadLocal(key, filename) {
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([localStorage.getItem(key)], {type:'application/json'}));
+  const data = (key === pendingKey && unsavedCup) || legacyValue(key);
+  if (!data) return;
+  a.href = URL.createObjectURL(new Blob([data], {type:'application/json'}));
   a.download = filename; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+function clearCupCopies() {
+  if (!password || !ready || !shared || !confirm(
+    'Slette gamle Golf Cup-kopier fra denne enheten? Kontroller først at alle turneringer og runder finnes i D1, og eksporter eventuelle avvik.'
+  )) return;
+  [KEY, LEGACY_KEY, pendingKey, 'purra-before-d1'].forEach(clearLegacy);
+  controls();
 }
 async function refreshCup() {
   if (busy) return;
@@ -166,17 +184,17 @@ async function save() {
   busy=true; controls();
   const draft=JSON.stringify(state);
   try {
-    if (!shared && !localStorage.getItem('purra-before-d1')) localStorage.setItem('purra-before-d1',draft);
-    localStorage.setItem(pendingKey,draft);
+    unsavedCup = draft;
     message('Lagrer i D1 …');
     const response=await fetch(api,{method:'PUT',headers:{Authorization:'Bearer '+encodeURIComponent(password),'Content-Type':'application/json'},body:JSON.stringify({state,revision})});
     if(!response.ok) throw Error(response.status===409?'En annen endring er lagret i D1.':'D1 kunne ikke bekrefte lagringen.');
     revision=(await response.json()).revision; shared=true;
-    localStorage.removeItem(pendingKey);
+    unsavedCup = null;
+    if (legacyValue(pendingKey) === draft) clearLegacy(pendingKey);
     message('Lagret i D1.'); render();
   } catch(error) {
     ready=false;
-    message(error.message+' Last ned en kopi av endringen og trykk Oppdater før du fortsetter.');
+    message('Lagring ikke bekreftet i D1. Last ned endringen ved behov, og trykk Oppdater for å kontrollere hva som ble lagret.');
   } finally {busy=false;controls();}
 }
 function publishCup() {
@@ -301,12 +319,12 @@ async function importData(event) {
 
 let state;
 try {
-  state = loadState();
+  state = firstTournament([]);
   render();
   refreshCup();
   window.addEventListener('focus',()=>{if(!password && ready) refreshCup();});
 } catch {
   document.querySelector('main').textContent =
-    'Kunne ikke laste de lokale dataene. Åpne appen på nytt for å prøve igjen.';
+    'Kunne ikke åpne Golf Cup. Åpne appen på nytt for å prøve igjen.';
 }
 </script></body></html>
