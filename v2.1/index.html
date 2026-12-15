@@ -86,8 +86,8 @@ body:not(.editing) [data-edit]{display:none!important}body:not(.editing) .round-
 .sf-course-actions {display:flex;flex-wrap:wrap;gap:6px}
 body {--home-banner-width: min(calc(100vw - 32px), 826px)}
 .home-banner {display: none}
-body:has(:is(#homePage, #cupPage):not([hidden])) header h1 > :not(.home-banner) {display: none}
-body:has(:is(#homePage, #cupPage):not([hidden])) .home-banner {
+body:has(:is(#homePage, #cupPage, #manualCourse):not([hidden])) header h1 > :not(.home-banner) {display: none}
+body:has(:is(#homePage, #cupPage, #manualCourse):not([hidden])) .home-banner {
   display: block;
   width: 100%;
   height: auto;
@@ -137,23 +137,12 @@ body:has(:is(#homePage, #cupPage):not([hidden])) .home-banner {
 .home-return {display: flex; width: max-content; margin: 10px auto 0}
 </style></head>
 <body><header><h1><img src="../purra-icon.png" width="30" height="30" alt="" style="vertical-align:middle;border-radius:6px"><span>Purra Golf Cup</span><img class="home-banner" src="./purra-golf-cup-banner.webp" width="1662" height="554" alt="Purra Golf Cup" fetchpriority="high"></h1></header>
-<script>
-{
-  const heading = document.querySelector('header h1');
-  const title = heading.querySelector('span');
-  function fitTitle() {
-    const available = heading.clientWidth - heading.querySelector('img').offsetWidth - 8;
-    title.style.fontSize = '64px';
-    const width = title.scrollWidth;
-    if (width && available > 0) title.style.fontSize = Math.floor(64 * available / width) + 'px';
-  }
-  fitTitle();
-  window.addEventListener('resize', fitTitle);
-  window.addEventListener('hashchange', () => requestAnimationFrame(fitTitle));
-  window.addEventListener('DOMContentLoaded', fitTitle);
-  document.fonts.ready.then(fitTitle);
-}
-</script>
+<style>
+header h1 {justify-content:center; min-width:0}
+header h1 > span {font-size:clamp(1.25rem, 6vw, 2.5rem); flex:0 1 auto}
+header h1 .home-banner {max-width:100%; min-width:0; flex:0 1 auto}
+#manualTitle:focus {outline:none}
+</style>
 <main id="homePage" class="home-page">
   <img class="home-poster" src="./champion.webp" width="1085" height="1450" alt="Champion – golfplakat med spiller og pokal">
   <nav class="home-actions" aria-label="Velg del av appen">
@@ -1039,7 +1028,7 @@ function openPage(previousPage) {
 
   if (manual) {
     prepareManualPage();
-    get('manualTitle').focus();
+    get('manualTitle').focus({preventScroll:true});
   } else if (stableford) {
     tab('stableford');
     if (state) sfPlayers();
