@@ -64,6 +64,12 @@ body:not(.editing) [data-edit]{display:none!important}body:not(.editing) .round-
 #sfD1List tr>:nth-child(2){left:var(--fixed-col)}
 #sfD1List tr>:nth-child(3){left:calc(var(--fixed-col) + var(--fixed-col));box-shadow:2px 0 #83a68e}
 #sfD1List tr>:nth-child(n+4){min-width:4rem}
+#editSavedCourse {margin-bottom:14px}
+#editCourseSelect {display:block;width:100%;min-height:44px;font-size:16px}
+.course-edit-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+.course-edit-row {display:grid;grid-template-columns:2rem minmax(0,1fr) minmax(0,1fr);align-items:center;gap:4px}
+.course-edit-row input {width:100%;padding:6px 3px;font-size:16px}
+#editCourseStatus:empty {display:none}
 #manualCourse form, #courseDetails {display:grid;gap:10px}
 #manualCourse select {display:block;width:100%;min-height:40px;font-size:16px}
 #manualCourse summary {cursor:pointer;padding:10px 0}
@@ -199,6 +205,20 @@ header h1 .home-banner {max-width:100%; min-width:0; flex:0 1 auto}
   <section class="panel">
     <button type="button" id="backManual">Tilbake til Stableford</button>
     <h2 tabindex="-1" id="manualTitle">Registrer bane</h2>
+    <details id="editSavedCourse">
+      <summary>Endre par og indeks på lagret bane</summary>
+      <label>Lagret bane og utslagssted<select id="editCourseSelect"><option value="">Velg bane …</option></select></label>
+      <div id="editCourseFields" hidden>
+        <p id="editCourseTitle"></p>
+        <div class="course-edit-grid" id="editCourseHoles"></div>
+        <div class="course-actions">
+          <button type="button" class="active" id="saveCourseHoles">Lagre endringer i D1</button>
+          <button type="button" id="reloadCourseHoles">Hent siste verdier</button>
+          <button type="button" id="cancelCourseHoles">Avbryt</button>
+        </div>
+      </div>
+      <p id="editCourseStatus" role="status"></p>
+    </details>
     <form id="courseSearch">
       <label>Banenavn<input id="courseQuery" type="search" enterkeyhint="search" placeholder="F.eks. Roda Golf"></label>
       <details>
@@ -633,6 +653,7 @@ function validCourseHoles(holes){
 }
 let previousCourses=[];
 function renderPreviousCourses(){
+  renderCourseEditorChoices();
   const list=sfGet('sfPrevious');
   const selected = list.value === "" ? null : previousCourses[Number(list.value)];
   const courses=new Map();
@@ -1235,6 +1256,110 @@ async function saveCourse(useNow){
 }
 get('transferCourses').onclick=transferCourses;
 get('transferCourses').hidden=!localCourses().length;
+var editingCourse = null;
+function renderCourseEditorChoices(){
+  const select=document.getElementById('editCourseSelect');
+  if(!select)return;
+  const selected=select.value;
+  const courses=sharedCourses.filter(r=>r.course && validCourseHoles(r.holes))
+    .slice().sort((a,b)=>a.course.localeCompare(b.course,'nb') || a.tee.localeCompare(b.tee,'nb'));
+  select.replaceChildren(new Option(courses.length?'Velg bane …':'Ingen baner lagret i D1',''));
+  for(const r of courses)select.add(new Option([r.course,r.tee,r.country].filter(Boolean).join(' · '),courseKey(r)));
+  select.value=courses.some(r=>courseKey(r)===selected)?selected:'';
+  select.disabled=courseSaving || !courses.length;
+}
+function resetCourseEditor(){
+  editingCourse=null;
+  get('editCourseFields').hidden=true;
+  get('editCourseHoles').replaceChildren();
+}
+get('editCourseSelect').onchange=()=>{
+  resetCourseEditor();
+  const key=get('editCourseSelect').value;
+  const r=sharedCourses.find(c=>courseKey(c)===key);
+  get('editCourseStatus').textContent='';
+  if(!r)return;
+  editingCourse=JSON.parse(JSON.stringify(r));
+  get('editCourseTitle').textContent=[r.course,r.tee,r.country].filter(Boolean).join(' · ');
+  const grid=get('editCourseHoles');
+  r.holes.forEach((h,i)=>{
+    const row=document.createElement('div');
+    row.className='course-edit-row';
+    const number=document.createElement('strong');
+    number.textContent=String(i+1);
+    row.append(number);
+    for(const [key,label,min,max] of [['par','Par',3,6],['si','Indeks',1,18]]){
+      const wrapper=document.createElement('label');
+      wrapper.textContent=label;
+      const input=document.createElement('input');
+      input.type='number';input.inputMode='numeric';input.min=min;input.max=max;input.step=1;
+      input.value=h[key];input.dataset.field=key;
+      input.setAttribute('aria-label',label+' hull '+(i+1));
+      wrapper.append(input);row.append(wrapper);
+    }
+    grid.append(row);
+  });
+  get('editCourseFields').hidden=false;
+};
+get('reloadCourseHoles').onclick=async()=>{
+  if(courseSaving)return;
+  const key=get('editCourseSelect').value;
+  if(!key || !confirm('Hente siste verdier? Ulagrede endringer blir fjernet.'))return;
+  const msg=get('editCourseStatus');
+  try{
+    await fetchCourses();
+    get('editCourseSelect').value=key;
+    get('editCourseSelect').onchange();
+    if(!get('editCourseSelect').value)msg.textContent='Banen finnes ikke lenger i D1.';
+  }catch{msg.textContent='Kunne ikke hente siste verdier fra D1.'}
+};
+get('cancelCourseHoles').onclick=()=>{
+  get('editCourseSelect').value='';
+  resetCourseEditor();
+  get('editCourseStatus').textContent='Endringene er avbrutt.';
+};
+get('saveCourseHoles').onclick=async()=>{
+  const msg=get('editCourseStatus');
+  if(!editingCourse || courseSaving)return;
+  if(!password){msg.textContent='Logg inn som administrator på Golf Cup-siden for å lagre i D1.';return}
+  const holes=Array.from(get('editCourseHoles').children,row=>({
+    par:Number(row.querySelector('[data-field="par"]').value),
+    si:Number(row.querySelector('[data-field="si"]').value)
+  }));
+  if(!validCourseHoles(holes)){
+    msg.textContent='Oppgi par 3–6 for alle hull og bruk hver indeks fra 1 til 18 én gang.';
+    return;
+  }
+  const original=editingCourse;
+  courseSaving=true;
+  get('saveCourseHoles').disabled=true;
+  get('cancelCourseHoles').disabled=true;
+  get('editCourseSelect').disabled=true;
+  msg.textContent='Kontrollerer banedata …';
+  try{
+    await fetchCourses();
+    const latest=sharedCourses.find(r=>courseKey(r)===courseKey(original));
+    if(!latest || JSON.stringify(latest)!==JSON.stringify(original)){
+      msg.textContent='Banen er endret siden du åpnet den. Trykk «Hent siste verdier» før du redigerer videre.';
+      return;
+    }
+    msg.textContent='Lagrer i D1 …';
+    await putCourses([{...latest,holes}]);
+    ++courseRequest;
+    sharedCourses=sharedCourses.map(r=>courseKey(r)===courseKey(original)?{...latest,holes}:r);
+    renderPreviousCourses();
+    resetCourseEditor();
+    get('editCourseSelect').value='';
+    msg.textContent='Par og indeks er lagret i D1. Tidligere lagrede runder er beholdt.';
+  }catch{
+    msg.textContent='Kunne ikke bekrefte lagringen. Kontroller nett og hent banen på nytt før du prøver igjen.';
+  }finally{
+    courseSaving=false;
+    get('saveCourseHoles').disabled=false;
+    get('cancelCourseHoles').disabled=false;
+    get('editCourseSelect').disabled=!sharedCourses.length;
+  }
+};
 function refreshCourses() {
   return fetchCourses().catch(()=>{
     if(!get('manualStatus').textContent)get('manualStatus').textContent='Kunne ikke hente baneregisteret fra D1.';
@@ -1348,4 +1473,5 @@ get('sfTees').onchange=()=>{
 clearLookup();
 }
 </script></body></html>
+
 
