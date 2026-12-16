@@ -169,6 +169,12 @@ body:has(:is(#homePage, #cupPage, #manualCourse, #savedRoundsPage):not([hidden])
 #sfD1List thead th {position:sticky; top:0; z-index:2; background:#195137; box-shadow:0 2px #83a68e}
 #sfD1List thead th:nth-child(-n+3) {z-index:3}
 
+
+/* Keep the player-name header visible while moving through the scorecard. */
+.sf-card-frame { max-height: 70vh; max-height: 70svh; overflow: auto; overscroll-behavior: contain; }
+#sfMultiCard { border-collapse: separate; border-spacing: 0; }
+#sfMultiCard thead th { position: sticky; top: 0; z-index: 3; background: #195137; }
+#sfMultiCard thead th:first-child, #sfMultiCard thead th:nth-child(2), #sfMultiCard thead th:nth-child(3) { z-index: 4; }
 </style></head>
 <body><header><h1><img src="../purra-icon.png" width="30" height="30" alt="" style="vertical-align:middle;border-radius:6px"><span>Purra Golf Cup</span><img class="home-banner" src="./purra-golf-cup-banner.webp" width="1662" height="554" alt="Purra Golf Cup" fetchpriority="high"></h1></header>
 <style>
