@@ -189,6 +189,7 @@ body:has(:is(#homePage, #cupPage, #manualCourse, #savedRoundsPage, #stablefordRe
 #sfResultsList .result-player-head,#sfResultsList .result-player { position:sticky; left:0; text-align:left; z-index:2; background:#195137; }
 #sfResultsList .result-player-head { z-index:4; background:#09291d; }
 #sfResultsList .round-group-head { border:1px solid #83a68e; border-bottom:0; border-radius:6px 6px 0 0; }
+#sfResultsList .round-number,#sfResultsList .round-course { display:block; }
 #sfResultsList .round-start { border-left:1px solid #83a68e; }
 #sfResultsList .round-end { border-right:1px solid #83a68e; }
 #sfResultsList thead tr:nth-child(2) .round-cell,#sfResultsList thead .sum-cell { border-top:1px solid #83a68e; border-bottom:1px solid #83a68e; }
@@ -880,7 +881,10 @@ function renderStablefordResults(){
   groups.forEach((group,index)=>{
     const course=group[0].course;
     const th=document.createElement('th');th.scope='colgroup';th.colSpan=3;
-    th.className='round-group-head';th.textContent='Runde '+(index+1)+(course?' · '+course:'');firstRow.append(th);
+    th.className='round-group-head';
+    const roundNumber=document.createElement('span');roundNumber.className='round-number';roundNumber.textContent='Runde '+(index+1);th.append(roundNumber);
+    if(course){const courseName=document.createElement('span');courseName.className='round-course';courseName.textContent=Array.from(String(course)).slice(0,10).join('');th.append(courseName)}
+    firstRow.append(th);
     metrics.forEach(([,label],metricIndex)=>{
       const cell=document.createElement('th');cell.scope='col';cell.textContent=label;
       cell.className='round-cell '+(metricIndex===0?'round-start ':metricIndex===2?'round-end ':'round-middle');
