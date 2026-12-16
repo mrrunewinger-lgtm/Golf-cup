@@ -66,9 +66,14 @@ body:not(.editing) [data-edit]{display:none!important}body:not(.editing) .round-
 #sfD1List tr>:nth-child(n+4){min-width:4rem}
 #editSavedCourse {margin-bottom:14px}
 #editCourseSelect {display:block;width:100%;min-height:44px;font-size:16px}
-.course-edit-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
-.course-edit-row {display:grid;grid-template-columns:2rem minmax(0,1fr) minmax(0,1fr);align-items:center;gap:4px}
+.course-edit-meta {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.course-edit-meta input {display:block;width:100%;margin-top:4px}
+.course-edit-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:10px 0}
+.course-edit-half {min-width:0}
+.course-edit-half h4 {margin:4px 0 8px;text-align:center}
+.course-edit-row {display:grid;grid-template-columns:2rem minmax(0,1fr) minmax(0,1fr);align-items:center;gap:4px;margin:4px 0}
 .course-edit-row input {width:100%;padding:6px 3px;font-size:16px}
+@media(max-width:420px){.course-edit-grid {grid-template-columns:1fr}}
 #editCourseStatus:empty {display:none}
 #manualCourse form, #courseDetails {display:grid;gap:10px}
 #manualCourse select {display:block;width:100%;min-height:40px;font-size:16px}
@@ -210,6 +215,10 @@ header h1 .home-banner {max-width:100%; min-width:0; flex:0 1 auto}
       <label>Lagret bane og utslagssted<select id="editCourseSelect"><option value="">Velg bane …</option></select></label>
       <div id="editCourseFields" hidden>
         <p id="editCourseTitle"></p>
+        <div class="course-edit-meta">
+          <label>Slope<input id="editCourseSlope" type="number" inputmode="numeric" min="55" max="155" step="1"></label>
+          <label>Course Rating<input id="editCourseRating" type="number" inputmode="decimal" min="0.1" step="0.1"></label>
+        </div>
         <div class="course-edit-grid" id="editCourseHoles"></div>
         <div class="course-actions">
           <button type="button" class="active" id="saveCourseHoles">Lagre endringer i D1</button>
@@ -1281,24 +1290,35 @@ get('editCourseSelect').onchange=()=>{
   if(!r)return;
   editingCourse=JSON.parse(JSON.stringify(r));
   get('editCourseTitle').textContent=[r.course,r.tee,r.country].filter(Boolean).join(' · ');
+  get('editCourseSlope').value=r.slope??'';
+  get('editCourseRating').value=r.cr??'';
   const grid=get('editCourseHoles');
-  r.holes.forEach((h,i)=>{
-    const row=document.createElement('div');
-    row.className='course-edit-row';
-    const number=document.createElement('strong');
-    number.textContent=String(i+1);
-    row.append(number);
-    for(const [key,label,min,max] of [['par','Par',3,6],['si','Indeks',1,18]]){
-      const wrapper=document.createElement('label');
-      wrapper.textContent=label;
-      const input=document.createElement('input');
-      input.type='number';input.inputMode='numeric';input.min=min;input.max=max;input.step=1;
-      input.value=h[key];input.dataset.field=key;
-      input.setAttribute('aria-label',label+' hull '+(i+1));
-      wrapper.append(input);row.append(wrapper);
+  grid.replaceChildren();
+  for(const [start,end,title] of [[0,9,'Front · hull 1–9'],[9,18,'Back · hull 10–18']]){
+    const half=document.createElement('section');
+    half.className='course-edit-half';
+    const heading=document.createElement('h4');
+    heading.textContent=title;
+    half.append(heading);
+    for(let i=start;i<end;i++){
+      const h=r.holes[i], row=document.createElement('div');
+      row.className='course-edit-row';
+      const number=document.createElement('strong');
+      number.textContent=String(i+1);
+      row.append(number);
+      for(const [key,label,min,max] of [['par','Par',3,6],['si','Indeks',1,18]]){
+        const wrapper=document.createElement('label');
+        wrapper.textContent=label;
+        const input=document.createElement('input');
+        input.type='number';input.inputMode='numeric';input.min=min;input.max=max;input.step=1;
+        input.value=h[key];input.dataset.field=key;
+        input.setAttribute('aria-label',label+' hull '+(i+1));
+        wrapper.append(input);row.append(wrapper);
+      }
+      half.append(row);
     }
-    grid.append(row);
-  });
+    grid.append(half);
+  }
   get('editCourseFields').hidden=false;
 };
 get('reloadCourseHoles').onclick=async()=>{
@@ -1322,7 +1342,7 @@ get('saveCourseHoles').onclick=async()=>{
   const msg=get('editCourseStatus');
   if(!editingCourse || courseSaving)return;
   if(!password){msg.textContent='Logg inn som administrator på Golf Cup-siden for å lagre i D1.';return}
-  const holes=Array.from(get('editCourseHoles').children,row=>({
+  const holes=Array.from(get('editCourseHoles').querySelectorAll('.course-edit-row'),row=>({
     par:Number(row.querySelector('[data-field="par"]').value),
     si:Number(row.querySelector('[data-field="si"]').value)
   }));
@@ -1330,7 +1350,14 @@ get('saveCourseHoles').onclick=async()=>{
     msg.textContent='Oppgi par 3–6 for alle hull og bruk hver indeks fra 1 til 18 én gang.';
     return;
   }
+  const slope=get('editCourseSlope').value.trim();
+  const cr=get('editCourseRating').value.trim();
+  if((slope || cr) && !(slope && get('editCourseSlope').validity.valid && Number(cr)>0 && get('editCourseRating').validity.valid)){
+    msg.textContent='Oppgi slope fra 55 til 155 og en Course Rating over 0, eller la begge stå tomme.';
+    return;
+  }
   const original=editingCourse;
+  const updated={...original,slope:slope===''?'':Number(slope),cr:cr===''?'':Number(cr),holes};
   courseSaving=true;
   get('saveCourseHoles').disabled=true;
   get('cancelCourseHoles').disabled=true;
@@ -1344,13 +1371,13 @@ get('saveCourseHoles').onclick=async()=>{
       return;
     }
     msg.textContent='Lagrer i D1 …';
-    await putCourses([{...latest,holes}]);
+    await putCourses([updated]);
     ++courseRequest;
-    sharedCourses=sharedCourses.map(r=>courseKey(r)===courseKey(original)?{...latest,holes}:r);
+    sharedCourses=sharedCourses.map(r=>courseKey(r)===courseKey(original)?updated:r);
     renderPreviousCourses();
     resetCourseEditor();
     get('editCourseSelect').value='';
-    msg.textContent='Par og indeks er lagret i D1. Tidligere lagrede runder er beholdt.';
+    msg.textContent='Baneverdier, par og indeks er lagret i D1. Tidligere lagrede runder er beholdt.';
   }catch{
     msg.textContent='Kunne ikke bekrefte lagringen. Kontroller nett og hent banen på nytt før du prøver igjen.';
   }finally{
@@ -1473,5 +1500,6 @@ get('sfTees').onchange=()=>{
 clearLookup();
 }
 </script></body></html>
+
 
 
