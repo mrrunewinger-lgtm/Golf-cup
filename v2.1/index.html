@@ -891,8 +891,20 @@ function renderD1Groups(){
       cancel.onclick=()=>{sfEditingRoundId=null;sfRender()};
       actions.append(save,cancel);
     }else{
-      const edit=document.createElement('button');edit.type='button';edit.dataset.edit='';edit.textContent='Rediger runde';
-      edit.onclick=()=>{if(!password)return;sfEditingRoundId=roundKey;sfRender()};
+      const edit=document.createElement('button');edit.type='button';edit.textContent='Rediger runde';
+      edit.onclick=()=>{
+        if(!password){
+          let hint=section.querySelector('.saved-edit-status');
+          if(!hint){
+            hint=document.createElement('p');hint.className='note saved-edit-status';
+            const link=document.createElement('a');link.href='#stableford';link.textContent='Gå til Stableford og logg inn';
+            hint.append(document.createTextNode('Logg inn som administrator for å endre runden. '),link);
+            actions.append(hint);
+          }
+          return;
+        }
+        sfEditingRoundId=roundKey;sfRender();
+      };
       const remove=document.createElement('button');
       remove.type='button';remove.className='danger';remove.dataset.edit='';remove.textContent='Slett denne runden';
       remove.onclick=async()=>{
