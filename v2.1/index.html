@@ -1263,30 +1263,23 @@ const fill=(id,arr)=>{
 const resetPlayerTees=()=>{apiTees=[];for(const p of multi){p.teeData=null;p.override=''}sfMultiRender()};
 const countries={norge:'norway',norway:'norway',no:'norway',spania:'spain',spain:'spain',es:'spain',sverige:'sweden',danmark:'denmark',portugal:'portugal'};
 const norm=x=>{const s=String(x||'').trim().toLowerCase();return countries[s]||s};
-// Banesøk: bruk dagens Worker først, med det tidligere Pages-API-et som reserve.
-const golfLookupEndpoints=[
-  'https://purra-golf-api.ruwi60.workers.dev/api/golf',
-  'https://purra-golf-cup-v2-test.pages.dev/api/golf'
-];
+// Banesøket kjører som Pages Function med API-nøkkelen på serveren.
+const golfLookupEndpoint='https://purra-golf-cup-v2-test.pages.dev/api/golf';
 async function load(p){
-  for(const endpoint of golfLookupEndpoints){
-    const controller=new AbortController();
-    const timeout=setTimeout(()=>controller.abort(),8000);
-    try{
-      const url=endpoint+'?'+new URLSearchParams({...p,_:Date.now()});
-      const r=await fetch(url,{cache:'no-store',signal:controller.signal});
-      if(!r.ok)throw Error('HTTP '+r.status);
-      const d=await r.json();
-      if(p.q&&!Array.isArray(d?.courses))throw Error('Uventet API-svar');
-      if(p.id!=null&&(!d?.course||typeof d.course!=='object'))throw Error('Uventet API-svar');
-      return d;
-    }catch(error){
-      console.warn('Banesøk mislyktes:',endpoint,error.message);
-    }finally{
-      clearTimeout(timeout);
-    }
-  }
-  throw Error('Banesøket er midlertidig utilgjengelig. Prøv igjen, eller velg «Registrer manuelt».');
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),15000);
+  try{
+    const url=golfLookupEndpoint+'?'+new URLSearchParams(p);
+    let r;
+    try{r=await fetch(url,{signal:controller.signal,cache:'no-store'})}
+    catch{throw Error('Kunne ikke nå banesøket. Prøv igjen, eller registrer manuelt.')}
+    let d;
+    try{d=await r.json()}catch{throw Error('Banesøket er ikke tilgjengelig akkurat nå. Prøv igjen.')}
+    if(!r.ok)throw Error(d?.error||'Banesøket svarte med feil (HTTP '+r.status+').');
+    if(p.q&&!Array.isArray(d?.courses))throw Error('Uventet API-svar.');
+    if(p.id!=null&&(!d?.course||typeof d.course!=='object'))throw Error('Uventet API-svar.');
+    return d;
+  }finally{clearTimeout(timeout)}
 }
 function clearLookup(){
   generation++;
