@@ -338,12 +338,14 @@ header h1 .home-banner {max-width:100%; min-width:0; flex:0 1 auto}
 </main>
 <main id="stablefordResultsPage" hidden>
   <section class="panel">
-    <a class="home-return" id="backStablefordResults" href="#stableford">Tilbake til Stableford</a>
     <h2 class="resultat-tittel" id="sfResultsTitle">Stableford-resultater</h2>
     <p id="sfResultsStatus" role="status"></p>
-    <button type="button" id="refreshStablefordResults">Oppdater fra D1</button>
   </section>
   <div id="sfResultsList"></div>
+  <section class="panel stableford-results-actions">
+    <a class="home-return" id="backStablefordResults" href="#stableford">Tilbake til Stableford</a>
+    <button type="button" id="refreshStablefordResults">Oppdater fra D1</button>
+  </section>
 </main>
 <script>
 const KEY = 'purra-golf-cup-v16';
