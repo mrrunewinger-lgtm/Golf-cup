@@ -335,7 +335,7 @@ header h1 .home-banner {max-width:100%; min-width:0; flex:0 1 auto}
 <main id="savedRoundsPage" hidden>
   <section class="panel">
     <a class="home-return" id="backSavedRounds" href="#stableford">Tilbake til Stableford</a>
-    <h2 class="resultat-tittel">Lagrede Runder</h2>
+    <h2 class="resultat-tittel" id="savedRoundsTitle">Lagrede Runder</h2>
     <p id="sfD1Status" role="status"></p>
     <button type="button" id="refreshSavedRounds">Oppdater fra D1</button>
   </section>
@@ -438,6 +438,8 @@ async function refreshCup() {
     revision = result.revision; ready = true;
     message(shared ? '' : 'Ingen felles turnering ennå. Åpne appen på administratorens iPhone for å overføre lokale turneringer.');
     render();
+    if (!el('savedRoundsPage').hidden) renderD1Groups();
+    if (!el('stablefordResultsPage').hidden) renderStablefordResults();
   } catch { ready = false; message('Kunne ikke hente fra D1. Viser sist åpnede oversikt. Trykk Oppdater.'); }
   finally { busy = false; controls(); }
 }
@@ -502,6 +504,7 @@ function switchTournament(id) {
     return;
   }
   state.activeId = id;
+  sfEditingRoundId = null;
   if (multiTournamentId === previousId) {
     multi = [];
     multiTournamentId = null;
@@ -751,6 +754,10 @@ function renderPreviousCourses(){
   list.disabled=!previousCourses.length;
   if(document.querySelector('[data-player-tee]'))updateTeeChoices();
 }
+// Match the immutable tournament ID, never names or player rosters.
+function roundsForTournament(rounds, series){
+  return series?.id ? rounds.filter(round=>round?.seriesId===series.id) : [];
+}
 function savedGroups(rounds){
   const sorted=rounds.slice().sort((a,b)=>Date.parse(b.date)-Date.parse(a.date));
   const groups=[];
@@ -802,8 +809,12 @@ async function saveStablefordEdit(group,section){
 function renderD1Groups(){
   const list=sfGet('sfD1List');
   list.replaceChildren();
-  if(!sfShared.length){list.textContent='Ingen lagrede runder i D1.';return}
-  savedGroups(sfShared).forEach((group,groupIndex)=>{
+  const series=activeTournament();
+  sfGet('savedRoundsTitle').textContent=series?'Lagrede Runder · '+series.name:'Lagrede Runder';
+  if(!series){list.textContent='Velg en turnering for å se lagrede runder.';return}
+  const rounds=roundsForTournament(sfShared,series);
+  if(!rounds.length){list.textContent='Ingen lagrede runder for denne turneringen.';return}
+  savedGroups(rounds).forEach((group,groupIndex)=>{
     const first=group[0], date=new Date(first.date), roundKey=first.groupId||first.id;
     const editing=sfEditingRoundId===roundKey;
     const section=document.createElement('section'), details=document.createElement('details'), summary=document.createElement('summary');
@@ -935,15 +946,9 @@ function renderStablefordResults(){
   list.replaceChildren();
   const series=activeTournament();
   title.textContent=series?'Stableford-resultater · '+series.name:'Stableford-resultater';
-  if(!sfShared.length){list.textContent='Ingen Stableford-runder er lagret i D1.';return}
   if(!series){list.textContent='Velg en serie for å se resultatene.';return}
   const normName=name=>String(name||'').trim().toLocaleLowerCase('nb-NO');
-  const rosterNames=new Set(series.players.map(player=>normName(player.name)));
-  const groups=savedGroups(sfShared).filter(group=>{
-    const tagged=group.map(round=>round.seriesId).filter(Boolean);
-    if(tagged.length)return tagged.includes(series.id);
-    return group.length>0&&group.every(round=>rosterNames.has(normName(round.name)));
-  }).reverse();
+  const groups=savedGroups(roundsForTournament(sfShared,series)).reverse();
   if(!groups.length){list.textContent='Ingen lagrede Stableford-runder funnet for denne serien.';return}
   const metrics=[['gross','BS'],['net','NS'],['points','Poeng']];
   const valueFor=(round,metric)=>{
@@ -1005,6 +1010,7 @@ function renderStablefordResults(){
 }
 async function refreshSavedRounds(){
   const status=sfGet('sfD1Status');
+  renderD1Groups();
   status.textContent='Henter runder fra D1 …';
   const ok=await sfRefresh();
   status.textContent=ok?'':'Kunne ikke oppdatere fra D1. Prøv Oppdater igjen.';
