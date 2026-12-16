@@ -489,10 +489,23 @@ function publishCup() {
 
 
 function switchTournament(id) {
+  const previousId = state.activeId;
   if (!state.tournaments.some(tournament => tournament.id === id)) return;
+  if (id === previousId) return;
+  const hasScores = multi.some(player => player.scores?.some(score => score !== ''));
+  if (multiTournamentId === previousId && hasScores &&
+      !confirm('Bytte turnering? Det påbegynte Stableford-scorekortet blir forkastet.')) {
+    document.getElementById('tournament').value = previousId;
+    return;
+  }
   state.activeId = id;
+  if (multiTournamentId === previousId) {
+    multi = [];
+    multiTournamentId = null;
+  }
   document.getElementById('gross').value = '';
   render();
+  sfPlayers();
 }
 
 function newTournament() {
@@ -625,7 +638,7 @@ const sfKey='purra-stableford-v2-test';
 const sfGet=id=>document.getElementById(id);
 const sfNum=id=>sfGet(id).value.trim()===''?NaN:Number(sfGet(id).value);
 sfGet('sfRows').innerHTML=Array.from({length:18},(_,i)=>'<tr><td>'+(i+1)+'</td>'+['par','si','gross'].map(k=>'<td><input style="width:55px" type="number" inputmode="numeric" aria-label="'+k+' hull '+(i+1)+'" id="sf'+k+i+'" min="'+(k==='gross'?0:1)+'"></td>').join('')+'<td id="sfrecv'+i+'">–</td><td id="sfpts'+i+'" style="color:#a4f5ae">–</td></tr>').join('');
-function sfPlayers(){if(!multi.length)sfMultiLoad();sfGet('sfNames').replaceChildren();activeTournament().players.forEach(p=>{const o=document.createElement('option');o.value=p.name;sfGet('sfNames').append(o)})}
+function sfPlayers(){const series=activeTournament();if(!series)return;if(multiTournamentId!==series.id){if(multi.some(p=>p.scores.some(v=>v!==''))&&!confirm('Turneringen er endret. Forkaste det påbegynte Stableford-scorekortet og hente spillere fra '+series.name+'?'))return;multi=series.players.map(p=>({name:p.name,hcp:Number(p.hcp),selected:true,override:'',scores:Array(18).fill('')}));multiTournamentId=series.id;sfMultiRender()}sfGet('sfNames').replaceChildren();series.players.forEach(p=>{const o=document.createElement('option');o.value=p.name;sfGet('sfNames').append(o)})}
 sfGet('sfName').addEventListener('change',()=>{const p=activeTournament().players.find(p=>p.name===sfGet('sfName').value);if(p)sfGet('sfHcp').value=p.hcp;sfCalc()});
 function sfCalc(){
  const h=sfNum('sfHcp'),slope=sfNum('sfSlope'),cr=sfNum('sfCR');
@@ -998,6 +1011,7 @@ sfGet('stableford').addEventListener('input',sfCalc);sfRender();
 sfRefresh().then(ok=>{if(!ok)sfGet('sfMultiStatus').textContent='Kunne ikke hente Stableford-runder fra D1.'});
 el('reload').addEventListener('click',sfRefresh);
 let multi=[];
+let multiTournamentId=null;
 sfGet('sfPlayerToggle').onclick = event => {
   const button = event.currentTarget;
   const panel = sfGet('sfPlayerPanel');
@@ -1005,7 +1019,7 @@ sfGet('sfPlayerToggle').onclick = event => {
   button.setAttribute('aria-expanded', String(!panel.hidden));
   button.textContent = panel.hidden ? 'Vis spillere' : 'Skjul spillere';
 };
-function sfMultiLoad(){if(multi.some(p=>p.scores.some(v=>v!==''))&&!confirm('Erstatte påbegynt scorekort?'))return;multi=activeTournament().players.map(p=>({name:p.name,hcp:Number(p.hcp),selected:true,override:'',scores:Array(18).fill('')}));sfMultiRender()}
+function sfMultiLoad(){if(multi.some(p=>p.scores.some(v=>v!==''))&&!confirm('Erstatte påbegynt scorekort?'))return;const series=activeTournament();multi=series.players.map(p=>({name:p.name,hcp:Number(p.hcp),selected:true,override:'',scores:Array(18).fill('')}));multiTournamentId=series.id;sfMultiRender()}
 let quickPlayerIndex = null;
 const quickHole = sfGet('quickHole');
 const quickPlayer = sfGet('quickPlayer');
