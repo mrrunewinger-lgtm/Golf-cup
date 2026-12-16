@@ -1,7 +1,7 @@
 const headers = { "Cache-Control": "no-store" };
 
 
-const origins = new Set(["https://mrrunewinger-lgtm.github.io", "https://purra-golf-api.ruwi60.workers.dev", "https://purra-cup-sync.ruwi60.workers.dev"]);
+const origins = new Set(["https://mrrunewinger-lgtm.github.io", "https://purra-golf-api.ruwi60.workers.dev", "https://purra-cup-sync.ruwi60.workers.dev", "https://purra-golf-cup-v2-test.pages.dev"]);
 
 function validPlayers(players) {
   return Array.isArray(players) && players.every(player =>
