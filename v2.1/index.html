@@ -96,8 +96,8 @@ body:not(.editing) [data-edit]{display:none!important}body:not(.editing) .round-
 .sf-course-actions {display:flex;flex-wrap:wrap;gap:6px}
 body {--home-banner-width: min(calc(100vw - 32px), 826px)}
 .home-banner {display: none}
-body:has(:is(#homePage, #cupPage, #manualCourse, #savedRoundsPage):not([hidden])) header h1 > :not(.home-banner) {display: none}
-body:has(:is(#homePage, #cupPage, #manualCourse, #savedRoundsPage):not([hidden])) .home-banner {
+body:has(:is(#homePage, #cupPage, #manualCourse, #savedRoundsPage, #stablefordResultsPage):not([hidden])) header h1 > :not(.home-banner) {display: none}
+body:has(:is(#homePage, #cupPage, #manualCourse, #savedRoundsPage, #stablefordResultsPage):not([hidden])) .home-banner {
   display: block;
   width: 100%;
   height: auto;
@@ -182,6 +182,9 @@ body:has(:is(#homePage, #cupPage, #manualCourse, #savedRoundsPage):not([hidden])
 #quickFacts { display:flex; flex-wrap:nowrap; align-items:center; gap:clamp(8px,3vw,16px); margin-top:0; padding:7px 8px; background:#dcefe1; color:#173e29; border-radius:4px; overflow-x:auto; scrollbar-width:thin; }
 #quickFacts .quick-fact { flex:0 0 auto; white-space:nowrap; font-size:13px; }
 #quickFacts #quickReceived { margin-left:auto; }
+.stableford-result-group h3 { margin:0 0 8px; font-size:1.05rem; }
+#sfResultsList table { width:100%; }
+#sfResultsList th,#sfResultsList td { white-space:nowrap; }
 </style></head>
 <body><header><h1><img src="../purra-icon.png" width="30" height="30" alt="" style="vertical-align:middle;border-radius:6px"><span>Purra Golf Cup</span><img class="home-banner" src="./purra-golf-cup-banner.webp" width="1662" height="554" alt="Purra Golf Cup" fetchpriority="high"></h1></header>
 <style>
@@ -216,7 +219,7 @@ header h1 .home-banner {max-width:100%; min-width:0; flex:0 1 auto}
 <section id="rounds" class="hidden"><div class="panel resultat-panel"><h3 class="resultat-tittel">Alle spilte runder</h3><div class="scroll"><table><thead id="roundHead"></thead><tbody id="roundBody"></tbody></table></div></div></section>
 <section data-edit id="players" class="hidden"><div class="panel"><h3>Administrer spillere</h3><div id="playerRows"></div><div class="row"><label>Nytt navn<input id="newName" maxlength="10" placeholder="Navn"></label><label>HCP<input id="newHcp" type="number" step="0.1" value="0" inputmode="decimal"></label><button onclick="addPlayer()">Legg til</button></div></div></section>
 <section id="stableford" class="hidden"><div class="panel"><h3>Stableford</h3><p class="note">Bruk offisiell slopetabell og scorekort. Admin kan lagre Stableford-runder i D1.</p><div hidden><label hidden>Spiller<input id="sfName" list="sfNames"><datalist id="sfNames"></datalist></label><label>Land<input id="sfCountry"></label><label>Bane<input id="sfCourse"></label><label>Utslagssted<input id="sfTee"></label></div><div class="panel"><label>Velg registrert bane og utslagssted<select id="sfPrevious" style="width:100%;font-size:16px"></select></label> </div><div hidden><label hidden>Handicapindeks<input id="sfHcp" type="number" step="0.1"></label><label>Slope<input id="sfSlope" type="number"></label><label>Course Rating<input id="sfCR" type="number" step="0.1"></label></div><p id="sfAllowance" hidden></p><div class="scroll" hidden><table><thead><tr><th>Hull</th><th>Par</th><th>Indeks</th><th>Brutto</th><th>Mottatt</th><th>Poeng</th></tr></thead><tbody id="sfRows"></tbody></table></div><p id="sfTotal" hidden></p><div id="sfMulti"><div id="roundEntry" hidden><h3>Alle spillere – 18 hull</h3><button type="button" id="sfPlayerToggle" aria-expanded="false" aria-controls="sfPlayerPanel">Vis spillere</button><div id="sfPlayerPanel" hidden><button type="button" onclick="sfMultiLoad()">Hent spillere fra valgt turnering</button><p class="note">Velg bane og utslagssted ovenfor. Alle bruker valgt tee som standard; spillehandicap kan justeres individuelt.</p><div id="sfMultiPlayers"></div></div><fieldset id="quickScores"><legend>Hurtigregistrering</legend>
-<div class="quick-select"><label>Spiller<select id="quickPlayer"></select></label><label>Hull<select id="quickHole"></select></label></div><div class="quick-facts" id="quickFacts" aria-live="polite"><strong class="quick-fact" id="quickPar">Par –</strong><strong class="quick-fact" id="quickIndex">Index –</strong><strong class="quick-fact" id="quickReceived">Tildelte slag –</strong></div><div id="quickKeys" aria-label="Bruttoslag"></div><small id="quickStatus" role="status"></small></fieldset><div class="scroll sf-card-frame"><table id="sfMultiCard"></table></div><button type="button" onclick="sfMultiSave()">Lagre alle valgte runder i D1</button></div> <div class="sf-footer-actions"><a class="home-return" id="sfD1Button" href="#lagrede-runder">Lagrede Runder</a><button type="button" id="openManual">Registrer bane</button></div> <button type="button" hidden id="sfNewRound">Ny runde</button> <button hidden id="sfTransfer" onclick="sfUpload(null)">Overfør lokale eller ventende runder</button><p id="sfMultiStatus" role="status"></p></div></div></section><div class="panel" id="backupPanel" hidden><div class="row"><button onclick="exportData()">Eksporter sikkerhetskopi</button><label data-edit style="flex:1">Importer sikkerhetskopi<input type="file" accept="application/json" onchange="importData(event)"></label></div><p class="note">Eksport lagrer en kopi av turneringene som vises.</p></div>
+<div class="quick-select"><label>Spiller<select id="quickPlayer"></select></label><label>Hull<select id="quickHole"></select></label></div><div class="quick-facts" id="quickFacts" aria-live="polite"><strong class="quick-fact" id="quickPar">Par –</strong><strong class="quick-fact" id="quickIndex">Index –</strong><strong class="quick-fact" id="quickReceived">Tildelte slag –</strong></div><div id="quickKeys" aria-label="Bruttoslag"></div><small id="quickStatus" role="status"></small></fieldset><div class="scroll sf-card-frame"><table id="sfMultiCard"></table></div><button type="button" onclick="sfMultiSave()">Lagre alle valgte runder i D1</button></div> <div class="sf-footer-actions"><a class="home-return" id="sfResultsButton" href="#stableford-resultater">Resultater</a><a class="home-return" id="sfD1Button" href="#lagrede-runder">Lagrede Runder</a><button type="button" id="openManual">Registrer bane</button></div> <button type="button" hidden id="sfNewRound">Ny runde</button> <button hidden id="sfTransfer" onclick="sfUpload(null)">Overfør lokale eller ventende runder</button><p id="sfMultiStatus" role="status"></p></div></div></section><div class="panel" id="backupPanel" hidden><div class="row"><button onclick="exportData()">Eksporter sikkerhetskopi</button><label data-edit style="flex:1">Importer sikkerhetskopi<input type="file" accept="application/json" onchange="importData(event)"></label></div><p class="note">Eksport lagrer en kopi av turneringene som vises.</p></div>
 <div class="panel"><p id="syncStatus" role="status">Henter turneringer …</p><div class="admin-actions"><button id="reload" onclick="refreshCup()">Oppdater</button> <button type="button" aria-label="Dok. – appdokumentasjon" aria-expanded="false" aria-controls="app-docs" onclick="const guide=document.getElementById('app-docs'); guide.hidden=!guide.hidden; this.setAttribute('aria-expanded', String(!guide.hidden))">Dok.</button> <button type="button" aria-controls="app-link" aria-expanded="false" onclick="const panel=document.getElementById('app-link'); panel.hidden=!panel.hidden; this.setAttribute('aria-expanded', String(!panel.hidden))">Lenke</button> <button hidden id="publish" onclick="publishCup()">Overfør til D1</button> <button hidden id="original" onclick="downloadLocal('purra-before-d1','purra-for-d1.json')">Last ned kopi fra før overføring</button> <button hidden id="pending" onclick="downloadLocal(pendingKey,'purra-ulagret.json')">Last ned ulagret endring</button> <button type="button" hidden id="cleanCup" onclick="clearCupCopies()">Slett gamle lokale Golf Cup-kopier</button> <button id="login" aria-controls="credentials" aria-expanded="false" disabled onclick="loginCup()">Admin login</button></div><p id="app-link" hidden><a href="https://mrrunewinger-lgtm.github.io/Golf-cup/v2.1/" style="overflow-wrap:anywhere">https://mrrunewinger-lgtm.github.io/Golf-cup/v2.1/</a></p><form hidden id="credentials" onsubmit="authenticate(event)"><label>Administratorpassord <input id="secret" type="password" required autocomplete="current-password"></label><button>Logg inn</button></form></div>
 <footer>
 <div id="app-docs" class="panel" hidden>
@@ -320,6 +323,15 @@ header h1 .home-banner {max-width:100%; min-width:0; flex:0 1 auto}
     <button type="button" id="refreshSavedRounds">Oppdater fra D1</button>
   </section>
   <div id="sfD1List"></div>
+</main>
+<main id="stablefordResultsPage" hidden>
+  <section class="panel">
+    <a class="home-return" id="backStablefordResults" href="#stableford">Tilbake til Stableford</a>
+    <h2 class="resultat-tittel" id="sfResultsTitle">Stableford-resultater</h2>
+    <p id="sfResultsStatus" role="status"></p>
+    <button type="button" id="refreshStablefordResults">Oppdater fra D1</button>
+  </section>
+  <div id="sfResultsList"></div>
 </main>
 <script>
 const KEY = 'purra-golf-cup-v16';
@@ -811,6 +823,54 @@ function renderD1Groups(){
     details.append(remove);section.append(details);list.append(section);
   });
 }
+async function refreshStablefordResults(){
+  const status=sfGet('sfResultsStatus');
+  status.textContent='Henter runder fra D1 …';
+  const ok=await sfRefresh();
+  status.textContent=ok?'':'Kunne ikke hente runder fra D1. Prøv Oppdater igjen.';
+}
+sfGet('refreshStablefordResults').onclick=refreshStablefordResults;
+function renderStablefordResults(){
+  const list=sfGet('sfResultsList'), title=sfGet('sfResultsTitle');
+  list.replaceChildren();
+  const series=activeTournament();
+  title.textContent=series?'Stableford-resultater · '+series.name:'Stableford-resultater';
+  if(!sfShared.length){list.textContent='Ingen Stableford-runder er lagret i D1.';return}
+  if(!series){list.textContent='Velg en serie for å se resultatene.';return}
+  const names=new Set(series.players.map(player=>String(player.name||'').trim().toLocaleLowerCase('nb-NO')));
+  const groups=savedGroups(sfShared).filter(group=>{
+    const tagged=group.map(round=>round.seriesId).filter(Boolean);
+    if(tagged.length)return tagged.includes(series.id);
+    return group.length>0&&group.every(round=>names.has(String(round.name||'').trim().toLocaleLowerCase('nb-NO')));
+  });
+  if(!groups.length){list.textContent='Ingen lagrede Stableford-runder funnet for denne serien.';return}
+  groups.forEach(group=>{
+    const first=group[0], date=new Date(first.date);
+    const section=document.createElement('section'), heading=document.createElement('h3');
+    section.className='panel stableford-result-group';
+    heading.textContent=[Number.isFinite(date.getTime())?date.toLocaleDateString('nb-NO'):null,first.course,first.tee].filter(Boolean).join(' · ');
+    section.append(heading);
+    const frame=document.createElement('div'), table=document.createElement('table');
+    frame.className='scroll';
+    const head=table.createTHead().insertRow();
+    for(const label of ['Spiller','Brutto slag','Netto slag','Poeng']){
+      const th=document.createElement('th');th.scope='col';th.textContent=label;head.append(th);
+    }
+    const body=table.createTBody();
+    group.forEach(round=>{
+      const row=body.insertRow();
+      row.insertCell().textContent=round.name||'–';
+      const gross=round.gross;
+      const hasGross=gross!==null&&gross!==undefined&&Number.isFinite(Number(gross));
+      row.insertCell().textContent=hasGross?String(Number(gross)):'–';
+      const ph=Number(round.ph);
+      const net=hasGross&&Number.isFinite(ph)?Number(gross)-ph:null;
+      row.insertCell().textContent=net===null?'–':String(net);
+      row.insertCell().textContent=Number.isInteger(round.points)?String(round.points):'–';
+    });
+    frame.append(table);section.append(frame);list.append(section);
+  });
+}
 async function refreshSavedRounds(){
   const status=sfGet('sfD1Status');
   status.textContent='Henter runder fra D1 …';
@@ -820,6 +880,7 @@ async function refreshSavedRounds(){
 sfGet('refreshSavedRounds').onclick=refreshSavedRounds;
 function sfRender(){
   renderD1Groups();
+  renderStablefordResults();
   renderPreviousCourses();
   sfGet('sfTransfer').hidden=!sfHistory().length&&!legacyValue(sfPending)&&!pendingScorecard;
 }
@@ -856,8 +917,9 @@ async function sfUpload(rows){
       if(!items.length)return;
       const groupId=rows?crypto.randomUUID():null;
       const date=new Date().toISOString();
+      const series=rows?activeTournament():null;
       const batch=await Promise.all(items.map(async (round,index)=>({
-        ...round,...(groupId?{groupId,date}:{}),
+        ...round,...(groupId?{groupId,date,seriesId:series?.id||'',seriesName:series?.name||''}:{}),
         id:groupId?crypto.randomUUID():await legacyRoundId(round,index)
       })));
       pending={local:!rows,rounds:batch};
@@ -1144,14 +1206,19 @@ function openPage(previousPage) {
   const stableford = page === '#stableford';
   const cup = page === '#golf-cup';
   const saved = page === '#lagrede-runder';
+  const results = page === '#stableford-resultater';
 
-  get('homePage').hidden = manual || stableford || cup || saved;
+  get('homePage').hidden = manual || stableford || cup || saved || results;
   get('savedRoundsPage').hidden = !saved;
+  get('stablefordResultsPage').hidden = !results;
   get('cupPage').hidden = !stableford && !cup;
   editor.hidden = !manual;
   get('cupTabs').hidden = stableford;
 
-  if (saved) {
+  if (results) {
+    refreshStablefordResults();
+    get('backStablefordResults').focus({preventScroll:true});
+  } else if (saved) {
     refreshSavedRounds();
     get('backSavedRounds').focus({preventScroll:true});
   } else if (manual) {
@@ -1160,7 +1227,7 @@ function openPage(previousPage) {
   } else if (stableford) {
     tab('stableford');
     if (state) sfPlayers();
-    (previousPage === '#registrer-bane' ? get('openManual') : previousPage === '#lagrede-runder' ? get('sfD1Button') : get('cupPage')).focus();
+    (previousPage === '#registrer-bane' ? get('openManual') : previousPage === '#lagrede-runder' ? get('sfD1Button') : previousPage === '#stableford-resultater' ? get('sfResultsButton') : get('cupPage')).focus();
   } else if (cup) {
     tab('stand');
     get('cupPage').focus();
