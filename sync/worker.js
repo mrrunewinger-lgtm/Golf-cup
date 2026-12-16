@@ -102,9 +102,63 @@ async function stablefordApi(request, env) {
   } catch {return reply({},503);}
 }
 
+function normalizeCourse(course) {
+  if (!course || !['country', 'course', 'tee'].every(key =>
+    typeof course[key] === 'string' && course[key].length <= 200
+  )) return null;
+  const { country, course: name, tee } = Object.fromEntries(
+    ['country', 'course', 'tee'].map(key => [key, course[key].trim()])
+  );
+  if (!name || !tee || !Array.isArray(course.holes) || course.holes.length !== 18) return null;
+  if (!course.holes.every(hole => hole && Number.isInteger(hole.par) && hole.par >= 3 && hole.par <= 6 &&
+    Number.isInteger(hole.si) && hole.si >= 1 && hole.si <= 18) ||
+    new Set(course.holes.map(hole => hole.si)).size !== 18) return null;
+  const slope = Number(course.slope);
+  const cr = Number(course.cr);
+  const unrated = course.slope === '' && course.cr === '';
+  if (!unrated && (!Number.isInteger(slope) || slope < 55 || slope > 155 || !Number.isFinite(cr) || cr <= 0)) return null;
+  return { country, course: name, tee, slope: unrated ? '' : slope, cr: unrated ? '' : cr,
+    holes: course.holes.map(({ par, si }) => ({ par, si })) };
+}
+
+async function coursesApi(request, env) {
+  const origin = request.headers.get('Origin');
+  const cors = { ...headers, Vary: 'Origin' };
+  if (origins.has(origin)) cors['Access-Control-Allow-Origin'] = origin;
+  const reply = (data, status = 200) => Response.json(data, { status, headers: cors });
+  if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: {
+    ...cors, 'Access-Control-Allow-Headers': 'Authorization, Content-Type', 'Access-Control-Allow-Methods': 'GET, PUT, OPTIONS'
+  } });
+  if (!['GET', 'PUT'].includes(request.method)) return reply({}, 405);
+  if (request.method === 'PUT' && (!env.ADMIN_PASSWORD ||
+    request.headers.get('Authorization') !== 'Bearer ' + encodeURIComponent(env.ADMIN_PASSWORD))) return reply({}, 401);
+  try {
+    await env.DB.prepare('CREATE TABLE IF NOT EXISTS stableford_courses (id TEXT PRIMARY KEY, data TEXT NOT NULL)').run();
+    if (request.method === 'GET') {
+      const { results } = await env.DB.prepare('SELECT data FROM stableford_courses ORDER BY id').all();
+      return reply({ courses: results.map(row => JSON.parse(row.data)) });
+    }
+    const raw = await request.text();
+    if (raw.length > 200000) return reply({}, 413);
+    let body;
+    try { body = JSON.parse(raw); } catch { return reply({}, 400); }
+    if (!Array.isArray(body?.courses) || !body.courses.length || body.courses.length > 50) return reply({}, 400);
+    const courses = body.courses.map(normalizeCourse);
+    if (courses.some(course => !course)) return reply({}, 400);
+    const conflict = body.importExisting === true ? 'DO NOTHING' : 'DO UPDATE SET data=excluded.data';
+    await env.DB.batch(courses.map(course => {
+      const id = JSON.stringify([course.country, course.course, course.tee].map(value => value.toLowerCase()));
+      return env.DB.prepare('INSERT INTO stableford_courses(id,data) VALUES(?,?) ON CONFLICT(id) ' + conflict)
+        .bind(id, JSON.stringify(course));
+    }));
+    return reply({ saved: true });
+  } catch { return reply({}, 503); }
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === '/api/courses') return coursesApi(request, env);
     if (url.pathname === '/api/stableford') return stablefordApi(request,env);
     if (url.pathname === '/api/state') return cupApi(request, env);
     try {
