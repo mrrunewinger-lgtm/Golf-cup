@@ -29,7 +29,7 @@ body:not(.editing) [data-edit]{display:none!important}body:not(.editing) .round-
 .turneringsvalg { padding-block: 18px; }
 #tournament { min-height: 3.5rem; padding: 18px 16px; }
 #stand th:nth-child(2), #board .name { text-align: left; }
-#sfMultiCard th:first-child,#sfMultiCard td:first-child{position:sticky;left:0;background:#195137;z-index:1} #sfMultiPlayers label{display:inline-block;margin:5px} #sfMultiPlayers input[type=number]{width:115px;display:block} nav{flex-wrap:wrap} nav button{flex:1;min-width:0} #rounds td.name{max-width:none;overflow:visible}</style></head>
+.sf-result{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid #52745c;font-size:14px}.sf-result-course{display:flex;flex-direction:column;min-width:0}.sf-result-course strong{font-size:14px}.sf-result-course span{font-size:13px}.sf-result-score{font-weight:650;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}@media(max-width:400px){.sf-result{gap:5px}.sf-result-score{font-size:12px}}#sfMultiCard th:first-child,#sfMultiCard td:first-child{position:sticky;left:0;background:#195137;z-index:1} #sfMultiPlayers label{display:inline-block;margin:5px} #sfMultiPlayers input[type=number]{width:115px;display:block} nav{flex-wrap:wrap} nav button{flex:1;min-width:0} #rounds td.name{max-width:none;overflow:visible}</style></head>
 <body><header><h1><img src="./purra-icon.png" width="30" height="30" alt="" style="vertical-align:middle;border-radius:6px"><span>Purra Golf Cup</span></h1></header>
 <script>
 {
@@ -330,7 +330,7 @@ function sfCalc(){
  return {h,slope,cr,ph,holes,points,played,gross:picked?null:gross,name:sfGet('sfName').value.trim(),country:sfGet('sfCountry').value,course:sfGet('sfCourse').value,tee:sfGet('sfTee').value,date:new Date().toISOString()};
 }
 function sfHistory(){try{return JSON.parse(localStorage.getItem(sfKey)||'[]')}catch{return []}}
-function sfRender(){sfGet('sfHistory').replaceChildren();sfHistory().forEach(r=>{const p=document.createElement('p');p.textContent=r.name+' · '+r.course+' · '+r.points+' poeng';sfGet('sfHistory').append(p)})}
+function sfRender(){const root=sfGet('sfHistory');root.replaceChildren();sfHistory().forEach((r,i)=>{const row=document.createElement('div');row.className='sf-result';const course=String(r.course||'').slice(0,10);const label=document.createElement('div');label.className='sf-result-course';const round=document.createElement('strong');round.textContent='Runde '+(i+1);const courseName=document.createElement('span');courseName.textContent=course;label.append(round,courseName);const score=document.createElement('div');score.className='sf-result-score';score.textContent='BS '+(r.gross??'–')+' · NS '+(r.gross==null?'–':r.gross-r.ph)+' · '+r.points+' poeng';row.append(label,score);root.append(row)})}
 function sfSave(){const r=sfCalc();if(!r||r.played!==18||!r.name){alert('Oppgi spiller og fullfør 18 hull.');return;}try{localStorage.setItem(sfKey,JSON.stringify([...sfHistory(),r]));sfRender();alert('Runde lagret lokalt.')}catch{alert('Lokal lagring er ikke tilgjengelig.')}}
 sfGet('stableford').addEventListener('input',sfCalc);sfRender();
 let multi=[];
