@@ -59,6 +59,9 @@ body:not(.editing) [data-edit]{display:none!important}body:not(.editing) .round-
 #quickScores{margin:12px 0;padding:10px;min-width:0} .quick-select{display:flex;gap:8px}.quick-select label{min-width:0}.quick-select select{display:block;max-width:100%;font-size:16px}#quickFacts{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;padding:5px 8px;background:#dcefe1;color:#173e29;border-radius:4px;font-size:14px}#quickKeys{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:8px 0}#quickKeys button{margin:0;min-height:44px;touch-action:manipulation}#quickKeys [aria-pressed=true]{outline:3px solid currentColor;outline-offset:-5px}#sfMultiCard tfoot td{font-weight:700;background:#195137;color:white;border-top:1px solid #83a68e}
 #sfMultiCard .out-summary td:nth-child(-n+2){font-size:1.2rem}
 #sfMultiCard .out-summary td{font-weight:700;border-block:2px solid currentColor;white-space:pre-line}
+#sfD1List .saved-round-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#sfD1List .saved-round-actions button{min-height:44px}
+#sfD1List .saved-score-input{box-sizing:border-box;width:3.2rem;min-height:40px;padding:5px 3px;text-align:center;font-size:16px}
 #sfD1List table{width:max-content;border-collapse:separate;border-spacing:0;--fixed-col:3rem}
 #sfD1List tr>:nth-child(-n+3){box-sizing:border-box;width:var(--fixed-col);min-width:var(--fixed-col);max-width:var(--fixed-col);position:sticky;left:0;background:#195137;text-align:center;z-index:1}
 #sfD1List tr>:nth-child(2){left:var(--fixed-col)}
@@ -763,15 +766,49 @@ function savedGroups(rounds){
   }
   return groups;
 }
+let sfEditingRoundId=null;
+async function saveStablefordEdit(group,section){
+  const status=sfGet('sfD1Status');
+  if(!password){status.textContent='Logg inn som administrator for å redigere runder.';return}
+  const inputs=[...section.querySelectorAll('.saved-score-input')];
+  const values=new Map(inputs.map(input=>[input.dataset.roundId+':'+input.dataset.holeIndex,input.value.trim()]));
+  const updated=[];
+  for(const round of group){
+    if(!Array.isArray(round.holes)||round.holes.length!==18){status.textContent='Runden kan ikke redigeres fordi scorekortet mangler hullinformasjon.';return}
+    const holes=[];
+    for(let i=0;i<18;i++){
+      const raw=values.get(round.id+':'+i), hole=round.holes[i], gross=Number(raw);
+      if(raw===undefined||raw===''||!Number.isInteger(gross)||gross<0||!Number.isInteger(hole?.par)||!Number.isInteger(hole?.received)){
+        status.textContent='Skriv inn et gyldig bruttoslag på alle hull. 0 betyr plukket opp.';return
+      }
+      holes.push({...hole,g:gross,points:gross===0?0:Math.max(0,2+hole.par+hole.received-gross)});
+    }
+    const picked=holes.some(hole=>hole.g===0);
+    updated.push({...round,holes,played:18,gross:picked?null:holes.reduce((sum,hole)=>sum+hole.g,0),points:holes.reduce((sum,hole)=>sum+hole.points,0)});
+  }
+  const saveButton=section.querySelector('.saved-round-actions button');
+  if(saveButton)saveButton.disabled=true;
+  status.textContent='Lagrer endringer i D1 …';
+  try{
+    const response=await fetch(sfApi,{method:'PUT',headers:{Authorization:'Bearer '+encodeURIComponent(password),'Content-Type':'application/json'},body:JSON.stringify({rounds:updated})});
+    if(!response.ok||!(await response.json()).saved)throw Error();
+    sfEditingRoundId=null;
+    status.textContent=await sfRefresh()?'Runden er oppdatert i D1.':'Runden er oppdatert. Trykk Oppdater for å hente listen.';
+  }catch{
+    status.textContent='Kunne ikke bekrefte endringen. Behold siden åpen og prøv å lagre igjen.';
+    if(saveButton)saveButton.disabled=false;
+  }
+}
 function renderD1Groups(){
   const list=sfGet('sfD1List');
   list.replaceChildren();
   if(!sfShared.length){list.textContent='Ingen lagrede runder i D1.';return}
   savedGroups(sfShared).forEach((group,groupIndex)=>{
-    const first=group[0], date=new Date(first.date);
+    const first=group[0], date=new Date(first.date), roundKey=first.groupId||first.id;
+    const editing=sfEditingRoundId===roundKey;
     const section=document.createElement('section'), details=document.createElement('details'), summary=document.createElement('summary');
     section.className='panel saved-round';
-    details.open=groupIndex===0;
+    details.open=groupIndex===0||editing;
     summary.textContent=[Number.isFinite(date.getTime())?date.toLocaleDateString('nb-NO'):null,first.course,group.map(p=>p.name).join(', ')].filter(Boolean).join(' · ');
     details.append(summary);
     const frame=document.createElement('div'), table=document.createElement('table');
@@ -794,11 +831,21 @@ function renderD1Groups(){
         const same=holes.every(x=>x?.[key]===h?.[key]);
         row.insertCell().textContent=same?(h?.[key]??'–'):'Var.';
       }
-      for(const hole of holes){
+      for(let playerIndex=0;playerIndex<group.length;playerIndex++){
+        const hole=holes[playerIndex], player=group[playerIndex];
         const cell=row.insertCell(), box=document.createElement('div'), gross=document.createElement('span');
         box.className='hole-score';gross.className='saved-gross';
-        gross.textContent=hole?.g==null||hole.g===''?'–':hole.g===0?'–':String(hole.g);
-        if(hole?.g===0)gross.title='Plukket opp';
+        if(editing){
+          const input=document.createElement('input');
+          input.type='number';input.min='0';input.step='1';input.inputMode='numeric';
+          input.className='saved-score-input';input.value=hole?.g??'';
+          input.dataset.roundId=player.id;input.dataset.holeIndex=String(i);
+          input.setAttribute('aria-label',player.name+', hull '+(i+1)+', bruttoslag');
+          gross.append(input);
+        }else{
+          gross.textContent=hole?.g==null||hole.g===''?'–':hole.g===0?'–':String(hole.g);
+          if(hole?.g===0)gross.title='Plukket opp';
+        }
         const detail=document.createElement('div'), dots=document.createElement('span'), points=document.createElement('span');
         detail.className='score-details';dots.className='stroke-dots';
         const received=hole?.received;
@@ -836,20 +883,32 @@ function renderD1Groups(){
       }
     }
     frame.append(table);details.append(frame);
-    const remove=document.createElement('button');
-    remove.type='button';remove.className='danger';remove.dataset.edit='';remove.textContent='Slett denne runden';
-    remove.onclick=async()=>{
-      if(!password || !confirm('Slette skårkortet fra D1?\n'+summary.textContent))return;
-      remove.disabled=true;
-      const status=sfGet('sfD1Status');
-      try{
-        const response=await fetch(sfApi,{method:'DELETE',headers:{Authorization:'Bearer '+encodeURIComponent(password),'Content-Type':'application/json'},body:JSON.stringify({ids:group.map(p=>p.id)})});
-        if(!response.ok || !(await response.json()).deleted)throw Error();
-        status.textContent=await sfRefresh()?'Runden er slettet.':'Runden er slettet. Trykk Oppdater for å hente listen.';
-      }catch{status.textContent='Kunne ikke bekrefte slettingen. Oppdater listen og prøv igjen.'}
-      finally{remove.disabled=false}
-    };
-    details.append(remove);section.append(details);list.append(section);
+    const actions=document.createElement('div');actions.className='saved-round-actions';
+    if(editing){
+      const save=document.createElement('button');save.type='button';save.dataset.edit='';save.textContent='Lagre endringer';
+      save.onclick=()=>saveStablefordEdit(group,section);
+      const cancel=document.createElement('button');cancel.type='button';cancel.dataset.edit='';cancel.textContent='Avbryt';
+      cancel.onclick=()=>{sfEditingRoundId=null;sfRender()};
+      actions.append(save,cancel);
+    }else{
+      const edit=document.createElement('button');edit.type='button';edit.dataset.edit='';edit.textContent='Rediger runde';
+      edit.onclick=()=>{if(!password)return;sfEditingRoundId=roundKey;sfRender()};
+      const remove=document.createElement('button');
+      remove.type='button';remove.className='danger';remove.dataset.edit='';remove.textContent='Slett denne runden';
+      remove.onclick=async()=>{
+        if(!password || !confirm('Slette skårkortet fra D1?\n'+summary.textContent))return;
+        remove.disabled=true;
+        const status=sfGet('sfD1Status');
+        try{
+          const response=await fetch(sfApi,{method:'DELETE',headers:{Authorization:'Bearer '+encodeURIComponent(password),'Content-Type':'application/json'},body:JSON.stringify({ids:group.map(p=>p.id)})});
+          if(!response.ok || !(await response.json()).deleted)throw Error();
+          status.textContent=await sfRefresh()?'Runden er slettet.':'Runden er slettet. Trykk Oppdater for å hente listen.';
+        }catch{status.textContent='Kunne ikke bekrefte slettingen. Oppdater listen og prøv igjen.'}
+        finally{remove.disabled=false}
+      };
+      actions.append(edit,remove);
+    }
+    details.append(actions);section.append(details);list.append(section);
   });
 }
 async function refreshStablefordResults(){
