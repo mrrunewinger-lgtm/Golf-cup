@@ -182,9 +182,13 @@ body:has(:is(#homePage, #cupPage, #manualCourse, #savedRoundsPage, #stablefordRe
 #quickFacts { display:flex; flex-wrap:nowrap; align-items:center; gap:clamp(8px,3vw,16px); margin-top:0; padding:7px 8px; background:#dcefe1; color:#173e29; border-radius:4px; overflow-x:auto; scrollbar-width:thin; }
 #quickFacts .quick-fact { flex:0 0 auto; white-space:nowrap; font-size:13px; }
 #quickFacts #quickReceived { margin-left:auto; }
-.stableford-result-group h3 { margin:0 0 8px; font-size:1.05rem; }
-#sfResultsList table { width:100%; }
-#sfResultsList th,#sfResultsList td { white-space:nowrap; }
+#sfResultsList .scroll { max-width:100%; }
+#sfResultsList table { width:max-content; min-width:100%; border-collapse:separate; border-spacing:0; }
+#sfResultsList th,#sfResultsList td { white-space:nowrap; padding:6px 5px; }
+#sfResultsList thead th { background:#09291d; position:sticky; top:0; z-index:2; }
+#sfResultsList tr>:first-child { position:sticky; left:0; background:#195137; text-align:left; z-index:1; }
+#sfResultsList thead tr>:first-child { z-index:3; background:#09291d; }
+#sfResultsList .series-total { font-weight:700; background:#214f38; }
 </style></head>
 <body><header><h1><img src="../purra-icon.png" width="30" height="30" alt="" style="vertical-align:middle;border-radius:6px"><span>Purra Golf Cup</span><img class="home-banner" src="./purra-golf-cup-banner.webp" width="1662" height="554" alt="Purra Golf Cup" fetchpriority="high"></h1></header>
 <style>
@@ -837,39 +841,68 @@ function renderStablefordResults(){
   title.textContent=series?'Stableford-resultater · '+series.name:'Stableford-resultater';
   if(!sfShared.length){list.textContent='Ingen Stableford-runder er lagret i D1.';return}
   if(!series){list.textContent='Velg en serie for å se resultatene.';return}
-  const names=new Set(series.players.map(player=>String(player.name||'').trim().toLocaleLowerCase('nb-NO')));
+  const normName=name=>String(name||'').trim().toLocaleLowerCase('nb-NO');
+  const rosterNames=new Set(series.players.map(player=>normName(player.name)));
   const groups=savedGroups(sfShared).filter(group=>{
     const tagged=group.map(round=>round.seriesId).filter(Boolean);
     if(tagged.length)return tagged.includes(series.id);
-    return group.length>0&&group.every(round=>names.has(String(round.name||'').trim().toLocaleLowerCase('nb-NO')));
+    return group.length>0&&group.every(round=>rosterNames.has(normName(round.name)));
   });
   if(!groups.length){list.textContent='Ingen lagrede Stableford-runder funnet for denne serien.';return}
-  groups.forEach(group=>{
-    const first=group[0], date=new Date(first.date);
-    const section=document.createElement('section'), heading=document.createElement('h3');
-    section.className='panel stableford-result-group';
-    heading.textContent=[Number.isFinite(date.getTime())?date.toLocaleDateString('nb-NO'):null,first.course,first.tee].filter(Boolean).join(' · ');
-    section.append(heading);
-    const frame=document.createElement('div'), table=document.createElement('table');
-    frame.className='scroll';
-    const head=table.createTHead().insertRow();
-    for(const label of ['Spiller','Brutto slag','Netto slag','Poeng']){
-      const th=document.createElement('th');th.scope='col';th.textContent=label;head.append(th);
+
+  const playedNames=new Set(groups.flatMap(group=>group.map(round=>normName(round.name))));
+  const players=[...series.players.map(player=>player.name),...groups.flatMap(group=>group.map(round=>round.name))]
+    .filter((name,index,all)=>name&&playedNames.has(normName(name))&&all.findIndex(other=>normName(other)===normName(name))===index);
+  const metricValue=(round,metric)=>{
+    if(!round)return null;
+    if(metric==='gross'){
+      return round.gross!==null&&round.gross!==undefined&&Number.isFinite(Number(round.gross))?Number(round.gross):null;
     }
-    const body=table.createTBody();
-    group.forEach(round=>{
-      const row=body.insertRow();
-      row.insertCell().textContent=round.name||'–';
-      const gross=round.gross;
-      const hasGross=gross!==null&&gross!==undefined&&Number.isFinite(Number(gross));
-      row.insertCell().textContent=hasGross?String(Number(gross)):'–';
-      const ph=Number(round.ph);
-      const net=hasGross&&Number.isFinite(ph)?Number(gross)-ph:null;
-      row.insertCell().textContent=net===null?'–':String(net);
-      row.insertCell().textContent=Number.isInteger(round.points)?String(round.points):'–';
-    });
-    frame.append(table);section.append(frame);list.append(section);
+    if(metric==='net'){
+      const gross=round.gross, handicap=Number(round.ph);
+      return gross!==null&&gross!==undefined&&Number.isFinite(Number(gross))&&Number.isFinite(handicap)?Number(gross)-handicap:null;
+    }
+    return Number.isInteger(round.points)?round.points:null;
+  };
+  const metrics=[['gross','Brutto'],['net','Netto'],['points','Poeng']];
+  const section=document.createElement('section');
+  section.className='panel';
+  const frame=document.createElement('div'), table=document.createElement('table');
+  frame.className='scroll';
+  const head=table.createTHead(), mainHead=head.insertRow();
+  const playerHead=document.createElement('th');
+  playerHead.scope='col';playerHead.rowSpan=2;playerHead.textContent='Spiller';mainHead.append(playerHead);
+  groups.forEach((group,index)=>{
+    const first=group[0], date=new Date(first.date);
+    const parts=['Runde '+(index+1),Number.isFinite(date.getTime())?date.toLocaleDateString('nb-NO'):null,first.course,first.tee].filter(Boolean);
+    const th=document.createElement('th');th.scope='colgroup';th.colSpan=3;th.textContent=parts.join(' · ');mainHead.append(th);
   });
+  const totalHead=document.createElement('th');
+  totalHead.scope='colgroup';totalHead.colSpan=3;totalHead.textContent='Sum';mainHead.append(totalHead);
+  const metricHead=head.insertRow();
+  groups.forEach(()=>metrics.forEach(([,label])=>{
+    const th=document.createElement('th');th.scope='col';th.textContent=label;metricHead.append(th);
+  }));
+  metrics.forEach(([,label])=>{
+    const th=document.createElement('th');th.scope='col';th.textContent='Sum '+label.toLowerCase();metricHead.append(th);
+  });
+  const body=table.createTBody();
+  players.forEach(name=>{
+    const key=normName(name), row=body.insertRow();
+    row.insertCell().textContent=name;
+    const rounds=groups.map(group=>group.find(round=>normName(round.name)===key)||null);
+    for(const round of rounds)for(const [metric] of metrics){
+      const value=metricValue(round,metric);
+      row.insertCell().textContent=value===null?'–':String(value);
+    }
+    for(const [metric] of metrics){
+      const values=rounds.map(round=>metricValue(round,metric)).filter(value=>value!==null);
+      const cell=row.insertCell();
+      cell.textContent=values.length?String(values.reduce((sum,value)=>sum+value,0)):'–';
+      cell.className='series-total';
+    }
+  });
+  frame.append(table);section.append(frame);list.append(section);
 }
 async function refreshSavedRounds(){
   const status=sfGet('sfD1Status');
