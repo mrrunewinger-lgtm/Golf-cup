@@ -661,7 +661,7 @@ function validCourseHoles(holes){
 }
 let previousCourses=[];
 function renderPreviousCourses(){
-  renderCourseEditorChoices();
+  if(typeof renderCourseEditorChoices==='function')renderCourseEditorChoices();
   const list=sfGet('sfPrevious');
   const selected = list.value === "" ? null : previousCourses[Number(list.value)];
   const courses=new Map();
@@ -1499,6 +1499,7 @@ get('sfTees').onchange=()=>{
 clearLookup();
 }
 </script></body></html>
+
 
 
 
