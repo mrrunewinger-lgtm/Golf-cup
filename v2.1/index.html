@@ -183,12 +183,19 @@ body:has(:is(#homePage, #cupPage, #manualCourse, #savedRoundsPage, #stablefordRe
 #quickFacts .quick-fact { flex:0 0 auto; white-space:nowrap; font-size:13px; }
 #quickFacts #quickReceived { margin-left:auto; }
 #sfResultsList .scroll { max-width:100%; }
-#sfResultsList table { width:100%; border-collapse:separate; border-spacing:0; }
-#sfResultsList th,#sfResultsList td { white-space:nowrap; padding:6px 5px; }
+#sfResultsList table { width:max-content; min-width:100%; border-collapse:separate; border-spacing:0; }
+#sfResultsList th,#sfResultsList td { white-space:nowrap; padding:6px 5px; text-align:center; }
 #sfResultsList thead th { background:#09291d; }
-#sfResultsList tbody tr>:first-child { background:#195137; text-align:left; }
-#sfResultsList .stableford-round-box h3 { margin:0 0 8px; font-size:1.05rem; }
-#sfResultsList .series-total { font-weight:700; background:#214f38; }
+#sfResultsList .result-player-head,#sfResultsList .result-player { position:sticky; left:0; text-align:left; z-index:2; background:#195137; }
+#sfResultsList .result-player-head { z-index:4; background:#09291d; }
+#sfResultsList .round-group-head { border:1px solid #83a68e; border-bottom:0; border-radius:6px 6px 0 0; }
+#sfResultsList .round-start { border-left:1px solid #83a68e; }
+#sfResultsList .round-end { border-right:1px solid #83a68e; }
+#sfResultsList thead tr:nth-child(2) .round-cell,#sfResultsList thead .sum-cell { border-top:1px solid #83a68e; border-bottom:1px solid #83a68e; }
+#sfResultsList tbody .round-cell { border-bottom:1px solid #52745c; }
+#sfResultsList .sum-group-head { border:1px solid #b4883b; border-bottom:0; border-radius:6px 6px 0 0; }
+#sfResultsList .sum-cell { background:#214f38; border-color:#b4883b; }
+#sfResultsList .series-total { font-weight:700; }
 </style></head>
 <body><header><h1><img src="../purra-icon.png" width="30" height="30" alt="" style="vertical-align:middle;border-radius:6px"><span>Purra Golf Cup</span><img class="home-banner" src="./purra-golf-cup-banner.webp" width="1662" height="554" alt="Purra Golf Cup" fetchpriority="high"></h1></header>
 <style>
@@ -861,57 +868,45 @@ function renderStablefordResults(){
     }
     return Number.isInteger(round.points)?round.points:null;
   };
-  const namesIn=(rounds)=>{
-    const keys=new Set(rounds.map(round=>normName(round.name)));
-    return [...series.players.map(player=>player.name),...rounds.map(round=>round.name)]
-      .filter((name,index,all)=>name&&keys.has(normName(name))&&all.findIndex(other=>normName(other)===normName(name))===index);
-  };
-  const totals=new Map();
-  groups.forEach((group,index)=>{
-    const section=document.createElement('section'), heading=document.createElement('h3');
-    section.className='panel stableford-round-box';
-    heading.textContent='Runde '+(index+1)+(group[0].course?' · '+group[0].course:'');
-    section.append(heading);
-    const frame=document.createElement('div'), table=document.createElement('table');
-    frame.className='scroll';
-    const head=table.createTHead().insertRow();
-    for(const label of ['Spiller','Brutto slag','Netto slag','Poeng']){
-      const th=document.createElement('th');th.scope='col';th.textContent=label;head.append(th);
-    }
-    const body=table.createTBody();
-    const roundNames=namesIn(group);
-    roundNames.forEach(name=>{
-      const round=group.find(item=>normName(item.name)===normName(name));
-      const row=body.insertRow();row.insertCell().textContent=name;
-      for(const [metric] of metrics){
-        const value=valueFor(round,metric);
-        row.insertCell().textContent=value===null?'–':String(value);
-        let sum=totals.get(normName(name));
-        if(!sum){sum={name,gross:0,grossCount:0,net:0,netCount:0,points:0,pointsCount:0};totals.set(normName(name),sum)}
-        if(value!==null){sum[metric]+=value;sum[metric+'Count']++}
-      }
-    });
-    frame.append(table);section.append(frame);list.append(section);
-  });
-  const section=document.createElement('section'), heading=document.createElement('h3');
-  section.className='panel stableford-round-box';
-  heading.textContent='Sum alle runder';
-  section.append(heading);
-  const frame=document.createElement('div'), table=document.createElement('table');
+  const playedNames=new Set(groups.flatMap(group=>group.map(round=>normName(round.name))));
+  const players=[...series.players.map(player=>player.name),...groups.flatMap(group=>group.map(round=>round.name))]
+    .filter((name,index,all)=>name&&playedNames.has(normName(name))&&all.findIndex(other=>normName(other)===normName(name))===index);
+  const section=document.createElement('section'),frame=document.createElement('div'),table=document.createElement('table');
+  section.className='panel';
   frame.className='scroll';
-  const head=table.createTHead().insertRow();
-  for(const label of ['Spiller','Brutto slag','Netto slag','Poeng']){
-    const th=document.createElement('th');th.scope='col';th.textContent=label;head.append(th);
-  }
+  const head=table.createTHead(), firstRow=head.insertRow(), secondRow=head.insertRow();
+  const playerHead=document.createElement('th');
+  playerHead.scope='col';playerHead.rowSpan=2;playerHead.textContent='Spiller';playerHead.className='result-player-head';firstRow.append(playerHead);
+  groups.forEach((group,index)=>{
+    const course=group[0].course;
+    const th=document.createElement('th');th.scope='colgroup';th.colSpan=3;
+    th.className='round-group-head';th.textContent='Runde '+(index+1)+(course?' · '+course:'');firstRow.append(th);
+    metrics.forEach(([,label],metricIndex)=>{
+      const cell=document.createElement('th');cell.scope='col';cell.textContent=label;
+      cell.className='round-cell '+(metricIndex===0?'round-start ':metricIndex===2?'round-end ':'round-middle');
+      secondRow.append(cell);
+    });
+  });
+  const totalHead=document.createElement('th');totalHead.scope='colgroup';totalHead.colSpan=3;totalHead.textContent='Sum';totalHead.className='sum-group-head';firstRow.append(totalHead);
+  metrics.forEach(([,label],metricIndex)=>{
+    const cell=document.createElement('th');cell.scope='col';cell.textContent=label;
+    cell.className='sum-cell '+(metricIndex===0?'round-start ':metricIndex===2?'round-end ':'round-middle');
+    secondRow.append(cell);
+  });
   const body=table.createTBody();
-  namesIn(groups.flat()).forEach(name=>{
-    const sum=totals.get(normName(name));
-    if(!sum)return;
-    const row=body.insertRow();row.insertCell().textContent=name;
-    for(const metric of ['gross','net','points']){
-      const cell=row.insertCell();
-      cell.textContent=sum[metric+'Count']?String(sum[metric]):'–';
-      cell.className='series-total';
+  players.forEach(name=>{
+    const key=normName(name),row=body.insertRow();
+    const playerCell=row.insertCell();playerCell.textContent=name;playerCell.className='result-player';
+    const rounds=groups.map(group=>group.find(round=>normName(round.name)===key)||null);
+    for(const round of rounds)metrics.forEach(([metric],metricIndex)=>{
+      const value=valueFor(round,metric),cell=row.insertCell();
+      cell.textContent=value===null?'–':String(value);
+      cell.className='round-cell '+(metricIndex===0?'round-start ':metricIndex===2?'round-end ':'round-middle');
+    });
+    for(const [metric] of metrics){
+      const values=rounds.map(round=>valueFor(round,metric)).filter(value=>value!==null);
+      const cell=row.insertCell();cell.textContent=values.length?String(values.reduce((sum,value)=>sum+value,0)):'–';
+      cell.className='sum-cell series-total';
     }
   });
   frame.append(table);section.append(frame);list.append(section);
