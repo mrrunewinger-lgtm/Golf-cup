@@ -176,7 +176,7 @@ body:has(:is(#homePage, #cupPage, #manualCourse, #savedRoundsPage):not([hidden])
 #sfMultiCard thead th { position: sticky; top: 0; z-index: 3; background: #195137; }
 #sfMultiCard thead th:first-child, #sfMultiCard thead th:nth-child(2), #sfMultiCard thead th:nth-child(3) { z-index: 4; }
 
-.quick-select { display:grid; grid-template-columns:minmax(0,1fr) minmax(4.5rem,.45fr); gap:8px; align-items:end; margin-bottom:6px; }
+.quick-select { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; align-items:end; margin-bottom:6px; }
 .quick-select label { display:block; min-width:0; font-size:12px; }
 .quick-select select { display:block; width:100%; max-width:none; height:40px; padding:6px 4px; }
 #quickFacts { display:flex; flex-wrap:nowrap; align-items:center; gap:clamp(8px,3vw,16px); margin-top:0; padding:7px 8px; background:#dcefe1; color:#173e29; border-radius:4px; overflow-x:auto; scrollbar-width:thin; }
