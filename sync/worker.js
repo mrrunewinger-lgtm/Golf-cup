@@ -97,7 +97,7 @@ async function stablefordApi(request, env) {
       typeof r.tee!=='string' || !Number.isInteger(r.points) || r.played!==18 ||
       !Array.isArray(r.holes) || r.holes.length!==18 || !r.holes.every(h=>h && Number.isInteger(h.g) && h.g>=0)
     )) return reply({},400);
-    await env.DB.batch(rounds.map(r=>env.DB.prepare('INSERT INTO stableford_rounds(id,data) VALUES(?,?) ON CONFLICT(id) DO NOTHING').bind(r.id,JSON.stringify(r))));
+    await env.DB.batch(rounds.map(r=>env.DB.prepare('INSERT INTO stableford_rounds(id,data) VALUES(?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data').bind(r.id,JSON.stringify(r))));
     return reply({saved:true});
   } catch {return reply({},503);}
 }
