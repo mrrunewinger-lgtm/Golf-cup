@@ -15,7 +15,7 @@ export async function onRequestGet({request,env}) {
   const cacheUrl=new URL(request.url);
   cacheUrl.search="";
   cacheUrl.searchParams.set(id?"id":"q",id||q.toLowerCase());
-  cacheUrl.searchParams.set("revision","4");
+  cacheUrl.searchParams.set("revision","5");
   const cacheKey=new Request(cacheUrl.toString());
   const cache=caches.default;
   try{const hit=await cache.match(cacheKey);if(hit)return hit}catch{}
@@ -30,7 +30,15 @@ export async function onRequestGet({request,env}) {
         :"Banetjenesten svarte med feil (HTTP "+r.status+").";
       return response({error},r.status);
     }
-    const data=await r.json();
+    let data=await r.json();
+    // Older upstream deployments accept search_query instead of query.
+    if(!id && (!Array.isArray(data?.courses) || data.courses.length===0)){
+      const retry=await fetch("https://api.golfcourseapi.com/v1/search?search_query="+encodeURIComponent(q),{
+        headers:{Authorization:"Bearer "+env.GOLF_API_KEY,Accept:"application/json"},signal:controller.signal
+      });
+      if(retry.ok){const alternative=await retry.json();if(Array.isArray(alternative?.courses))data=alternative;}
+      else if(retry.status===429)return response({error:"Banetjenestens søkegrense er nådd. Prøv senere."},429);
+    }
     if(id ? !data?.course||typeof data.course!=="object" : !Array.isArray(data?.courses))
       return response({error:"Uventet svarformat fra banetjenesten."},502);
     const result=response(data,200,true);
