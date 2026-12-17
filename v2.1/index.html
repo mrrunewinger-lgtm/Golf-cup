@@ -24,6 +24,12 @@ body:not(.editing) [data-edit]{display:none!important}body:not(.editing) .round-
 .admin-actions button { padding-inline: clamp(4px, 1.4vw, 12px); }
 .admin-actions #login { grid-area: 1 / 4; justify-self: end; }
 .admin-actions :is(#publish, #original, #pending) { grid-column: 1 / -1; justify-self: start; }
+#backupNav {grid-column:1 / -1;justify-self:center}
+#backupPage .backup-actions {display:grid;gap:16px}
+#backupPage .backup-actions input {display:block;margin-top:7px}
+#backupPage .backup-actions button {min-height:44px}
+#backupPage .backup-footer {display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+#backupPage #backupStatus:empty {display:none}
 #stand .resultat-tittel { font-size: 1.5rem; }
 #stand .resultat-panel table { font-size: 1rem; }
 .turneringsvalg { padding-block: 18px; }
@@ -104,8 +110,8 @@ body:not(.editing) [data-edit]{display:none!important}body:not(.editing) .round-
 .sf-course-actions {display:flex;flex-wrap:wrap;gap:6px}
 body {--home-banner-width: min(calc(100vw - 32px), 826px)}
 .home-banner {display: none}
-body:has(:is(#homePage, #cupPage, #manualCourse, #savedRoundsPage, #stablefordResultsPage):not([hidden])) header h1 > :not(.home-banner) {display: none}
-body:has(:is(#homePage, #cupPage, #manualCourse, #savedRoundsPage, #stablefordResultsPage):not([hidden])) .home-banner {
+body:has(:is(#homePage, #cupPage, #manualCourse, #savedRoundsPage, #stablefordResultsPage, #backupPage):not([hidden])) header h1 > :not(.home-banner) {display: none}
+body:has(:is(#homePage, #cupPage, #manualCourse, #savedRoundsPage, #stablefordResultsPage, #backupPage):not([hidden])) .home-banner {
   display: block;
   width: 100%;
   height: auto;
@@ -247,8 +253,8 @@ header h1 .home-banner {max-width:100%; min-width:0; flex:0 1 auto}
 <section id="rounds" class="hidden"><div class="panel resultat-panel"><h3 class="resultat-tittel">Alle spilte runder</h3><div class="scroll"><table><thead id="roundHead"></thead><tbody id="roundBody"></tbody></table></div></div></section>
 <section data-edit id="players" class="hidden"><div class="panel"><h3>Administrer spillere</h3><div id="playerRows"></div><div class="row"><label>Nytt navn<input id="newName" maxlength="10" placeholder="Navn"></label><label>HCP<input id="newHcp" type="number" step="0.1" value="0" inputmode="decimal"></label><button onclick="addPlayer()">Legg til</button></div></div></section>
 <section id="stableford" class="hidden"><div class="panel"><h3>Stableford</h3><p class="note">Bruk offisiell slopetabell og scorekort. Admin kan lagre Stableford-runder i D1.</p><div hidden><label hidden>Spiller<input id="sfName" list="sfNames"><datalist id="sfNames"></datalist></label><label>Land<input id="sfCountry"></label><label>Bane<input id="sfCourse"></label><label>Utslagssted<input id="sfTee"></label></div><div class="panel"><label>Velg registrert bane og utslagssted<select id="sfPrevious" style="width:100%;font-size:16px"></select></label> </div><div hidden><label hidden>Handicapindeks<input id="sfHcp" type="number" step="0.1"></label><label>Slope<input id="sfSlope" type="number"></label><label>Course Rating<input id="sfCR" type="number" step="0.1"></label></div><p id="sfAllowance" hidden></p><div class="scroll" hidden><table><thead><tr><th>Hull</th><th>Par</th><th>Indeks</th><th>Brutto</th><th>Mottatt</th><th>Poeng</th></tr></thead><tbody id="sfRows"></tbody></table></div><p id="sfTotal" hidden></p><div id="sfMulti"><div class="sf-setup-actions"><button type="button" id="sfPlayerToggle" hidden aria-expanded="false" aria-controls="sfPlayerPanel">Vis spillere</button><button type="button" id="openManual">Registrer bane</button></div><div id="roundEntry" hidden><h3>Alle spillere – 18 hull</h3><div id="sfPlayerPanel" hidden><button type="button" onclick="sfMultiLoad()">Hent spillere fra valgt turnering</button><p class="note">Velg bane og utslagssted ovenfor. Alle bruker valgt tee som standard; spillehandicap kan justeres individuelt.</p><div id="sfMultiPlayers"></div></div><fieldset id="quickScores"><legend>Hurtigregistrering</legend>
-<div class="quick-select"><label>Spiller<select id="quickPlayer"></select></label><label>Hull<select id="quickHole"></select></label></div><div class="quick-facts" id="quickFacts" aria-live="polite"><strong class="quick-fact" id="quickPar">Par –</strong><strong class="quick-fact" id="quickIndex">Index –</strong><strong class="quick-fact" id="quickReceived">Tildelte slag –</strong></div><div id="quickKeys" aria-label="Bruttoslag"></div><small id="quickStatus" role="status"></small></fieldset><div class="scroll sf-card-frame"><table id="sfMultiCard"></table></div><div class="sf-round-actions"><button type="button" onclick="sfMultiSave()">Lagre Runde</button><button type="button" hidden id="sfNewRound">Ny runde</button></div></div> <div class="sf-footer-actions"><a class="home-return" id="sfResultsButton" href="#stableford-resultater">Resultater</a><a class="home-return" id="sfD1Button" href="#lagrede-runder">Lagrede Runder</a></div> <button hidden id="sfTransfer" onclick="sfUpload(null)">Overfør lokale eller ventende runder</button><p id="sfMultiStatus" role="status"></p></div></div></section><div class="panel" id="backupPanel" hidden><div class="row"><button onclick="exportData()">Eksporter sikkerhetskopi</button><label data-edit style="flex:1">Importer sikkerhetskopi<input type="file" accept="application/json" onchange="importData(event)"></label></div><p class="note">Eksport lagrer en kopi av turneringene som vises.</p></div>
-<div class="panel"><p id="syncStatus" role="status">Henter turneringer …</p><div class="admin-actions"><button id="reload" onclick="refreshCup()">Oppdater</button> <button type="button" aria-label="Dok. – appdokumentasjon" aria-expanded="false" aria-controls="app-docs" onclick="const guide=document.getElementById('app-docs'); guide.hidden=!guide.hidden; this.setAttribute('aria-expanded', String(!guide.hidden))">Dok.</button> <button type="button" aria-controls="app-link" aria-expanded="false" onclick="const panel=document.getElementById('app-link'); panel.hidden=!panel.hidden; this.setAttribute('aria-expanded', String(!panel.hidden))">Lenke</button> <button hidden id="publish" onclick="publishCup()">Overfør til D1</button> <button hidden id="original" onclick="downloadLocal('purra-before-d1','purra-for-d1.json')">Last ned kopi fra før overføring</button> <button hidden id="pending" onclick="downloadLocal(pendingKey,'purra-ulagret.json')">Last ned ulagret endring</button> <button type="button" hidden id="cleanCup" onclick="clearCupCopies()">Slett gamle lokale Golf Cup-kopier</button> <button id="login" aria-controls="credentials" aria-expanded="false" disabled onclick="loginCup()">Admin login</button></div><p id="app-link" hidden><a href="https://mrrunewinger-lgtm.github.io/Golf-cup/v2.1/" style="overflow-wrap:anywhere">https://mrrunewinger-lgtm.github.io/Golf-cup/v2.1/</a></p><form hidden id="credentials" onsubmit="authenticate(event)"><label>Administratorpassord <input id="secret" type="password" required autocomplete="current-password"></label><button>Logg inn</button></form></div>
+<div class="quick-select"><label>Spiller<select id="quickPlayer"></select></label><label>Hull<select id="quickHole"></select></label></div><div class="quick-facts" id="quickFacts" aria-live="polite"><strong class="quick-fact" id="quickPar">Par –</strong><strong class="quick-fact" id="quickIndex">Index –</strong><strong class="quick-fact" id="quickReceived">Tildelte slag –</strong></div><div id="quickKeys" aria-label="Bruttoslag"></div><small id="quickStatus" role="status"></small></fieldset><div class="scroll sf-card-frame"><table id="sfMultiCard"></table></div><div class="sf-round-actions"><button type="button" onclick="sfMultiSave()">Lagre Runde</button><button type="button" hidden id="sfNewRound">Ny runde</button></div></div> <div class="sf-footer-actions"><a class="home-return" id="sfResultsButton" href="#stableford-resultater">Resultater</a><a class="home-return" id="sfD1Button" href="#lagrede-runder">Lagrede Runder</a></div> <button hidden id="sfTransfer" onclick="sfUpload(null)">Overfør lokale eller ventende runder</button><p id="sfMultiStatus" role="status"></p></div></div></section>
+<div class="panel"><p id="syncStatus" role="status">Henter turneringer …</p><div class="admin-actions"><button id="reload" onclick="refreshCup()">Oppdater</button> <button type="button" aria-label="Dok. – appdokumentasjon" aria-expanded="false" aria-controls="app-docs" onclick="const guide=document.getElementById('app-docs'); guide.hidden=!guide.hidden; this.setAttribute('aria-expanded', String(!guide.hidden))">Dok.</button> <button type="button" aria-controls="app-link" aria-expanded="false" onclick="const panel=document.getElementById('app-link'); panel.hidden=!panel.hidden; this.setAttribute('aria-expanded', String(!panel.hidden))">Lenke</button> <button hidden id="publish" onclick="publishCup()">Overfør til D1</button> <button hidden id="original" onclick="downloadLocal('purra-before-d1','purra-for-d1.json')">Last ned kopi fra før overføring</button> <button hidden id="pending" onclick="downloadLocal(pendingKey,'purra-ulagret.json')">Last ned ulagret endring</button> <button type="button" hidden id="cleanCup" onclick="clearCupCopies()">Slett gamle lokale Golf Cup-kopier</button> <button id="login" aria-controls="credentials" aria-expanded="false" disabled onclick="loginCup()">Admin login</button><button type="button" id="backupNav" hidden>Sikkerhetskopi</button></div><p id="app-link" hidden><a href="https://mrrunewinger-lgtm.github.io/Golf-cup/v2.1/" style="overflow-wrap:anywhere">https://mrrunewinger-lgtm.github.io/Golf-cup/v2.1/</a></p><form hidden id="credentials" onsubmit="authenticate(event)"><label>Administratorpassord <input id="secret" type="password" required autocomplete="current-password"></label><button>Logg inn</button></form></div>
 <footer>
 <div id="app-docs" class="panel" hidden>
 <h3>Resultater og runder</h3>
@@ -257,7 +263,7 @@ header h1 .home-banner {max-width:100%; min-width:0; flex:0 1 auto}
 <p>Åpne «Alle runder» for å se brutto og netto per runde. Grønne felt viser rundene som teller. Sveip sidelengs for å se flere runder. Trykk «Oppdater» for å hente siste resultatliste.</p>
 <h3>For administrator</h3>
 <p>Trykk «Admin login» og logg inn. Under «Resultater» velger du spiller, skriver inn brutto slag og trykker «Lagre». For å rette eller slette en runde, trykk på resultatet under «Alle runder».</p>
-<p>Under «Spillere» kan du endre navn og handicap. Endrer du handicap, beregnes også tidligere nettoscorer på nytt. Med «Eksporter sikkerhetskopi» kan du lagre en kopi av turneringene.</p>
+<p>Under «Spillere» kan du endre navn og handicap. Endrer du handicap, beregnes også tidligere nettoscorer på nytt. Når du er logget inn, finner du eksport og import under «Sikkerhetskopi».</p>
 </div>
 <a class="home-return" id="homeReturn" href="#forside">Forside</a>
 </footer>
@@ -382,6 +388,22 @@ header h1 .home-banner {max-width:100%; min-width:0; flex:0 1 auto}
     <button type="button" id="refreshStablefordResults">Oppdater fra D1</button>
   </section>
 </main>
+<main id="backupPage" hidden>
+  <section class="panel">
+    <h2 id="backupTitle" tabindex="-1" class="resultat-tittel">Sikkerhetskopi</h2>
+    <div class="backup-actions">
+      <button type="button" id="backupExport" onclick="exportData()">Eksporter sikkerhetskopi</button>
+      <p class="note" style="margin:0">Eksporten inneholder Golf Cup-turneringene, spillerne og rundene deres. Stableford-runder og baneregister inngår ikke.</p>
+      <label>Importer sikkerhetskopi<input id="backupImport" type="file" accept=".json,application/json" onchange="importData(event)"></label>
+      <p class="note" style="margin:0">Import erstatter alle Golf Cup-turneringer i D1 etter bekreftelse.</p>
+      <p id="backupStatus" role="status"></p>
+    </div>
+  </section>
+  <div class="backup-footer">
+    <a class="home-return" id="backupBack" href="#golf-cup">Tilbake</a>
+    <button type="button" id="backupLogout">Logg ut</button>
+  </div>
+</main>
 <script>
 const KEY = 'purra-golf-cup-v16';
 const LEGACY_KEY = 'purra-golf-cup-v14';
@@ -422,9 +444,14 @@ const pendingKey = 'purra-d1-unsent';
 let unsavedCup = null;
 let password = '', revision = null, ready = false, busy = false, shared = false;
 const el = id => document.getElementById(id);
-function message(text) { el('syncStatus').textContent = text; }
+function message(text) { el('syncStatus').textContent = text; el('backupStatus').textContent = text; }
 function controls() {
-  el('backupPanel').hidden = !password;
+  el('backupNav').hidden = !password;
+  el('backupNav').disabled = busy;
+  el('backupExport').disabled = !password || busy;
+  el('backupImport').disabled = !password || !ready || busy || !shared;
+  el('backupLogout').disabled = busy;
+  if(!password)el('backupPage').hidden=true;
   const editing = Boolean(password && ready && !busy && shared);
   document.body.classList.toggle('editing', editing);
   el('login').disabled = busy || !ready;
@@ -618,7 +645,7 @@ document.getElementById('board').innerHTML=sorted.map(({p,total,grossTotal,count
 return `<tr><td>${s===null?'':rank}</td><td class="name" title="${esc(p.name)}">${esc(p.name)}</td><td>${cupHandicap(p)}</td><td>${count?fmt(grossTotal):'–'}</td><td>${count?fmt(total):'–'}</td></tr>`}).join('');
 document.getElementById('roundHead').innerHTML='<tr><th>Spiller</th>'+Array.from({length:10},(_,i)=>'<th>R'+(i+1)+'</th>').join('')+'</tr>';document.getElementById('roundBody').innerHTML=activeTournament().players.map(p=>{let indices=new Set(best(p).map(r=>r.i));return `<tr><td class="name" title="${esc(p.name)}">${esc(p.name)}</td>`+Array.from({length:10},(_,i)=>`<td class="${indices.has(i)?'best':''}">${i<p.rounds.length?`<button class="round-btn" onclick="editRound('${p.id}',${i})">${p.rounds[i]}<span class="round-net">${Number(p.rounds[i])>0?'Netto '+fmt(Number(p.rounds[i])-cupHandicap(p)):'Ikke tellende'}</span></button>`:'–'}</td>`).join('')+'</tr>'}).join('');
 document.getElementById('playerRows').innerHTML=activeTournament().players.map(p=>`<div class="player"><input id="n${p.id}" maxlength="10" aria-label="Navn" value="${esc(p.name)}"><input id="h${p.id}" type="number" step="0.1" aria-label="Handicap" value="${Number(p.hcp)}"><button onclick="updatePlayer('${p.id}')">Lagre</button><button class="danger" onclick="removePlayer('${p.id}')">Slett</button></div>`).join('')}
-function exportData(){let blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='purra-golf-cup-1.6-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function exportData(){if(!password||busy||!state)return;let blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='purra-golf-cup-2.1-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 function validPlayers(players) {
   return Array.isArray(players) && players.every(player =>
     player && typeof player.id === 'string' && /^[a-zA-Z0-9_-]+$/.test(player.id) &&
@@ -647,12 +674,14 @@ async function importData(event) {
   const file = input.files[0];
   if (!file) return;
   try {
+    if(!password||!ready||busy||!shared)return;
     const data = normalizeBackup(JSON.parse(await file.text()));
+    if(!password||!ready||busy||!shared)return;
     if (confirm('Erstatte alle felles turneringer med sikkerhetskopien?')) {
       const previous = state;
       state = data;
       try {
-        save();
+        await save();
       } catch (error) {
         state = previous;
         throw error;
@@ -1486,7 +1515,9 @@ function prepareManualPage(){
   }
 }
 function openPage(previousPage) {
+  if(location.hash==='#sikkerhetskopi'&&!password)history.replaceState(null,'','#golf-cup');
   const page = location.hash;
+  const backup = page === '#sikkerhetskopi' && Boolean(password);
   const manual = page === '#registrer-bane';
   if(!manual && courseLoginDialog.open)closeCourseLogin();
   const stableford = page === '#stableford';
@@ -1494,14 +1525,18 @@ function openPage(previousPage) {
   const saved = page === '#lagrede-runder';
   const results = page === '#stableford-resultater';
 
-  get('homePage').hidden = manual || stableford || cup || saved || results;
+  get('homePage').hidden = manual || stableford || cup || saved || results || backup;
+  get('backupPage').hidden = !backup;
   get('savedRoundsPage').hidden = !saved;
   get('stablefordResultsPage').hidden = !results;
   get('cupPage').hidden = !stableford && !cup;
   editor.hidden = !manual;
   get('cupTabs').hidden = stableford;
 
-  if (results) {
+  if (backup) {
+    get('backupBack').href=history.state?.backupFrom==='#stableford'?'#stableford':'#golf-cup';
+    get('backupTitle').focus({preventScroll:true});
+  } else if (results) {
     refreshStablefordResults();
     get('backStablefordResults').focus({preventScroll:true});
   } else if (saved) {
@@ -1535,6 +1570,19 @@ function returnToCard(){
   }
 }
 get('backManual').onclick=returnToCard;
+get('backupNav').onclick=()=>{
+  if(!password||busy)return;
+  const from=location.hash==='#stableford'?'#stableford':'#golf-cup';
+  history.pushState({backupFrom:from},'','#sikkerhetskopi');
+  openPage(from);
+};
+get('backupLogout').onclick=()=>{
+  if(busy)return;
+  const from=history.state?.backupFrom==='#stableford'?'#stableford':'#golf-cup';
+  loginCup();
+  history.replaceState(null,'',from);
+  openPage('#sikkerhetskopi');
+};
 window.addEventListener('hashchange', event => openPage(new URL(event.oldURL).hash));
 openPage();
 const courseFields=['manualCountry','manualName','manualAlias','manualTee','manualSlope','manualRating'];
