@@ -134,23 +134,36 @@ async function coursesApi(request, env) {
     request.headers.get('Authorization') !== 'Bearer ' + encodeURIComponent(env.ADMIN_PASSWORD))) return reply({}, 401);
   try {
     await env.DB.prepare('CREATE TABLE IF NOT EXISTS stableford_courses (id TEXT PRIMARY KEY, data TEXT NOT NULL)').run();
+    await env.DB.prepare('CREATE TABLE IF NOT EXISTS stableford_course_aliases (id TEXT PRIMARY KEY, alias TEXT NOT NULL)').run();
     if (request.method === 'GET') {
       const { results } = await env.DB.prepare('SELECT data FROM stableford_courses ORDER BY id').all();
-      return reply({ courses: results.map(row => JSON.parse(row.data)) });
+      const { results: aliases } = await env.DB.prepare('SELECT id, alias FROM stableford_course_aliases').all();
+      return reply({ courses: results.map(row => JSON.parse(row.data)), aliases });
     }
     const raw = await request.text();
     if (raw.length > 200000) return reply({}, 413);
     let body;
     try { body = JSON.parse(raw); } catch { return reply({}, 400); }
-    if (!Array.isArray(body?.courses) || !body.courses.length || body.courses.length > 50) return reply({}, 400);
+    if (!Array.isArray(body?.courses) || body.courses.length > 50 || (!body.courses.length && !body.alias)) return reply({}, 400);
     const courses = body.courses.map(normalizeCourse);
     if (courses.some(course => !course)) return reply({}, 400);
     const conflict = body.importExisting === true ? 'DO NOTHING' : 'DO UPDATE SET data=excluded.data';
-    await env.DB.batch(courses.map(course => {
+    const statements = courses.map(course => {
       const id = JSON.stringify([course.country, course.course, course.tee].map(value => value.toLowerCase()));
       return env.DB.prepare('INSERT INTO stableford_courses(id,data) VALUES(?,?) ON CONFLICT(id) ' + conflict)
         .bind(id, JSON.stringify(course));
-    }));
+    });
+    if (body.alias !== undefined) {
+      const a = body.alias;
+      if (!a || !['country','course','alias'].every(k => typeof a[k] === 'string') ||
+          a.country.length > 200 || !a.course.trim() || a.course.length > 200 || a.alias.length > 40) return reply({},400);
+      const id = JSON.stringify([a.country,a.course].map(v=>v.trim().toLowerCase()));
+      const alias = a.alias.trim();
+      statements.push(alias
+        ? env.DB.prepare('INSERT INTO stableford_course_aliases(id,alias) VALUES(?,?) ON CONFLICT(id) DO UPDATE SET alias=excluded.alias').bind(id,alias)
+        : env.DB.prepare('DELETE FROM stableford_course_aliases WHERE id=?').bind(id));
+    }
+    await env.DB.batch(statements);
     return reply({ saved: true });
   } catch { return reply({}, 503); }
 }
