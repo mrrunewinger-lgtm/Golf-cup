@@ -203,6 +203,7 @@ body:has(:is(#homePage, #cupPage, #manualCourse, #savedRoundsPage, #stablefordRe
 #sfResultsList .round-end { border-right:1px solid #83a68e; }
 #sfResultsList thead tr:nth-child(2) .round-cell,#sfResultsList thead .sum-cell { border-top:1px solid #83a68e; border-bottom:1px solid #83a68e; }
 #sfResultsList tbody .round-cell { border-bottom:1px solid #52745c; }
+#sfResultsList tbody .round-cell.round-best { background:#e9c36e; color:#123b29; font-weight:800; }
 #sfResultsList .sum-group-head { border:1px solid #b4883b; border-bottom:0; border-radius:6px 6px 0 0; }
 #sfResultsList .sum-cell { background:#214f38; border-color:#b4883b; }
 #sfResultsList .series-total { font-weight:700; }
@@ -966,6 +967,17 @@ function renderStablefordResults(){
     }
     return Number.isInteger(round.points)?round.points:null;
   };
+  // Compare only valid results within the same saved round, including ties.
+  const eligibleResult=(round,metric)=>{
+    if(!round||(round.played!=null&&Number(round.played)!==18))return false;
+    if(metric==='points')return Number.isInteger(round.points)&&round.points>=0;
+    if(!Number.isFinite(Number(round.gross))||Number(round.gross)<=0)return false;
+    return metric!=='net'||(round.ph!=null&&String(round.ph).trim()!==''&&Number.isFinite(Number(round.ph)));
+  };
+  const roundBests=groups.map(group=>Object.fromEntries(metrics.map(([metric])=>{
+    const values=group.filter(round=>eligibleResult(round,metric)).map(round=>valueFor(round,metric)).filter(value=>value!==null);
+    return [metric,values.length?(metric==='points'?Math.max(...values):Math.min(...values)):null];
+  })));
   const playedNames=new Set(groups.flatMap(group=>group.map(round=>normName(round.name))));
   const players=[...series.players.map(player=>player.name),...groups.flatMap(group=>group.map(round=>round.name))]
     .filter((name,index,all)=>name&&playedNames.has(normName(name))&&all.findIndex(other=>normName(other)===normName(name))===index);
@@ -999,11 +1011,17 @@ function renderStablefordResults(){
     const key=normName(name),row=body.insertRow();
     const playerCell=row.insertCell();playerCell.textContent=name;playerCell.className='result-player';
     const rounds=groups.map(group=>group.find(round=>normName(round.name)===key)||null);
-    for(const round of rounds)metrics.forEach(([metric],metricIndex)=>{
+    rounds.forEach((round,roundIndex)=>metrics.forEach(([metric,label],metricIndex)=>{
       const value=valueFor(round,metric),cell=row.insertCell();
       cell.textContent=value===null?'–':String(value);
       cell.className='round-cell '+(metricIndex===0?'round-start ':metricIndex===2?'round-end ':'round-middle');
-    });
+      if(eligibleResult(round,metric)&&value!==null&&value===roundBests[roundIndex][metric]){
+        cell.classList.add('round-best');
+        const description=metric==='gross'?'Laveste brutto':metric==='net'?'Laveste netto':'Høyeste poeng';
+        cell.title=description+' i runden';
+        cell.setAttribute('aria-label',label+' '+value+' – '+cell.title);
+      }
+    }));
     for(const [metric] of metrics){
       const values=rounds.map(round=>valueFor(round,metric)).filter(value=>value!==null);
       const cell=row.insertCell();cell.textContent=values.length?String(values.reduce((sum,value)=>sum+value,0)):'–';
