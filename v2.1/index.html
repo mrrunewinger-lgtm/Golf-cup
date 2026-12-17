@@ -78,6 +78,11 @@ body:not(.editing) [data-edit]{display:none!important}body:not(.editing) .round-
 .course-edit-row input {width:100%;padding:6px 3px;font-size:16px}
 #editCourseStatus:empty {display:none}
 #manualCourse form, #courseDetails {display:grid;gap:10px}
+#courseLoginDialog{width:min(360px,calc(100% - 32px));max-height:90vh;overflow:auto;margin:auto;padding:18px;border:1px solid #83a68e;border-radius:12px;background:#195137;color:#f6f0dd}
+#courseLoginDialog::backdrop{background:rgba(0,0,0,.65)}
+#courseLoginDialog h3,#courseLoginDialog p{margin:0}
+#courseLoginDialog [role="status"]:empty{display:none}
+#courseLoginDialog button{min-height:44px}
 #manualCourse select {display:block;width:100%;min-height:40px;font-size:16px}
 #manualCourse summary {cursor:pointer;padding:10px 0}
 .course-actions {display:flex;flex-wrap:wrap;gap:8px}
@@ -340,6 +345,18 @@ header h1 .home-banner {max-width:100%; min-width:0; flex:0 1 auto}
       </div>
       <p role="status" id="manualStatus"></p>
     </div>
+    <dialog id="courseLoginDialog" aria-labelledby="courseLoginTitle">
+      <form id="courseLoginForm">
+        <h3 id="courseLoginTitle">Admininnlogging</h3>
+        <p id="courseLoginAction"></p>
+        <label>Administratorpassord<input id="courseLoginPassword" type="password" required autocomplete="current-password"></label>
+        <p id="courseLoginStatus" role="status" aria-live="polite"></p>
+        <div class="course-actions">
+          <button type="submit" class="active" id="courseLoginSubmit">Logg inn</button>
+          <button type="button" id="courseLoginCancel">Avbryt</button>
+        </div>
+      </form>
+    </dialog>
   </section>
 </main>
 <main id="savedRoundsPage" hidden>
@@ -461,22 +478,28 @@ async function loginCup() {
   else el('secret').focus();
   controls();
 }
+async function verifyAdminPassword(value) {
+  let response;
+  try {
+    response=await fetch(api,{method:'POST',headers:{Authorization:'Bearer '+encodeURIComponent(value)}});
+  } catch {
+    throw Error('Appen fikk ikke kontakt med innloggingstjenesten. Kontroller nett og prøv igjen.');
+  }
+  if (!response.ok) {
+    const detail = await response.json().catch(() => ({}));
+    throw Error(detail.code === 'admin_unconfigured' ? 'ADMIN_PASSWORD mangler i produksjon på purra-cup-sync.' :
+      response.status === 401 ? 'Passordet ble avvist. Bruk administratorpassordet for Golf Cup.' :
+      'Innloggingstjenesten svarte med HTTP ' + response.status + '.');
+  }
+  password=value; el('secret').value=''; el('credentials').hidden=true;
+  message(shared?'Administrator er innlogget.':'Kontroller spillerne og rundene før du trykker «Overfør til D1».');
+}
 async function authenticate(event) {
   event.preventDefault(); if(busy) return;
   const value=el('secret').value;
   busy=true; controls();
-  try {
-    const response=await fetch(api,{method:'POST',headers:{Authorization:'Bearer '+encodeURIComponent(value)}});
-    if (!response.ok) {
-      const detail = await response.json().catch(() => ({}));
-      message(detail.code === 'admin_unconfigured' ? 'ADMIN_PASSWORD mangler i produksjon på purra-cup-sync.' :
-        response.status === 401 ? 'Passordet ble avvist. Bruk administratorpassordet for Golf Cup.' :
-        'Innloggingstjenesten svarte med HTTP ' + response.status + '.');
-      return;
-    }
-    password=value; el('secret').value=''; el('credentials').hidden=true;
-    message(shared?'Administrator er innlogget.':'Kontroller spillerne og rundene før du trykker «Overfør til D1».');
-  } catch { message('Appen fikk ikke kontakt med innloggingstjenesten. Trykk Oppdater og prøv igjen.'); }
+  try { await verifyAdminPassword(value); }
+  catch(error) { message(error.message); }
   finally {busy=false;controls();}
 }
 async function save() {
@@ -1354,6 +1377,59 @@ get('sfPrevious').onchange=()=>{
   sfMultiCalc();
 };
 const editor=get('manualCourse');
+const courseLoginDialog=get('courseLoginDialog');
+let pendingCourseUse=null, courseLoginBusy=false;
+function closeCourseLogin(){
+  pendingCourseUse=null;
+  get('courseLoginPassword').value='';
+  get('courseLoginStatus').textContent='';
+  if(courseLoginDialog.open)courseLoginDialog.close();
+}
+function requestCourseLogin(useNow){
+  pendingCourseUse=useNow;
+  get('courseLoginAction').textContent=useNow?'Logg inn for å lagre og bruke banen.':'Logg inn for å lagre banen til senere.';
+  get('courseLoginPassword').value='';
+  get('courseLoginStatus').textContent='';
+  if(!courseLoginDialog.open)courseLoginDialog.showModal();
+  get('courseLoginPassword').focus();
+}
+get('courseLoginCancel').onclick=()=>{if(!courseLoginBusy)closeCourseLogin()};
+courseLoginDialog.addEventListener('cancel',event=>{
+  event.preventDefault();
+  if(!courseLoginBusy)closeCourseLogin();
+});
+get('courseLoginForm').onsubmit=async event=>{
+  event.preventDefault();
+  if(courseLoginBusy || pendingCourseUse===null)return;
+  const status=get('courseLoginStatus');
+  if(busy){status.textContent='Vent litt og prøv igjen.';return}
+  courseLoginBusy=true;busy=true;controls();
+  get('courseLoginSubmit').disabled=true;
+  get('courseLoginCancel').disabled=true;
+  get('courseLoginPassword').disabled=true;
+  status.textContent='Logger inn …';
+  let success=false;
+  try {
+    await verifyAdminPassword(get('courseLoginPassword').value);
+    success=true;
+  }catch(error){
+    status.textContent=error.message;
+  }finally{
+    busy=false;courseLoginBusy=false;controls();
+    get('courseLoginSubmit').disabled=false;
+    get('courseLoginCancel').disabled=false;
+    get('courseLoginPassword').disabled=false;
+  }
+  if(!courseLoginDialog.open || pendingCourseUse===null)return;
+  if(!success){
+    get('courseLoginPassword').focus();
+    get('courseLoginPassword').select();
+    return;
+  }
+  const useNow=pendingCourseUse;
+  closeCourseLogin();
+  if(location.hash==='#registrer-bane')await saveCourse(useNow);
+};
 const holeTables=get('manualHoles');
 const holeRows=()=>Array.from(holeTables.querySelectorAll('tbody tr'));
 function advancePar(holeIndex){
@@ -1397,6 +1473,7 @@ function prepareManualPage(){
 function openPage(previousPage) {
   const page = location.hash;
   const manual = page === '#registrer-bane';
+  if(!manual && courseLoginDialog.open)closeCourseLogin();
   const stableford = page === '#stableford';
   const cup = page === '#golf-cup';
   const saved = page === '#lagrede-runder';
@@ -1522,8 +1599,8 @@ async function saveCourse(useNow){
     msg.textContent='Oppgi slope fra 55 til 155 og Course Rating, eller la begge stå tomme.';
     return;
   }
-  if(!password){msg.textContent='Logg inn som administrator for å lagre banen i D1.';return}
   if(courseSaving)return;
+  if(!password){msg.textContent='';requestCourseLogin(useNow);return}
   courseSaving=true;
   msg.textContent='Kontrollerer lagrede utslagssteder i D1 …';
   const sameCourse=r=>courseKey({...r,tee:''})===courseKey({...course,tee:''});
