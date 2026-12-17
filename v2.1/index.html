@@ -271,10 +271,12 @@ header h1 .home-banner {max-width:100%; min-width:0; flex:0 1 auto}
       <button type="button" id="addTeeFromSaved" disabled>Legg til nytt utslagssted</button>
     </div>
     <details id="editSavedCourse">
-      <summary>Endre par og indeks på lagret bane</summary>
+      <summary>Endre lagret bane</summary>
       <label>Lagret bane og utslagssted<select id="editCourseSelect"><option value="">Velg bane …</option></select></label>
       <div id="editCourseFields" hidden>
         <p id="editCourseTitle"></p>
+        <label>Kallenavn (valgfritt)<input id="editCourseAlias" maxlength="40" placeholder="F.eks. Roda Golf"></label>
+        <button type="button" id="saveCourseAlias">Lagre kallenavn</button>
         <div class="course-edit-meta">
           <label>Slope<input id="editCourseSlope" type="number" inputmode="numeric" min="55" max="155" step="1"></label>
           <label>Course Rating<input id="editCourseRating" type="number" inputmode="decimal" min="0.1" step="0.1"></label>
@@ -307,6 +309,7 @@ header h1 .home-banner {max-width:100%; min-width:0; flex:0 1 auto}
         <label>Bane<input id="manualName"></label>
         <label>Land<input id="manualCountry"></label>
       </div>
+      <label>Kallenavn (valgfritt)<input id="manualAlias" maxlength="40" placeholder="F.eks. Roda Golf"></label>
       <label>Utslagssted og ratinggruppe<input id="manualTee" placeholder="F.eks. Gult (herre) / Rødt (dame)"></label>
       <div class="row">
         <label>Slope<input type="number" inputmode="numeric" id="manualSlope" min="55" max="155"></label>
@@ -714,25 +717,37 @@ sfGet('sfNewRound').onclick=()=>{
 let sfShared=[], sfSaving=false, sfLastCard='';
 const savedCourseKey='purra-saved-courses-v1';
 const coursesApi=api.replace('/api/state','/api/courses');
-let sharedCourses=[], courseSaving=false, courseRequest=0;
+let sharedCourses=[], courseSaving=false, courseRequest=0, courseAliases=new Map(), aliasSupported=false;
+function courseIdentity(r){return JSON.stringify([r.country,r.course].map(v=>String(v||'').trim().toLowerCase()))}
+function courseAlias(r){return courseAliases.get(courseIdentity(r))||''}
+function courseDisplay(r){return courseAlias(r)||r.course||''}
+function courseLabel(r){return [courseDisplay(r),r.tee,r.country].filter(Boolean).join(' · ')}
+function aliasPayload(r,alias){return {country:String(r.country||''),course:r.course,alias}}
 const localCourses=()=>readLocal(savedCourseKey) || [];
 
 async function fetchCourses() {
   const request=++courseRequest;
   const res=await fetch(coursesApi,{cache:'no-store'});
   if(!res.ok)throw Error();
-  const {courses}=await res.json();
+  const {courses,aliases}=await res.json();
   if(!Array.isArray(courses))throw Error();
   if(request===courseRequest){
     sharedCourses=courses;
+    const prior=JSON.stringify([...courseAliases]);
+    aliasSupported=Array.isArray(aliases);
+    if(aliasSupported)courseAliases=new Map(aliases.map(a=>[a.id,a.alias]));
     renderPreviousCourses();
+    if(JSON.stringify([...courseAliases])!==prior){
+      if(!sfGet('stablefordResultsPage').hidden)renderStablefordResults();
+      if(!sfGet('savedRoundsPage').hidden && !sfEditingRoundId)renderD1Groups();
+    }
   }
   return courses;
 }
-async function putCourses(courses, importExisting=false) {
+async function putCourses(courses, importExisting=false, alias) {
   const res=await fetch(coursesApi,{method:'PUT',headers:{
     Authorization:'Bearer '+encodeURIComponent(password),'Content-Type':'application/json'
-  },body:JSON.stringify({courses,importExisting})});
+  },body:JSON.stringify({courses,importExisting,...(alias===undefined?{}:{alias})})});
   if(!res.ok)throw Error(res.status===401?'Administratorinnloggingen er ikke gyldig.':res.status===400?'D1 avviste banedataene. Kontroller slope, Course Rating, par og indeks.':'D1 svarte med feil (HTTP '+res.status+').');
   if(!(await res.json()).saved)throw Error('D1 bekreftet ikke lagringen.');
 }
@@ -780,9 +795,9 @@ function renderPreviousCourses(){
     if(!prior || String(r.date||'')>String(prior.date||'')) courses.set(key,r);
   }
   for(const r of sharedCourses) if(r.course && validCourseHoles(r.holes)) courses.set(courseKey(r),r);
-  previousCourses=Array.from(courses.values()).sort((a,b)=>a.course.localeCompare(b.course,'nb'));
+  previousCourses=Array.from(courses.values()).sort((a,b)=>courseDisplay(a).localeCompare(courseDisplay(b),'nb'));
   list.replaceChildren(new Option(previousCourses.length?'Velg bane og utslagssted …':'Ingen lagrede baner',''));
-  previousCourses.forEach((r,i)=>list.add(new Option([r.course,r.tee,r.country].filter(Boolean).join(' · '),i)));
+  previousCourses.forEach((r,i)=>list.add(new Option(courseLabel(r),i)));
   const index=selected ? previousCourses.findIndex(r=>courseKey(r)===courseKey(selected)) : -1;
   list.value=index<0?'':String(index);
   sfGet('roundEntry').hidden=index<0;
@@ -791,7 +806,7 @@ function renderPreviousCourses(){
   const source=sfGet('addTeeSource');
   const selectedSource=source.value;
   source.replaceChildren(new Option(previousCourses.length?'Velg bane og utslagssted …':'Ingen lagrede baner',''));
-  for(const r of previousCourses)source.add(new Option([r.course,r.tee,r.country].filter(Boolean).join(' · '),courseKey(r)));
+  for(const r of previousCourses)source.add(new Option(courseLabel(r),courseKey(r)));
   source.value=[...source.options].some(option=>option.value===selectedSource)?selectedSource:'';
   source.disabled=!previousCourses.length;
   sfGet('addTeeFromSaved').disabled=!source.value;
@@ -863,7 +878,7 @@ function renderD1Groups(){
     const section=document.createElement('section'), details=document.createElement('details'), summary=document.createElement('summary');
     section.className='panel saved-round';
     details.open=groupIndex===0||editing;
-    summary.textContent=[Number.isFinite(date.getTime())?date.toLocaleDateString('nb-NO'):null,first.course,group.map(p=>p.name).join(', ')].filter(Boolean).join(' · ');
+    summary.textContent=[Number.isFinite(date.getTime())?date.toLocaleDateString('nb-NO'):null,courseDisplay(first),group.map(p=>p.name).join(', ')].filter(Boolean).join(' · ');
     details.append(summary);
     const frame=document.createElement('div'), table=document.createElement('table');
     frame.className='scroll sf-card-frame';
@@ -980,7 +995,7 @@ function renderD1Groups(){
 async function refreshStablefordResults(){
   const status=sfGet('sfResultsStatus');
   status.textContent='Henter runder fra D1 …';
-  const ok=await sfRefresh();
+  const [ok]=await Promise.all([sfRefresh(),fetchCourses().catch(()=>null)]);
   status.textContent=ok?'':'Kunne ikke hente runder fra D1. Prøv Oppdater igjen.';
 }
 sfGet('refreshStablefordResults').onclick=refreshStablefordResults;
@@ -1026,11 +1041,11 @@ function renderStablefordResults(){
   const playerHead=document.createElement('th');
   playerHead.scope='col';playerHead.rowSpan=2;playerHead.textContent='Spiller';playerHead.className='result-player-head';firstRow.append(playerHead);
   groups.forEach((group,index)=>{
-    const course=group[0].course;
+    const course=courseDisplay(group[0]);
     const th=document.createElement('th');th.scope='colgroup';th.colSpan=3;
     th.className='round-group-head';
     const roundNumber=document.createElement('span');roundNumber.className='round-number';roundNumber.textContent='Runde '+(index+1);th.append(roundNumber);
-    if(course){const courseName=document.createElement('span');courseName.className='round-course';courseName.textContent=Array.from(String(course)).slice(0,10).join('');th.append(courseName)}
+    if(course){const courseName=document.createElement('span');courseName.className='round-course';courseName.textContent=Array.from(String(course)).slice(0,10).join('');courseName.title=course;th.append(courseName)}
     firstRow.append(th);
     metrics.forEach(([,label],metricIndex)=>{
       const cell=document.createElement('th');cell.scope='col';cell.textContent=label;
@@ -1072,7 +1087,7 @@ async function refreshSavedRounds(){
   const status=sfGet('sfD1Status');
   renderD1Groups();
   status.textContent='Henter runder fra D1 …';
-  const ok=await sfRefresh();
+  const [ok]=await Promise.all([sfRefresh(),fetchCourses().catch(()=>null)]);
   status.textContent=ok?'':'Kunne ikke oppdatere fra D1. Prøv Oppdater igjen.';
 }
 sfGet('refreshSavedRounds').onclick=refreshSavedRounds;
@@ -1387,7 +1402,7 @@ function closeCourseLogin(){
 }
 function requestCourseLogin(useNow){
   pendingCourseUse=useNow;
-  get('courseLoginAction').textContent=useNow?'Logg inn for å lagre og bruke banen.':'Logg inn for å lagre banen til senere.';
+  get('courseLoginAction').textContent=useNow==='alias'?'Logg inn for å lagre kallenavnet.':useNow?'Logg inn for å lagre og bruke banen.':'Logg inn for å lagre banen til senere.';
   get('courseLoginPassword').value='';
   get('courseLoginStatus').textContent='';
   if(!courseLoginDialog.open)courseLoginDialog.showModal();
@@ -1428,7 +1443,7 @@ get('courseLoginForm').onsubmit=async event=>{
   }
   const useNow=pendingCourseUse;
   closeCourseLogin();
-  if(location.hash==='#registrer-bane')await saveCourse(useNow);
+  if(location.hash==='#registrer-bane'){if(useNow==='alias')await saveAlias();else await saveCourse(useNow);}
 };
 const holeTables=get('manualHoles');
 const holeRows=()=>Array.from(holeTables.querySelectorAll('tbody tr'));
@@ -1522,9 +1537,12 @@ function returnToCard(){
 get('backManual').onclick=returnToCard;
 window.addEventListener('hashchange', event => openPage(new URL(event.oldURL).hash));
 openPage();
-const courseFields=['manualCountry','manualName','manualTee','manualSlope','manualRating'];
-const teeFields=courseFields.slice(2);
+const courseFields=['manualCountry','manualName','manualAlias','manualTee','manualSlope','manualRating'];
+const teeFields=courseFields.slice(3);
 const field=id=>get(id).value.trim();
+let manualAliasEdited=false;
+get('manualAlias').addEventListener('input',()=>{manualAliasEdited=true});
+for(const id of ['manualName','manualCountry'])get(id).addEventListener('input',()=>{manualAliasEdited=false;get('manualAlias').value=courseAlias({course:field('manualName'),country:field('manualCountry')})});
 const readHoles=()=>holeRows().map(row=>({
   par:Number(row.cells[1].firstChild.value),
   si:Number(row.cells[2].firstChild.value)
@@ -1556,6 +1574,7 @@ get('enterManual').onclick=()=>{
     clearTee();
     get('manualName').value=field('courseQuery');
     get('manualCountry').value=field('courseCountryFilter');
+    get('manualAlias').value=courseAlias({course:field('manualName'),country:field('manualCountry')});manualAliasEdited=false;
   }
   get('manualName').value ||= field('courseQuery');
   get('manualCountry').value ||= field('courseCountryFilter');
@@ -1584,6 +1603,7 @@ async function saveCourse(useNow){
   const course={country:field('manualCountry'),course:field('manualName'),tee:field('manualTee'),
     slope:field('manualSlope'),cr:field('manualRating'),holes:readHoles()};
   const msg=get('manualStatus');
+  const alias=field('manualAlias');
   if(!course.course || !course.tee){
     msg.textContent='Oppgi navn på bane og utslagssted.';
     (course.course?get('manualTee'):get('manualName')).focus();
@@ -1607,13 +1627,15 @@ async function saveCourse(useNow){
   try{
     const before=await fetchCourses();
     const existing=before.filter(sameCourse);
+    const changeAlias=manualAliasEdited&&alias!==courseAlias(course);
+    if(changeAlias&&!aliasSupported)throw Error('Kallenavn er ikke tilgjengelig på D1 ennå. Prøv etter oppdatering.');
     if(existing.some(r=>courseKey(r)===courseKey(course)) &&
         !confirm('Utslagsstedet '+course.tee+' finnes allerede. Vil du oppdatere det? Andre utslagssteder beholdes.')){
       msg.textContent='Lagring avbrutt. Bruk et annet navn for et nytt utslagssted.';
       return;
     }
     msg.textContent='Lagrer utslagsstedet i D1 …';
-    await putCourses([course]);
+    await putCourses([course],false,changeAlias?aliasPayload(course,alias):undefined);
     const after=await fetchCourses();
     const saved=after.find(r=>courseKey(r)===courseKey(course));
     const ratingMatches=(a,b)=>a===''||b===''?a===b:Number(a)===Number(b);
@@ -1622,9 +1644,11 @@ async function saveCourse(useNow){
        !saved.holes.every((h,i)=>h.par===course.holes[i].par&&h.si===course.holes[i].si)){
       throw Error('Utslagsstedet kunne ikke bekreftes i D1. Kontroller baneregisteret før du prøver igjen.');
     }
+    if(changeAlias&&courseAlias(course)!==alias)throw Error('D1 kunne ikke bekrefte kallenavnet.');
     if(existing.some(r=>!after.some(a=>courseKey(a)===courseKey(r)))){
       throw Error('D1 viser ikke alle tidligere utslagssteder etter lagringen. Kontroller baneregisteret før du prøver igjen.');
     }
+    get('manualAlias').value=courseAlias(course);manualAliasEdited=false;
     msg.textContent=course.tee+' er lagret i D1. Utslagssteder på banen: '+after.filter(sameCourse).map(r=>r.tee).join(', ')+'.';
     get('addTeeSource').value=courseKey(course);
     get('addTeeFromSaved').disabled=false;
@@ -1654,9 +1678,9 @@ function renderCourseEditorChoices(){
   if(!select)return;
   const selected=select.value;
   const courses=sharedCourses.filter(r=>r.course && validCourseHoles(r.holes))
-    .slice().sort((a,b)=>a.course.localeCompare(b.course,'nb') || a.tee.localeCompare(b.tee,'nb'));
+    .slice().sort((a,b)=>courseDisplay(a).localeCompare(courseDisplay(b),'nb') || a.tee.localeCompare(b.tee,'nb'));
   select.replaceChildren(new Option(courses.length?'Velg bane …':'Ingen baner lagret i D1',''));
-  for(const r of courses)select.add(new Option([r.course,r.tee,r.country].filter(Boolean).join(' · '),courseKey(r)));
+  for(const r of courses)select.add(new Option(courseLabel(r),courseKey(r)));
   select.value=courses.some(r=>courseKey(r)===selected)?selected:'';
   select.disabled=courseSaving || !courses.length;
 }
@@ -1673,6 +1697,7 @@ get('editCourseSelect').onchange=()=>{
   if(!r)return;
   editingCourse=JSON.parse(JSON.stringify(r));
   get('editCourseTitle').textContent=[r.course,r.tee,r.country].filter(Boolean).join(' · ');
+  get('editCourseAlias').value=courseAlias(r);
   get('editCourseSlope').value=r.slope??'';
   get('editCourseRating').value=r.cr??'';
   const grid=get('editCourseHoles');
@@ -1704,6 +1729,26 @@ get('editCourseSelect').onchange=()=>{
   }
   get('editCourseFields').hidden=false;
 };
+async function saveAlias(){
+  const msg=get('editCourseStatus');
+  if(!editingCourse||courseSaving)return;
+  if(!password){requestCourseLogin('alias');return}
+  const original=editingCourse, alias=field('editCourseAlias');
+  courseSaving=true;
+  get('saveCourseAlias').disabled=true;get('editCourseSelect').disabled=true;
+  msg.textContent='Lagrer kallenavn i D1 …';
+  try{
+    await fetchCourses();
+    if(!aliasSupported)throw Error('Kallenavn er ikke tilgjengelig på D1 ennå.');
+    if(!sharedCourses.some(r=>courseIdentity(r)===courseIdentity(original)))throw Error('Banen finnes ikke lenger i D1.');
+    await putCourses([],false,aliasPayload(original,alias));
+    await fetchCourses();
+    if(courseAlias(original)!==alias)throw Error('D1 bekreftet ikke kallenavnet.');
+    msg.textContent=alias?'Kallenavn lagret for alle utslagssteder.':'Kallenavn fjernet. Opprinnelig banenavn vises.';
+  }catch(error){msg.textContent=error.message||'Kunne ikke lagre kallenavnet.'}
+  finally{courseSaving=false;get('saveCourseAlias').disabled=false;renderCourseEditorChoices()}
+}
+get('saveCourseAlias').onclick=saveAlias;
 get('reloadCourseHoles').onclick=async()=>{
   if(courseSaving)return;
   const key=get('editCourseSelect').value;
@@ -1784,6 +1829,7 @@ function startAdditionalTee(base){
   clearLookup();
   get('manualName').value=base.course;
   get('manualCountry').value=base.country||'';
+  get('manualAlias').value=courseAlias(base);manualAliasEdited=false;
   for(const id of teeFields)get(id).value='';
   writeHoles(base.holes);
   clearPaste();
@@ -1801,7 +1847,7 @@ get('addTeeFromSaved').onclick=()=>{
 };
 get('sfClearCourse').onclick=()=>{
   clearLookup();
-  for(const id of [...courseFields,'courseQuery','courseCountryFilter'])get(id).value='';
+  for(const id of [...courseFields,'courseQuery','courseCountryFilter'])get(id).value='';manualAliasEdited=false;
   clearTee();
   get('courseDetails').hidden=true;
   get('courseQuery').focus();
@@ -1842,7 +1888,7 @@ async function selectCourse(course){
   const token=++generation;
   const name=course.course_name||course.club_name||'';
   const country=course.location?.country||field('courseCountryFilter');
-  if(name!==field('manualName') || country!==field('manualCountry'))clearTee();
+  if(name!==field('manualName') || country!==field('manualCountry')){clearTee();get('manualAlias').value=courseAlias({course:name,country});manualAliasEdited=false;}
   get('manualName').value=name;
   get('manualCountry').value=country;
   get('courseDetails').hidden=true;
@@ -1878,6 +1924,7 @@ function applyTee({tee,group,course}){
   clearTee();
   get('manualName').value=course.course_name||course.club_name||'';
   get('manualCountry').value=course.location?.country||field('courseCountryFilter');
+  if(!manualAliasEdited)get('manualAlias').value=courseAlias({course:field('manualName'),country:field('manualCountry')});
   get('manualTee').value=tee.tee_name+' ('+groupLabel(group)+')';
   get('manualSlope').value=tee.slope_rating??'';
   get('manualRating').value=tee.course_rating??'';
