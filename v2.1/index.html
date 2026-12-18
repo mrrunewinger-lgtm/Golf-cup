@@ -161,10 +161,9 @@ body:has(:is(#homePage, #cupPage, #manualCourse, #savedRoundsPage, #stablefordRe
 .home-return {display: flex; width: max-content; margin: 10px auto 0}
 .stableford-results-actions{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px}
 .stableford-results-actions :is(a,button){box-sizing:border-box;display:inline-flex;justify-content:center;align-items:center;width:190px;min-height:44px;padding:8px 12px;border:0;border-radius:8px;background:#e9e2ca;color:#123b29;font:inherit;font-weight:700;line-height:normal;text-align:center;text-decoration:none;cursor:pointer;margin:0}
-.sf-round-actions{display:flex;align-items:stretch;justify-content:flex-start;flex-wrap:nowrap;gap:8px;margin-top:6px}
-.sf-round-actions button{min-height:44px;line-height:1.2;margin:0}
-.sf-round-actions button:first-child{min-width:0;overflow-wrap:break-word}
-.sf-round-actions #sfNewRound{flex:0 0 auto;white-space:nowrap}
+.sf-round-actions{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:6px}
+.sf-round-actions button{box-sizing:border-box;width:100%;min-width:0;min-height:44px;line-height:1.2;margin:0;overflow-wrap:break-word}
+.sf-round-actions #sfNewRound{justify-self:center;width:auto;white-space:nowrap}
 .sf-setup-actions{display:flex;align-items:stretch;flex-wrap:wrap;gap:8px;margin:0 0 10px}.sf-setup-actions button{min-height:44px;line-height:1.2;font:inherit;font-weight:700;margin:0}
 .sf-footer-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:6px;margin-top:10px}.sf-setup-actions:has(> #sfPlayerToggle[hidden]){display:none}
 .sf-footer-actions .home-return,.sf-footer-actions button{box-sizing:border-box;display:inline-flex;justify-content:center;align-items:center;width:100%;min-width:0;min-height:44px;margin:0;padding:6px 4px;font-family:inherit;font-size:clamp(.75rem,3.3vw,.95rem);font-weight:700;line-height:1.2;text-align:center;white-space:normal;overflow-wrap:break-word}
