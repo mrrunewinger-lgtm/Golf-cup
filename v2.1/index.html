@@ -893,6 +893,20 @@ async function saveStablefordEdit(group,section){
     if(saveButton)saveButton.disabled=false;
   }
 }
+// Older scorecards did not store the group's selected tee. Hide it only when
+// all players used the same known tee; keep mixed historical tees visible.
+function savedGroupStandardTee(group){
+  const normalize=value=>String(value??'').trim().toLowerCase();
+  const standards=new Set(group.map(p=>normalize(p.standardTee)).filter(Boolean));
+  if(standards.size===1)return [...standards][0];
+  if(standards.size>1)return '';
+  const tees=group.map(p=>normalize(p.tee));
+  return tees.length&&tees[0]&&tees.every(tee=>tee===tees[0])?tees[0]:'';
+}
+function savedPlayerTeeLabel(player, standardTee){
+  const tee=String(player.tee??'').trim();
+  return tee&&tee.toLowerCase()!==standardTee?tee:'';
+}
 function renderD1Groups(){
   const list=sfGet('sfD1List');
   list.replaceChildren();
@@ -915,9 +929,14 @@ function renderD1Groups(){
     for(const title of ['Hull','Par','Index']){
       const th=document.createElement('th');th.scope='col';th.textContent=title;heading.append(th);
     }
+    const standardTee=savedGroupStandardTee(group);
     for(const player of group){
       const th=document.createElement('th');th.scope='col';th.textContent=player.name;
-      const tee=document.createElement('small');tee.className='saved-tee';tee.textContent=player.tee||'';th.append(tee);heading.append(th);
+      const label=savedPlayerTeeLabel(player,standardTee);
+      if(label){
+        const tee=document.createElement('small');tee.className='saved-tee';tee.textContent=label;th.append(tee);
+      }
+      heading.append(th);
     }
     const body=table.createTBody();
     const sum=(holes,key)=>holes.length && holes.every(h=>Number.isFinite(h?.[key]))?holes.reduce((a,h)=>a+h[key],0):null;
@@ -1356,7 +1375,7 @@ for (const [half, start] of [['out', 0], ['in', 9]]) {
     cell.textContent = strokes + '\n' + subtotal;
   }
 }
-for(let [k,v] of [['Brutto',played&&!picked?gross:'–'],['Netto',played&&!picked?net:'–'],['Poeng',played?points:'–'],['Tildelte slag',ok?ph:'–']]){let e=sfGet('mt'+k+j);if(e)e.textContent=v}return [{name:p.name,h:p.hcp,slope:playerSlope,cr:playerCR,ph,holes:results,points,played,gross:picked?null:gross,course:sfGet('sfCourse').value,country:sfGet('sfCountry').value,tee:tee?tee.tee:sfGet('sfTee').value,date:new Date().toISOString()}]});updateQuickFacts();return rows}
+for(let [k,v] of [['Brutto',played&&!picked?gross:'–'],['Netto',played&&!picked?net:'–'],['Poeng',played?points:'–'],['Tildelte slag',ok?ph:'–']]){let e=sfGet('mt'+k+j);if(e)e.textContent=v}return [{name:p.name,h:p.hcp,slope:playerSlope,cr:playerCR,ph,holes:results,points,played,gross:picked?null:gross,course:sfGet('sfCourse').value,country:sfGet('sfCountry').value,tee:tee?tee.tee:sfGet('sfTee').value,standardTee:sfGet('sfTee').value,date:new Date().toISOString()}]});updateQuickFacts();return rows}
 function sfMultiSave(){if(sfGet('sfPrevious').value==='')return;let rows=sfMultiCalc();if(!rows.length||rows.some(r=>r.played!==18)||!sfGet('sfCourse').value.trim()||rows.some(r=>!r.tee.trim())){alert('Velg bane, tee og fullfør alle valgte spillere.');return}if(cardKey(rows)===sfLastCard){sfGet('sfMultiStatus').textContent='Dette scorekortet er allerede lagret.';return}sfUpload(rows)}
 sfGet('stableford').addEventListener('input',sfMultiCalc);sfGet('sfTees').addEventListener('change',()=>queueMicrotask(sfMultiCalc));
 
