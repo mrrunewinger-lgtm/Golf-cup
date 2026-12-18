@@ -1003,7 +1003,9 @@ function renderD1Groups(){
   const list=sfGet('sfD1List');
   list.replaceChildren();
   const series=activeTournament();
-  sfGet('savedRoundsTitle').textContent=series?'Lagrede Runder · '+series.name:'Lagrede Runder';
+  const title=sfGet('savedRoundsTitle');
+  title.textContent='Lagrede Runder';
+  if(series)title.append(document.createElement('br'),document.createTextNode(series.name));
   if(!series){list.textContent='Velg en turnering for å se lagrede runder.';return}
   const rounds=roundsForTournament(sfShared,series);
   if(!rounds.length){list.textContent='Ingen lagrede runder for denne turneringen.';return}
