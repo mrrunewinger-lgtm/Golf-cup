@@ -1,0 +1,2244 @@
+<!doctype html>
+<html lang="no"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#123e2a"><title>Purra Golf 3.0</title>
+<link rel="apple-touch-icon" sizes="180x180" href="../purra-icon.png">
+<link rel="icon" type="image/png" href="../purra-icon.png">
+<meta name="apple-mobile-web-app-title" content="Purra Golf">
+<style>:root{font-family:system-ui,-apple-system,sans-serif;color:#f6f0dd;background:#103b29}*{box-sizing:border-box}body{margin:0}header{background:#09291d;padding:16px;text-align:center}header h1{display:flex;align-items:center;gap:8px;max-width:826px;margin:0 auto;white-space:nowrap;line-height:1.1}header h1 img{flex:none}header h1 span{display:block;flex:none;white-space:nowrap}small{color:#d5dbc9}main{max-width:850px;margin:auto;padding:12px}nav{display:flex;gap:6px;margin:12px 0}button{border:0;border-radius:8px;padding:11px 12px;background:#e9e2ca;color:#123b29;font-weight:700;cursor:pointer}button.active{background:#9acb83}button.danger{background:#f3c4b8}input{padding:10px;border-radius:6px;border:1px solid #9ab5a1;background:#fffdf3;color:#122d20;min-width:0;width:100%;font-size:16px}#tournament{width:100%;padding:10px;font-size:16px}.panel{background:#195137;border:1px solid #4c785a;border-radius:12px;padding:12px;margin-bottom:12px}.row{display:flex;gap:8px;align-items:end;flex-wrap:wrap}.row label{flex:1;min-width:95px;font-size:13px}.row button{align-self:end}.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}th,td{border-bottom:1px solid #52745c;padding:9px 6px;text-align:center;white-space:nowrap}th:first-child,td:first-child{text-align:left}th{color:#f8e7b7}td.name{font-weight:700;max-width:115px;overflow:hidden;text-overflow:ellipsis}.muted{opacity:.75}.best{background:#2e7650}.round-net{display:block;font-size:12px;color:#145a30;margin-top:3px}#board td:last-child{color:#a4f5ae}.round-btn{min-width:48px;padding:5px 7px}.hidden{display:none}.note{font-size:12px;color:#d9e4d3}.player{display:grid;grid-template-columns:minmax(100px,1fr) 80px auto auto;gap:6px;align-items:center;margin:8px 0}.player input{font-size:16px}.player button{padding:10px 8px}@media(max-width:400px){main{padding:8px}.player{grid-template-columns:minmax(90px,1fr) 65px auto auto}.player button{font-size:12px;padding:10px 6px}th,td{padding:8px 4px}}
+#rounds th:first-child, #rounds td.name {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: #195137;
+  box-shadow: 1px 0 #52745c;
+}
+body:not(.editing) [data-edit]{display:none!important}body:not(.editing) .round-btn{pointer-events:none} [hidden]{display:none!important}
+.resultat-panel { padding-top: 6px; }
+.resultat-tittel { font-size: 1.375rem; text-align: center; margin: 0; line-height: 1.2; }
+#tab-stand, #tab-rounds { box-sizing: border-box; width: 7rem; padding: 8px 9px; align-self: stretch; }
+#syncStatus { margin: 0 0 6px; }
+#syncStatus:empty { margin: 0; }
+.admin-actions { display: grid; grid-template-columns: minmax(0, 1fr) auto auto minmax(0, 1fr); align-items: center; gap: 6px; }
+.admin-actions #reload { grid-area: 1 / 1; justify-self: start; }
+.admin-actions [aria-controls="app-docs"] { grid-area: 1 / 2; }
+.admin-actions [aria-controls="app-link"] { grid-area: 1 / 3; }
+.admin-actions button { padding-inline: clamp(4px, 1.4vw, 12px); }
+.admin-actions #login { grid-area: 1 / 4; justify-self: end; }
+.admin-actions :is(#publish, #original, #pending) { grid-column: 1 / -1; justify-self: start; }
+#backupNav {grid-column:1 / -1;justify-self:center}
+#backupPage .backup-actions {display:grid;gap:16px}
+#backupPage .backup-actions input {display:block;margin-top:7px}
+#backupPage .backup-actions button {min-height:44px}
+#backupPage .backup-footer {display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+#backupPage #backupStatus:empty {display:none}
+#stand .resultat-tittel { font-size: 1.5rem; }
+#stand .resultat-panel table { font-size: 1rem; }
+.turneringsvalg { padding-block: 18px; }
+#tournament { min-height: 3.5rem; padding: 18px 16px; }
+#stand th:nth-child(2), #board .name { text-align: left; }
+.sf-card-frame{border:1px solid #83a68e;border-radius:8px;max-width:100%;box-sizing:border-box}
+#sfMultiCard{width:max-content;font-size:12px}
+#sfMultiCard th,#sfMultiCard td{padding:2px;text-align:center}
+#sfMultiCard thead th:nth-child(n+4){white-space:nowrap;max-width:none}
+#sfMultiCard tbody td{vertical-align:top}
+#sfMultiCard tbody td:nth-child(-n+3){padding-top:2px}
+#sfMultiCard .hole-number{display:inline-grid;place-items:center;box-sizing:border-box;height:26px;font-size:16px}
+#sfMultiCard input{box-sizing:border-box;height:26px;padding:1px;text-align:center;font-size:16px;appearance:textfield}
+#sfMultiCard input::-webkit-inner-spin-button{appearance:none}
+#sfMultiCard .hole-number,#sfMultiCard tbody td:nth-child(2) input,#sfMultiCard tbody td:nth-child(3) input{width:32px;font-family:inherit;vertical-align:top;background:transparent;color:inherit;border:0;border-radius:3px;font-weight:600}
+#sfMultiCard .hole-score{display:inline-flex;box-sizing:border-box;width:38px;flex-direction:column;align-items:center;background:#fffdf3;border:1px solid #9ab5a1;border-radius:5px}
+#sfMultiCard .hole-score input{width:100%;height:24px;border:0;background:transparent;color:#122d20}
+#sfMultiCard .score-details{display:flex;align-items:center;justify-content:center;gap:2px;box-sizing:border-box;width:100%;border-top:1px solid #9ab5a1;border-radius:0 0 4px 4px;background:#dcefe1;color:#17492e;text-align:center;line-height:14px;font-weight:700;font-variant-numeric:tabular-nums}
+#sfMultiCard .stroke-dots{color:#285b3a;font-size:10px;line-height:12px;overflow-wrap:anywhere;min-width:0}
+#sfMultiCard .stroke-dots:empty{display:none}
+#sfMultiCard{--hole-background:#195137;--hole-width:36px;--par-width:36px}
+#sfMultiCard th:first-child,#sfMultiCard td:first-child{position:sticky;left:0;background:var(--hole-background);z-index:1}
+#sfMultiCard :is(thead,tbody) tr>:first-child{box-sizing:border-box;width:var(--hole-width);min-width:var(--hole-width);max-width:var(--hole-width)}
+#sfMultiCard :is(thead,tbody) tr>:nth-child(2){box-sizing:border-box;width:var(--par-width);min-width:var(--par-width);max-width:var(--par-width);left:var(--hole-width)}
+#sfMultiCard :is(thead,tbody) tr>:nth-child(3){left:calc(var(--hole-width) + var(--par-width));box-shadow:2px 0 #83a68e}
+#sfMultiCard :is(thead,tbody) tr>:is(:nth-child(2),:nth-child(3)){position:sticky;background:var(--hole-background);z-index:1} #sfMultiPlayers{display:grid;grid-template-columns:minmax(0,1fr) 5.5rem;align-items:center;gap:3px 8px;border:1px solid #83a68e;border-radius:8px;padding:6px 9px;margin:6px 0;font-size:14px}
+#sfMultiPlayers:empty{display:none}
+#sfMultiPlayers label{display:flex;align-items:center;gap:7px;min-width:0;min-height:34px;margin:0;overflow-wrap:anywhere}
+#sfMultiPlayers input[type=checkbox]{flex:none;margin:0}
+#sfMultiPlayers input[type=number]{width:100%;box-sizing:border-box;margin:0;padding:4px;text-align:center;font-size:16px}
+#sfMultiPlayers strong:last-of-type{text-align:center} nav{flex-wrap:wrap} nav button{flex:1;min-width:0} #rounds td.name{max-width:none;overflow:visible}.tournament-actions { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin-top:8px; }
+.tournament-actions button { min-width:0; padding-inline:4px; white-space:normal; }
+#quickScores{margin:12px 0;padding:10px;min-width:0} .quick-select{display:flex;gap:8px}.quick-select label{min-width:0}.quick-select select{display:block;max-width:100%;font-size:16px}#quickFacts{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;padding:5px 8px;background:#dcefe1;color:#173e29;border-radius:4px;font-size:14px}#quickKeys{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:8px 0}#quickKeys button{margin:0;min-height:44px;touch-action:manipulation}#quickKeys [aria-pressed=true]{outline:3px solid currentColor;outline-offset:-5px}#sfMultiCard tfoot td{font-weight:700;background:#195137;color:white;border-top:1px solid #83a68e}
+#sfMultiCard .out-summary td:nth-child(-n+2){font-size:1.2rem}
+#sfMultiCard .out-summary td{font-weight:700;border-block:2px solid currentColor;white-space:pre-line}
+#sfD1List .saved-round-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#sfD1List .saved-round-actions button{min-height:44px}
+#sfD1List .saved-score-input{box-sizing:border-box;width:3.2rem;min-height:40px;padding:5px 3px;text-align:center;font-size:16px}
+#sfD1List table{width:max-content;border-collapse:separate;border-spacing:0;--fixed-col:3rem}
+#sfD1List tr>:nth-child(-n+3){box-sizing:border-box;width:var(--fixed-col);min-width:var(--fixed-col);max-width:var(--fixed-col);position:sticky;left:0;background:#195137;text-align:center;z-index:1}
+#sfD1List tr>:nth-child(2){left:var(--fixed-col)}
+#sfD1List tr>:nth-child(3){left:calc(var(--fixed-col) + var(--fixed-col));box-shadow:2px 0 #83a68e}
+#sfD1List tr>:nth-child(n+4){min-width:4rem}
+#editSavedCourse {margin-bottom:14px}
+#editCourseSelect {display:block;width:100%;min-height:44px;font-size:16px}
+.course-edit-meta {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.course-edit-meta input {display:block;width:100%;margin-top:4px}
+.course-edit-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:10px 0}
+.course-edit-half {min-width:0}
+.course-edit-half h4 {margin:4px 0 8px;text-align:center}
+.course-edit-row {display:grid;grid-template-columns:2rem minmax(0,1fr) minmax(0,1fr);align-items:center;gap:4px;margin:4px 0}
+.course-edit-row input {width:100%;padding:6px 3px;font-size:16px}
+#editCourseStatus:empty {display:none}
+#manualCourse form, #courseDetails {display:grid;gap:10px}
+:is(#courseLoginDialog,#savedRoundLoginDialog){width:min(360px,calc(100% - 32px));max-height:90vh;overflow:auto;margin:auto;padding:18px;border:1px solid #83a68e;border-radius:12px;background:#195137;color:#f6f0dd}
+#courseLoginDialog::backdrop,#savedRoundLoginDialog::backdrop{background:rgba(0,0,0,.65)}
+:is(#courseLoginDialog,#savedRoundLoginDialog) h3,:is(#courseLoginDialog,#savedRoundLoginDialog) p{margin:0}
+:is(#courseLoginDialog,#savedRoundLoginDialog) [role="status"]:empty{display:none}
+:is(#courseLoginDialog,#savedRoundLoginDialog) button{min-height:44px}
+#savedRoundLoginForm{display:grid;gap:10px}
+#savedRoundLoginForm input{display:block;margin-top:4px}
+#manualCourse select {display:block;width:100%;min-height:40px;font-size:16px}
+#manualCourse summary {cursor:pointer;padding:10px 0}
+.course-actions {display:flex;flex-wrap:wrap;gap:8px}
+.course-actions button {min-height:44px}
+#courseDetails {margin-top:12px;padding-top:12px;border-top:1px solid #83a68e}
+#coursePaste {margin-bottom:8px}
+#coursePaste label {display:block;margin-bottom:6px}
+#coursePaste textarea {display:block;width:100%;padding:8px;border:1px solid #9ab5a1;border-radius:6px;background:#fffdf3;color:#122d20;font:inherit;font-size:16px;resize:vertical}
+#sfLookupStatus, #manualStatus, #coursePasteStatus {margin:0}
+#sfLookupStatus:empty, #manualStatus:empty, #coursePasteStatus:empty {display:none}
+#manualHoles {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,4vw,20px);max-width:24rem}
+#manualHoles table {width:100%;table-layout:fixed}
+#manualHoles caption {padding:6px 0;font-weight:700}
+#manualHoles :is(th,td) {padding:2px;text-align:center}
+#manualHoles thead th {font-size:12px}
+#manualHoles tr>:first-child {width:26%}
+#manualHoles input {width:100%;max-width:48px;height:36px;padding:1px 2px;font-size:16px;text-align:center;vertical-align:middle;appearance:textfield}
+#manualHoles input::-webkit-inner-spin-button {appearance:none}
+.sf-course-actions {display:flex;flex-wrap:wrap;gap:6px}
+body {--home-banner-width: min(calc(100vw - 32px), 826px)}
+.home-banner {display: none}
+body:has(:is(#homePage, #cupPage, #manualCourse, #savedRoundsPage, #stablefordResultsPage, #backupPage):not([hidden])) header h1 > :not(.home-banner) {display: none}
+body:has(:is(#homePage, #cupPage, #manualCourse, #savedRoundsPage, #stablefordResultsPage, #backupPage):not([hidden])) .home-banner {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+.home-page {
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+  max-width: 620px;
+}
+.home-poster {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: max(180px, calc(100vh - 110px - var(--home-banner-width) / 3));
+  max-height: max(180px, calc(100svh - 110px - var(--home-banner-width) / 3));
+  border: 1px solid #b4883b;
+  border-radius: 8px;
+}
+.home-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+  margin: 0;
+}
+.home-actions a, .home-return {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #e9e2ca;
+  color: #123b29;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+}
+.home-actions a:first-child {background: #e9c36e}
+.home-actions a:focus-visible, .home-return:focus-visible {
+  outline: 2px solid #fffdf3;
+  outline-offset: 3px;
+}
+.home-return {display: flex; width: max-content; margin: 10px auto 0}
+.stableford-results-actions{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px}
+.stableford-results-actions :is(a,button){box-sizing:border-box;display:inline-flex;justify-content:center;align-items:center;width:190px;min-height:44px;padding:8px 12px;border:0;border-radius:8px;background:#e9e2ca;color:#123b29;font:inherit;font-weight:700;line-height:normal;text-align:center;text-decoration:none;cursor:pointer;margin:0}
+.sf-round-actions{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:6px}
+.sf-round-actions button{box-sizing:border-box;width:100%;min-width:0;min-height:44px;line-height:1.2;margin:0;overflow-wrap:break-word}
+.sf-round-actions #sfNewRound{justify-self:center;width:auto;white-space:nowrap}
+.sf-setup-actions{display:flex;align-items:stretch;flex-wrap:wrap;gap:8px;margin:0 0 10px}.sf-setup-actions button{min-height:44px;line-height:1.2;font:inherit;font-weight:700;margin:0}
+.sf-footer-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:6px;margin-top:10px}.sf-setup-actions:has(> #sfPlayerToggle[hidden]){display:none}
+.sf-footer-actions .home-return,.sf-footer-actions button{box-sizing:border-box;display:inline-flex;justify-content:center;align-items:center;width:100%;min-width:0;min-height:44px;margin:0;padding:6px 4px;font-family:inherit;font-size:clamp(.75rem,3.3vw,.95rem);font-weight:700;line-height:1.2;text-align:center;white-space:normal;overflow-wrap:break-word}
+
+#sfD1List table {width:max-content; border-collapse:separate; border-spacing:0; font-size:12px; --hole-width:36px; --par-width:36px}
+#sfD1List :is(th,td) {padding:2px; text-align:center}
+#sfD1List :is(thead,tbody) tr>:nth-child(-n+3) {box-sizing:border-box; width:36px; min-width:36px; max-width:36px; position:sticky; left:0; background:#195137; z-index:1}
+#sfD1List :is(thead,tbody) tr>:nth-child(2) {left:36px}
+#sfD1List :is(thead,tbody) tr>:nth-child(3) {left:72px; box-shadow:2px 0 #83a68e}
+#sfD1List .hole-score {display:inline-flex; box-sizing:border-box; width:38px; flex-direction:column; align-items:center; background:#fffdf3; color:#122d20; border:1px solid #9ab5a1; border-radius:5px; font-size:16px}
+#sfD1List .saved-gross {display:grid; place-items:center; min-height:24px; width:100%}
+#sfD1List .score-details {display:flex; align-items:center; justify-content:center; gap:2px; width:100%; border-top:1px solid #9ab5a1; border-radius:0 0 4px 4px; background:#dcefe1; color:#17492e; line-height:14px; font-weight:700}
+#sfD1List .stroke-dots {font-size:10px; line-height:12px; color:#285b3a; overflow-wrap:anywhere}
+#sfD1List .out-summary td, #sfD1List tfoot td {font-weight:700; border-block:1px solid #83a68e; white-space:pre-line}
+#sfD1List tfoot tr>td:nth-child(n) {position:static; width:auto; min-width:0; max-width:none; box-shadow:none}
+#sfD1List tfoot td:first-child {text-align:left}
+#sfD1List .saved-round {margin-bottom:12px}
+#sfD1List summary {cursor:pointer; font-weight:700; padding:4px 0}
+#sfD1List .saved-round-course{display:inline;overflow-wrap:anywhere}
+#sfD1List .saved-tee {font-size:11px; display:block; font-weight:400}
+#sfD1List .saved-hole-meta {font-size:10px; display:block}
+/* Keep player names visible while scrolling a saved scorecard. */
+#sfD1List .sf-card-frame {max-height:70vh; max-height:70dvh; overflow:auto; overscroll-behavior:contain}
+#sfD1List thead th {position:sticky; top:0; z-index:2; background:#195137; box-shadow:0 2px #83a68e}
+#sfD1List thead th:nth-child(-n+3) {z-index:3}
+
+
+/* Keep the player-name header visible while moving through the scorecard. */
+.sf-card-frame { max-height: 70vh; max-height: 70svh; overflow: auto; overscroll-behavior: contain; }
+#sfMultiCard { border-collapse: separate; border-spacing: 0; }
+#sfMultiCard thead th { position: sticky; top: 0; z-index: 3; background: #195137; }
+#sfMultiCard thead th:first-child, #sfMultiCard thead th:nth-child(2), #sfMultiCard thead th:nth-child(3) { z-index: 4; }
+
+.quick-select { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; align-items:end; margin-bottom:6px; }
+.quick-select label { display:block; min-width:0; font-size:12px; }
+.quick-select select { display:block; width:100%; max-width:none; height:40px; padding:6px 4px; }
+#quickFacts { display:flex; flex-wrap:nowrap; align-items:center; gap:clamp(8px,3vw,16px); margin-top:0; padding:7px 8px; background:#dcefe1; color:#173e29; border-radius:4px; overflow-x:auto; scrollbar-width:thin; }
+#quickFacts .quick-fact { flex:0 0 auto; white-space:nowrap; font-size:13px; }
+#quickFacts #quickReceived { margin-left:auto; }
+#sfResultsList .scroll { max-width:100%; }
+#sfResultsList table { width:max-content; min-width:100%; border-collapse:separate; border-spacing:0; }
+#sfResultsList th,#sfResultsList td { white-space:nowrap; padding:6px 5px; text-align:center; }
+#sfResultsList thead th { background:#09291d; }
+#sfResultsList .result-player-head,#sfResultsList .result-player { position:sticky; left:0; text-align:left; z-index:2; background:#195137; }
+#sfResultsList .result-player-head { z-index:4; background:#09291d; }
+#sfResultsList .round-group-head { border:1px solid #83a68e; border-bottom:0; border-radius:6px 6px 0 0; }
+#sfResultsList .round-number,#sfResultsList .round-course { display:block; }
+#sfResultsList .round-start { border-left:1px solid #83a68e; }
+#sfResultsList .round-end { border-right:1px solid #83a68e; }
+#sfResultsList thead tr:nth-child(2) .round-cell,#sfResultsList thead .sum-cell { border-top:1px solid #83a68e; border-bottom:1px solid #83a68e; }
+#sfResultsList tbody .round-cell { border-bottom:1px solid #52745c; }
+#sfResultsList tbody .round-cell.round-best { background:#e9c36e; color:#123b29; font-weight:800; }
+#sfResultsList .sum-group-head { border:1px solid #b4883b; border-bottom:0; border-radius:6px 6px 0 0; }
+#sfResultsList .sum-cell { background:#214f38; border-color:#b4883b; }
+#sfResultsList .series-total { font-weight:700; }
+
+:root{--green3:#20563d;--deep3:#0d3022;--gold3:#e9c36e;--light3:#f4f2e7}
+body{background:#103b29;padding-bottom:calc(80px + env(safe-area-inset-bottom));}
+header{padding:10px 14px;background:#09291d}
+main{padding:12px 14px;max-width:850px}
+body:not(:has(#homePage:not([hidden]))) header h1 .home-banner{max-height:96px;width:auto;max-width:100%;object-fit:contain}
+.home-page{max-width:540px;padding-top:18px}
+.home-actions{grid-template-columns:1fr;gap:12px}
+.home-actions a,.home-actions a:first-child{background:#20563d;color:#fff;border:1px solid #8bb59b;min-height:78px;justify-content:space-between;text-align:left;padding:14px 18px;font-size:21px;gap:15px;border-radius:14px}
+.home-actions a>span:nth-child(2){flex:1}.home-actions small{display:block;font-size:14px;font-weight:400;color:#d7e6dc;margin-top:3px}
+.home-icon{font-size:27px;width:34px;text-align:center}
+.admin-link{color:#d7e6dc;text-decoration:none;display:inline-block;padding:12px;text-align:center}
+.page-title{text-align:center;margin:4px 0 12px;font-size:25px}
+.panel{border-radius:12px}
+button,.home-return,select{min-height:44px}
+button:focus-visible,a:focus-visible,summary:focus-visible,select:focus-visible{outline:3px solid #e9c36e;outline-offset:2px}
+.primary3{display:block;background:#e9c36e;color:#123b29;font-size:17px;width:100%;min-height:54px;border-radius:12px}
+.turneringsvalg{padding:12px}
+.field-label{display:block;font-size:13px;color:#e5eddf;font-weight:700}
+#tournament{display:block;padding:10px 12px;min-height:48px;margin-top:5px}
+body:not(.admin-page3) .tournament-actions{display:none!important}
+body:not(.admin-page3) #tab-players{display:none!important}
+body:not(.admin-page3) .admin-actions{display:none}
+body:not(.admin-page3) #credentials{display:none}
+body:not(.admin-page3) .sync-panel3:has(#syncStatus:empty){display:none}
+body.admin-page3 #refresh3{display:none}
+body:not(.admin-page3) .old-footer3{display:none}
+body.admin-page3 .old-footer3 .home-return{display:none}
+body.admin-page3 #adminTools3{display:flex;flex-wrap:wrap;justify-content:center}
+body.admin-page3 #adminTools3 button{min-height:44px}
+body.admin-page3 #login{background:#e9c36e}
+body:not(.round-started3) :is(#coursePicker3,#roundEntry,.sf-setup-actions){display:none!important}
+body.round-started3 #startRound3{margin-bottom:8px}
+#coursePicker3{margin-top:10px}
+#roundTitle3{font-size:18px;margin:10px 0 6px}
+#quickScores{border:1px solid #83a68e;border-radius:12px;padding:12px;margin:8px 0;background:#123e2a}
+.quick-select select{height:48px;font-weight:700;font-size:18px}
+#quickFacts{gap:5px;padding:4px;background:transparent;justify-content:space-between;overflow:visible;flex-wrap:wrap}
+#quickFacts .quick-fact{font-size:13px;flex:1;text-align:center;white-space:normal}
+#quickFacts #quickReceived{margin-left:0}
+#quickKeys{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#quickKeys button{min-height:54px;font-size:25px;border-radius:10px;background:#f4f2e7;color:#153b27}
+#quickKeys button[aria-pressed=true]{background:#9acb83;color:#123b29}
+#quickKeys .picked3{grid-column:span 2;font-size:15px}
+.quick-progress{font-size:13px;margin:6px 0;color:#dcefe1;text-align:center}
+.quick-actions3{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.quick-actions3 button{background:#195137;border:1px solid #a1c3ad;color:#fff;font-size:15px}
+#quickStatus{display:block;min-height:20px;margin-top:6px}
+#scorecard3 summary{padding:12px 7px;cursor:pointer;font-weight:700}
+.sf-footer-actions{margin-top:14px}
+.sf-footer-actions>*{font-size:14px!important}
+#sfMultiStatus{margin:8px 0;white-space:normal}
+#sfMultiStatus:empty{display:none}
+#roundLogin3{max-width:min(360px,calc(100% - 32px));background:#195137;color:#fff;border:1px solid #83a68e;border-radius:12px;padding:18px}
+#roundLogin3::backdrop{background:#0009}
+#roundLoginForm3{display:grid;gap:10px}
+#roundLoginForm3 h3,#roundLoginForm3 p{margin:0}
+#bottomNav3{position:fixed;z-index:20;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:0;gap:0;background:#09291d;border-top:1px solid #638471;padding:5px 3px calc(5px + env(safe-area-inset-bottom))}
+#bottomNav3 a{display:flex;min-height:52px;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;color:#dcefe1;text-decoration:none;text-align:center;border-radius:8px;white-space:nowrap}
+#bottomNav3 a span{font-size:23px;line-height:1.1}
+#bottomNav3 a[aria-current=page]{background:#20563d;color:#f8e7b7;font-weight:700}
+#stand #board td:last-child{color:#a4f5ae;font-weight:800}
+#sfResultsList .round-best{background:#e9c36e!important}
+#savedRoundsTitle,#sfResultsTitle{white-space:pre-line}
+@media(min-width:600px){#bottomNav3{max-width:850px;margin:auto;border-radius:12px 12px 0 0}#quickKeys{grid-template-columns:repeat(6,minmax(0,1fr))}}
+</style></head>
+<body><header><h1><img src="../purra-icon.png" width="30" height="30" alt="" style="vertical-align:middle;border-radius:6px"><span>Purra Golf</span><img class="home-banner" src="../v2.1/purra-golf-banner.webp" width="1662" height="554" alt="Purra Golf" fetchpriority="high"></h1></header>
+<style>
+header h1 {justify-content:center; min-width:0}
+header h1 > span {font-size:clamp(1.25rem, 6vw, 2.5rem); flex:0 1 auto}
+header h1 .home-banner {max-width:100%; min-width:0; flex:0 1 auto}
+#manualTitle:focus {outline:none}
+/* Same visual marker for hole number, par and index in every course view. */
+:root{--course-meta-bg:#09291d;--course-meta-text:#f8e7b7;--course-meta-border:#83a68e}
+#sfMultiCard :is(th,td):nth-child(-n+3),#sfD1List :is(th,td):nth-child(-n+3),#manualHoles :is(th,td):nth-child(-n+3),#sfRows :is(th,td):nth-child(-n+3){background:var(--course-meta-bg);color:var(--course-meta-text);font-weight:700;border-color:var(--course-meta-border)}
+#sfMultiCard :is(th,td):nth-child(-n+3),#sfD1List :is(th,td):nth-child(-n+3),#manualHoles :is(th,td):nth-child(-n+3),#sfRows :is(th,td):nth-child(-n+3){border-right:1px solid var(--course-meta-border)}
+#sfMultiCard .hole-number{color:var(--course-meta-text);font-weight:700}
+#manualHoles td input{background:#fffdf3;color:#122d20;border-color:var(--course-meta-border);font-weight:700}
+.course-edit-row>strong,.course-edit-row>label{box-sizing:border-box;background:var(--course-meta-bg);color:var(--course-meta-text);border:1px solid var(--course-meta-border);border-radius:6px;text-align:center;font-weight:700}
+.course-edit-row>strong{padding:8px 2px}
+.course-edit-row>label{padding:4px 3px}
+.course-edit-row input{background:#fffdf3;color:#122d20;border-color:var(--course-meta-border);font-weight:700}
+.quick-select label{padding:4px 6px;background:var(--course-meta-bg);color:var(--course-meta-text);border:1px solid var(--course-meta-border);border-radius:6px;font-weight:700}
+#quickPar,#quickIndex,#quickReceived{display:inline-block;padding:4px 7px;background:var(--course-meta-bg);color:var(--course-meta-text);border:1px solid var(--course-meta-border);border-radius:6px;font-weight:700}
+</style>
+<main id="homePage" class="home-page">
+  
+  <nav class="home-actions" aria-label="Velg del av appen">
+    <a id="homeStableford" href="#stableford"><span class="home-icon" aria-hidden="true">⚑</span><span>Stableford<small>Golf på banen</small></span><span aria-hidden="true">›</span></a>
+    <a id="homeCup" href="#golf-cup"><span class="home-icon" aria-hidden="true">🏆</span><span>Golf Cup<small>Vintercup og TrackMan</small></span><span aria-hidden="true">›</span></a>
+  </nav>
+  <a class="admin-link" href="#administrasjon">⚙ Administrasjon</a>
+</main>
+<main id="cupPage" tabindex="-1" hidden>
+<h2 id="pageTitle3" class="page-title">Golf Cup</h2>
+<div class="panel turneringsvalg"><label class="field-label">Turnering<select id="tournament" aria-label="Turnering" onchange="switchTournament(this.value)"></select></label><div class="tournament-actions" data-edit><button data-edit class="danger" onclick="removeTournament()">Slett turnering</button><button data-edit onclick="newTournament()">Ny turnering</button><button data-edit onclick="renameTournament()">Endre navn</button></div></div>
+<nav id="cupTabs" aria-label="Golf Cup"><button id="tab-stand" class="active" onclick="tab('stand')">Resultater</button><button id="tab-rounds" onclick="tab('rounds')">Alle runder</button><button data-edit id="tab-players" onclick="tab('players')">Spillere</button></nav>
+<section id="stand"><div data-edit class="panel"><h3>Registrer runde</h3><div class="row"><label>Spiller<select id="who" style="width:100%;padding:10px;font-size:16px"></select></label><label>Brutto slag<input id="gross" type="number" min="0" step="1" inputmode="numeric" placeholder="Slag"></label><button onclick="addRound()">Lagre</button></div></div><div class="panel resultat-panel"><h3 class="resultat-tittel">Stilling</h3><div class="scroll"><table><thead><tr><th scope="col" aria-label="Plassering"></th><th>Spiller</th><th>Tildelte slag</th><th>Brutto</th><th>Netto</th></tr></thead><tbody id="board"></tbody></table></div></div></section>
+<section id="rounds" class="hidden"><div class="panel resultat-panel"><h3 class="resultat-tittel">Alle spilte runder</h3><div class="scroll"><table><thead id="roundHead"></thead><tbody id="roundBody"></tbody></table></div></div></section>
+<section data-edit id="players" class="hidden"><div class="panel"><h3>Administrer spillere</h3><div id="playerRows"></div><div class="row"><label>Nytt navn<input id="newName" maxlength="10" placeholder="Navn"></label><label>HCP<input id="newHcp" type="number" step="0.1" value="0" inputmode="decimal"></label><button onclick="addPlayer()">Legg til</button></div></div></section>
+<section id="stableford" class="hidden"><div class="panel sf-main-panel"><button type="button" id="startRound3" class="primary3">＋ Registrer ny runde</button><div hidden><label hidden>Spiller<input id="sfName" list="sfNames"><datalist id="sfNames"></datalist></label><label>Land<input id="sfCountry"></label><label>Bane<input id="sfCourse"></label><label>Utslagssted<input id="sfTee"></label></div><div id="coursePicker3" class="panel"><label>Velg bane og utslagssted<select id="sfPrevious" style="width:100%;font-size:16px"></select></label> </div><div hidden><label hidden>Handicapindeks<input id="sfHcp" type="number" step="0.1"></label><label>Slope<input id="sfSlope" type="number"></label><label>Course Rating<input id="sfCR" type="number" step="0.1"></label></div><p id="sfAllowance" hidden></p><div class="scroll" hidden><table><thead><tr><th>Hull</th><th>Par</th><th>Indeks</th><th>Brutto</th><th>Mottatt</th><th>Poeng</th></tr></thead><tbody id="sfRows"></tbody></table></div><p id="sfTotal" hidden></p><div id="sfMulti"><div class="sf-setup-actions"><button type="button" id="sfPlayerToggle" hidden aria-expanded="false" aria-controls="sfPlayerPanel">Vis spillere</button></div><div id="roundEntry" hidden><h3 id="roundTitle3">Scorekort</h3><div id="sfPlayerPanel" hidden><button type="button" onclick="sfMultiLoad()">Hent spillere fra valgt turnering</button><p class="note">Velg bane og utslagssted ovenfor. Alle bruker valgt tee som standard; spillehandicap kan justeres individuelt.</p><div id="sfMultiPlayers"></div></div><fieldset id="quickScores"><legend>Hurtigregistrering</legend>
+<div class="quick-select"><label>Spiller<select id="quickPlayer"></select></label><label>Hull<select id="quickHole"></select></label></div><div class="quick-facts" id="quickFacts" aria-live="polite"><strong class="quick-fact" id="quickPar">Par –</strong><strong class="quick-fact" id="quickIndex">Index –</strong><strong class="quick-fact" id="quickReceived">Tildelte slag –</strong></div><p id="quickProgress3" class="quick-progress" aria-live="polite"></p><div id="quickKeys" aria-label="Bruttoslag"></div><div class="quick-actions3"><button type="button" id="quickBack3">← Tilbake</button><button type="button" id="quickSkip3">Hopp over →</button></div><small id="quickStatus" role="status"></small></fieldset><details id="scorecard3"><summary>Vis hele scorekortet</summary><div class="scroll sf-card-frame"><table id="sfMultiCard"></table></div></details><div class="sf-round-actions"><button type="button" class="primary3" onclick="sfMultiSave()">Ferdig Registrert og Lagre Runde</button><button type="button" hidden id="sfNewRound">Ny runde</button></div></div> <div class="sf-footer-actions"><a class="home-return" id="sfResultsButton" href="#stableford-resultater">Resultater</a><a class="home-return" id="sfD1Button" href="#lagrede-runder">Lagrede runder</a><button type="button" id="openManual">Baner</button></div> <button hidden id="sfTransfer" onclick="sfUpload(null)">Overfør lokale eller ventende runder</button><p id="sfMultiStatus" role="status"></p></div></div></section>
+<div class="panel sync-panel3"><p id="syncStatus" role="status">Henter turneringer …</p><button type="button" id="refresh3" onclick="document.getElementById('reload').click()">Oppdater fra D1</button><div class="admin-actions" id="adminTools3"><button id="reload" onclick="refreshCup()">Oppdater</button> <button type="button" aria-label="Dok. – appdokumentasjon" aria-expanded="false" aria-controls="app-docs" onclick="const guide=document.getElementById('app-docs'); guide.hidden=!guide.hidden; this.setAttribute('aria-expanded', String(!guide.hidden))">Dok.</button> <button type="button" aria-controls="app-link" aria-expanded="false" onclick="const panel=document.getElementById('app-link'); panel.hidden=!panel.hidden; this.setAttribute('aria-expanded', String(!panel.hidden))">Lenke</button> <button hidden id="publish" onclick="publishCup()">Overfør til D1</button> <button hidden id="original" onclick="downloadLocal('purra-before-d1','purra-for-d1.json')">Last ned kopi fra før overføring</button> <button hidden id="pending" onclick="downloadLocal(pendingKey,'purra-ulagret.json')">Last ned ulagret endring</button> <button type="button" hidden id="cleanCup" onclick="clearCupCopies()">Slett gamle lokale Golf Cup-kopier</button> <button id="login" aria-controls="credentials" aria-expanded="false" disabled onclick="loginCup()">Admin login</button><button type="button" id="backupNav" hidden>Sikkerhetskopi</button></div><p id="app-link" hidden><a href="https://mrrunewinger-lgtm.github.io/Golf-cup/v3.0/" style="overflow-wrap:anywhere">https://mrrunewinger-lgtm.github.io/Golf-cup/v3.0/</a></p><form hidden id="credentials" onsubmit="authenticate(event)"><label>Administratorpassord <input id="secret" type="password" required autocomplete="current-password"></label><button>Logg inn</button></form></div>
+<footer class="old-footer3">
+<div id="app-docs" class="panel" hidden>
+<h3>Resultater og runder</h3>
+<p>Velg turnering øverst. Under «Resultater» ser du brutto og netto fra første gyldige runde. Begge summer gjelder de samme opptil fire beste nettorundene. Nettoscoren er brutto slag minus spillerens faste handicap. Med 95 slag og handicap 18 blir nettoscoren 77.</p>
+<p>Hver spiller kan registrere opptil ti runder. Etter fire gyldige runder får spilleren en plassering. Lavest sum av de fire beste nettoscorene vinner. Runder med 0 slag vises i oversikten og holdes utenfor beregningen.</p>
+<p>Åpne «Alle runder» for å se brutto og netto per runde. Grønne felt viser rundene som teller. Sveip sidelengs for å se flere runder. Trykk «Oppdater» for å hente siste resultatliste.</p>
+<h3>For administrator</h3>
+<p>Trykk «Admin login» og logg inn. Under «Resultater» velger du spiller, skriver inn brutto slag og trykker «Lagre». For å rette eller slette en runde, trykk på resultatet under «Alle runder».</p>
+<p>Under «Spillere» kan du endre navn og handicap. Endrer du handicap, beregnes også tidligere nettoscorer på nytt. Når du er logget inn, finner du eksport og import under «Sikkerhetskopi».</p>
+</div>
+<a class="home-return" id="homeReturn" href="#forside">Forside</a>
+</footer>
+</main>
+<dialog id="roundLogin3" aria-labelledby="roundLoginTitle3">
+<form id="roundLoginForm3"><h3 id="roundLoginTitle3">Administrator</h3><p>Logg inn for å lagre runden i D1.</p><label>Administratorpassord<input type="password" required autocomplete="current-password" id="roundPassword3"></label><p id="roundLoginStatus3" role="status"></p><div class="course-actions"><button type="submit" class="primary3">Logg inn og lagre</button><button type="button" id="roundLoginCancel3">Avbryt</button></div></form></dialog>
+<main id="manualCourse" hidden>
+  <section class="panel">
+    <button type="button" id="backManual">Tilbake til Stableford</button>
+    <h2 tabindex="-1" id="manualTitle">Registrer bane</h2>
+    <div class="course-actions" style="margin-bottom:12px">
+      <label style="flex:1 1 100%">Eksisterende bane<select id="addTeeSource"><option value="">Velg bane og utslagssted …</option></select></label>
+      <button type="button" id="addTeeFromSaved" disabled>Legg til nytt utslagssted</button>
+    </div>
+    <details id="editSavedCourse">
+      <summary>Endre lagret bane</summary>
+      <label>Lagret bane og utslagssted<select id="editCourseSelect"><option value="">Velg bane …</option></select></label>
+      <div id="editCourseFields" hidden>
+        <p id="editCourseTitle"></p>
+        <label>Kallenavn (valgfritt)<input id="editCourseAlias" maxlength="40" placeholder="F.eks. Roda Golf"></label>
+        <button type="button" id="saveCourseAlias">Lagre kallenavn</button>
+        <div class="course-edit-meta">
+          <label>Slope<input id="editCourseSlope" type="number" inputmode="numeric" min="55" max="155" step="1"></label>
+          <label>Course Rating<input id="editCourseRating" type="number" inputmode="decimal" min="0.1" step="0.1"></label>
+        </div>
+        <div class="course-edit-grid" id="editCourseHoles"></div>
+        <div class="course-actions">
+          <button type="button" class="active" id="saveCourseHoles">Lagre endringer i D1</button>
+          <button type="button" id="reloadCourseHoles">Hent siste verdier</button>
+          <button type="button" id="cancelCourseHoles">Avbryt</button>
+        </div>
+      </div>
+      <p id="editCourseStatus" role="status"></p>
+    </details>
+    <form id="courseSearch">
+      <label>Banenavn<input id="courseQuery" type="search" enterkeyhint="search" placeholder="F.eks. Roda Golf"></label>
+      <details>
+        <summary>Filtrer på land</summary>
+        <label>Land (valgfritt)<input id="courseCountryFilter" enterkeyhint="search"></label>
+      </details>
+      <div class="course-actions">
+        <button type="submit" id="sfSearch">Søk etter bane</button>
+        <button type="button" id="enterManual">Registrer manuelt</button>
+      </div>
+      <p id="sfLookupStatus" role="status"></p>
+      <label id="courseMatches" hidden>Velg bane<select id="sfMatches"></select></label>
+      <label id="courseTees" hidden>Velg utslagssted og ratinggruppe<select id="sfTees"></select></label>
+    </form>
+    <div id="courseDetails" hidden>
+      <div class="row">
+        <label>Bane<input id="manualName"></label>
+        <label>Land<input id="manualCountry"></label>
+      </div>
+      <label>Kallenavn (valgfritt)<input id="manualAlias" maxlength="40" placeholder="F.eks. Roda Golf"></label>
+      <label>Utslagssted og ratinggruppe<input id="manualTee" placeholder="F.eks. Gult (herre) / Rødt (dame)"></label>
+      <div class="row">
+        <label>Slope<input type="number" inputmode="numeric" id="manualSlope" min="55" max="155"></label>
+        <label>Course Rating<input type="number" inputmode="decimal" step="0.1" id="manualRating"></label>
+      </div>
+      <p class="note">Gi hvert utslagssted og ratinggruppe eget navn. Bruk verdiene fra skårkortet. Hvis rating mangler, kan tildelte slag angis under «Vis spillere».</p>
+      <details id="courseHoles">
+        <summary>Par og indeks for 18 hull</summary>
+        <details id="coursePaste">
+          <summary>Lim inn alle 18 hull</summary>
+          <p class="note">Lim inn 18 tall i hvert felt, skilt med mellomrom, komma eller linjeskift.</p>
+          <label>Par<textarea id="courseParList" rows="2" placeholder="4 4 3 5 …"></textarea></label>
+          <label>Indeks<textarea id="courseIndexList" rows="2" placeholder="7 1 15 3 …"></textarea></label>
+          <button type="button" id="applyCourseHoles">Fyll inn hullene</button>
+          <p id="coursePasteStatus" role="status"></p>
+        </details>
+        <div id="manualHoles">
+          <table>
+            <caption>Front (1–9)</caption>
+            <thead><tr><th scope="col">Hull</th><th scope="col">Par</th><th scope="col">Indeks</th></tr></thead>
+            <tbody id="manualFront"></tbody>
+          </table>
+          <table>
+            <caption>Back (10–18)</caption>
+            <thead><tr><th scope="col">Hull</th><th scope="col">Par</th><th scope="col">Indeks</th></tr></thead>
+            <tbody id="manualBack"></tbody>
+          </table>
+        </div>
+      </details>
+      <div class="course-actions">
+        <button type="button" class="active" id="manualSaveUse">Lagre og bruk bane</button>
+        <button type="button" id="manualSave">Lagre til senere</button>
+        <button type="button" id="transferCourses" hidden>Overfør lokale baner til D1</button>
+        <button type="button" id="manualAdd" hidden>Legg til utslagssted</button>
+        <button type="button" id="sfClearCourse">Tøm banedata</button>
+      </div>
+      <p role="status" id="manualStatus"></p>
+    </div>
+    <dialog id="courseLoginDialog" aria-labelledby="courseLoginTitle">
+      <form id="courseLoginForm">
+        <h3 id="courseLoginTitle">Admininnlogging</h3>
+        <p id="courseLoginAction"></p>
+        <label>Administratorpassord<input id="courseLoginPassword" type="password" required autocomplete="current-password"></label>
+        <p id="courseLoginStatus" role="status" aria-live="polite"></p>
+        <div class="course-actions">
+          <button type="submit" class="active" id="courseLoginSubmit">Logg inn</button>
+          <button type="button" id="courseLoginCancel">Avbryt</button>
+        </div>
+      </form>
+    </dialog>
+  </section>
+</main>
+<main id="savedRoundsPage" hidden>
+  <section class="panel">
+    <a class="home-return" id="backSavedRounds" href="#stableford">Tilbake til Stableford</a>
+    <h2 class="resultat-tittel" id="savedRoundsTitle">Lagrede Runder</h2>
+    <p id="sfD1Status" role="status"></p>
+    <button type="button" id="refreshSavedRounds">Oppdater fra D1</button>
+  </section>
+  <div id="sfD1List"></div>
+  <dialog id="savedRoundLoginDialog" aria-labelledby="savedRoundLoginTitle">
+    <form id="savedRoundLoginForm">
+      <h3 id="savedRoundLoginTitle">Admininnlogging</h3>
+      <p id="savedRoundLoginAction"></p>
+      <label>Administratorpassord<input id="savedRoundLoginPassword" type="password" required autocomplete="current-password"></label>
+      <p id="savedRoundLoginStatus" role="status" aria-live="polite"></p>
+      <div class="course-actions">
+        <button type="submit" class="active" id="savedRoundLoginSubmit">Logg inn</button>
+        <button type="button" id="savedRoundLoginCancel">Avbryt</button>
+      </div>
+    </form>
+  </dialog>
+</main>
+<main id="stablefordResultsPage" hidden>
+  <section class="panel">
+    <h2 class="resultat-tittel" id="sfResultsTitle">Stableford-resultater</h2>
+    <p id="sfResultsStatus" role="status"></p>
+  </section>
+  <div id="sfResultsList"></div>
+  <section class="panel stableford-results-actions">
+    <a class="home-return" id="backStablefordResults" href="#stableford">Tilbake til Stableford</a>
+    <button type="button" id="refreshStablefordResults">Oppdater fra D1</button>
+  </section>
+</main>
+<main id="backupPage" hidden>
+  <section class="panel">
+    <h2 id="backupTitle" tabindex="-1" class="resultat-tittel">Sikkerhetskopi</h2>
+    <div class="backup-actions">
+      <button type="button" id="backupExport" onclick="exportData()">Eksporter sikkerhetskopi</button>
+      <p class="note" style="margin:0">Eksporten inneholder Golf Cup-turneringene, spillerne og rundene deres. Stableford-runder og baneregister inngår ikke.</p>
+      <label>Importer sikkerhetskopi<input id="backupImport" type="file" accept=".json,application/json" onchange="importData(event)"></label>
+      <p class="note" style="margin:0">Import erstatter alle Golf Cup-turneringer i D1 etter bekreftelse.</p>
+      <p id="backupStatus" role="status"></p>
+    </div>
+  </section>
+  <div class="backup-footer">
+    <a class="home-return" id="backupBack" href="#golf-cup">Tilbake</a>
+    <button type="button" id="backupLogout">Logg ut</button>
+  </div>
+</main>
+<nav id="bottomNav3" aria-label="Hovedmeny" hidden>
+<a href="#forside" data-nav="home"><span aria-hidden="true">⌂</span>Forside</a>
+<a href="#stableford" data-nav="new"><span aria-hidden="true">＋</span>Ny runde</a>
+<a href="#stableford-resultater" data-nav="results"><span aria-hidden="true">🏆</span>Resultater</a>
+<a href="#lagrede-runder" data-nav="rounds"><span aria-hidden="true">▤</span>Runder</a>
+<a href="#administrasjon" data-nav="admin"><span aria-hidden="true">⚙</span>Admin</a>
+</nav>
+<script>
+function updateNav3(page){
+ const nav=document.getElementById('bottomNav3');
+ const cup=page==='#golf-cup';
+ const links=nav.querySelectorAll('a');
+ links[2].href=cup?'#golf-cup':'#stableford-resultater';
+ links[3].href=cup?'#golf-cup':'#lagrede-runder';
+ links[2].onclick=cup?e=>{e.preventDefault();tab('stand');window.scrollTo(0,0)}:null;
+ links[3].onclick=cup?e=>{e.preventDefault();tab('rounds');window.scrollTo(0,0)}:null;
+ links[1].onclick=()=>{document.body.classList.add('round-started3');if(location.hash==='#stableford')startRound3()};
+ const active=({'#stableford':'new','#stableford-resultater':'results','#lagrede-runder':'rounds','#administrasjon':'admin','#golf-cup':'results'})[page];
+ for(const link of links){if(link.dataset.nav===active)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current')}
+}
+function updateProgress3(){
+ if(typeof multi==='undefined')return;
+ const selected=multi.filter(p=>p.selected);
+ const total=selected.length*18;
+ const done=selected.reduce((sum,p)=>sum+p.scores.filter(v=>v!=='').length,0);
+ document.getElementById('quickProgress3').textContent=total?done+' av '+total+' hullscorer registrert':'Velg spillere';
+ document.getElementById('startRound3').textContent=done?'Fortsett runde':'＋ Registrer ny runde';
+}
+function advanceQuick3(step){
+ const p=quickPlayer.selectedIndex,h=quickHole.selectedIndex,count=quickPlayer.length;
+ if(!count||p<0||h<0)return;
+ const i=Math.max(0,Math.min(count*18-1,h*count+p+step));
+ quickPlayer.selectedIndex=i%count;quickHole.selectedIndex=Math.floor(i/count);quickPlayerIndex=quickPlayer.value;
+}
+function startRound3(){
+ document.body.classList.add('round-started3');
+ const list=document.getElementById('sfPrevious');
+ if(!list.value && previousCourses.length){
+  const i=previousCourses.findIndex(c=>courseKey(c)===legacyValue('purra-ui3-course'));
+  if(i>=0){list.value=String(i);list.onchange()}
+ }
+ list.focus();
+}
+function requestRoundLogin3(){
+ const dialog=el('roundLogin3');el('roundPassword3').value='';el('roundLoginStatus3').textContent='';
+ if(!dialog.open)dialog.showModal();el('roundPassword3').focus();
+}
+const KEY = 'purra-golf-cup-v16';
+const LEGACY_KEY = 'purra-golf-cup-v14';
+
+function legacyValue(key) {
+  try { return localStorage.getItem(key); } catch { return null; }
+}
+function readLocal(key) {
+  try { return JSON.parse(legacyValue(key)); } catch { return null; }
+}
+function clearLegacy(key) {
+  try { localStorage.removeItem(key); } catch {}
+}
+
+function firstTournament(players) {
+  const id = crypto.randomUUID();
+  return {activeId: id, tournaments: [{id, name: 'Purra Golf Cup', players}]};
+}
+
+function loadState() {
+  const saved = readLocal(pendingKey) || readLocal(KEY);
+  if (saved) return normalizeBackup(saved);
+  const legacy = readLocal(LEGACY_KEY);
+  if (legacy) return normalizeBackup(legacy);
+  const players = Array.from({length: 8}, (_, index) => ({
+    id: crypto.randomUUID(), name: 'Spiller ' + (index + 1), hcp: 0, rounds: []
+  }));
+  return firstTournament(players);
+}
+
+function activeTournament() {
+  return state.tournaments.find(tournament => tournament.id === state.activeId);
+}
+
+
+const api = 'https://purra-cup-sync.ruwi60.workers.dev/api/state';
+const pendingKey = 'purra-d1-unsent';
+let unsavedCup = null;
+let password = '', revision = null, ready = false, busy = false, shared = false;
+const el = id => document.getElementById(id);
+function message(text) { el('syncStatus').textContent = text; el('backupStatus').textContent = text; }
+function controls() {
+  el('backupNav').hidden = !password;
+  el('backupNav').disabled = busy;
+  el('backupExport').disabled = !password || busy;
+  el('backupImport').disabled = !password || !ready || busy || !shared;
+  el('backupLogout').disabled = busy;
+  if(!password)el('backupPage').hidden=true;
+  el('adminTools3').classList.toggle('admin-logged3',Boolean(password));
+  const editing = Boolean(password && ready && !busy && shared);
+  document.body.classList.toggle('editing', editing);
+  el('login').disabled = busy || !ready;
+  const open = !el('credentials').hidden;
+  el('login').setAttribute('aria-expanded', String(open));
+  el('login').textContent = password ? 'Logg ut' : open ? 'Lukk innlogging' : 'Admin login';
+  el('publish').hidden = !(password && ready && !shared);
+  el('publish').disabled = busy;
+  el('reload').disabled = busy;
+  el('original').hidden = !legacyValue('purra-before-d1');
+  el('pending').hidden = !unsavedCup && !legacyValue(pendingKey);
+  el('cleanCup').hidden = !(password && ready && shared &&
+    [KEY, LEGACY_KEY, pendingKey, 'purra-before-d1'].some(legacyValue));
+  el('tournament').disabled = busy;
+}
+function downloadLocal(key, filename) {
+  const a = document.createElement('a');
+  const data = (key === pendingKey && unsavedCup) || legacyValue(key);
+  if (!data) return;
+  a.href = URL.createObjectURL(new Blob([data], {type:'application/json'}));
+  a.download = filename; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+function clearCupCopies() {
+  if (!password || !ready || !shared || !confirm(
+    'Slette gamle Golf Cup-kopier fra denne enheten? Kontroller først at alle turneringer og runder finnes i D1, og eksporter eventuelle avvik.'
+  )) return;
+  [KEY, LEGACY_KEY, pendingKey, 'purra-before-d1'].forEach(clearLegacy);
+  controls();
+}
+async function refreshCup() {
+  if (busy) return;
+  busy = true; controls();
+  try {
+    const response = await fetch(api, {cache:'no-store'});
+    if (!response.ok) throw Error();
+    const result = await response.json();
+    const selected = legacyValue('purra-ui3-tournament') || state.activeId;
+    shared = result.state !== null;
+    state = shared ? normalizeBackup(result.state) : loadState();
+    if (state.tournaments.some(t=>t.id===selected)) state.activeId=selected;
+    revision = result.revision; ready = true;
+    message(shared ? '' : 'Ingen felles turnering ennå. Åpne appen på administratorens iPhone for å overføre lokale turneringer.');
+    render();
+    if (location.hash==='#stableford' && typeof sfPlayers==='function') sfPlayers();
+    if (!el('savedRoundsPage').hidden) renderD1Groups();
+    if (!el('stablefordResultsPage').hidden) renderStablefordResults();
+  } catch { ready = false; message('Kunne ikke hente fra D1. Viser sist åpnede oversikt. Trykk Oppdater.'); }
+  finally { busy = false; controls(); }
+}
+async function loginCup() {
+  if (password) { password=''; el('credentials').hidden=true; controls(); return; }
+  const form = el('credentials');
+  form.hidden = !form.hidden;
+  if (form.hidden) el('secret').value = '';
+  else el('secret').focus();
+  controls();
+}
+async function verifyAdminPassword(value) {
+  let response;
+  try {
+    response=await fetch(api,{method:'POST',headers:{Authorization:'Bearer '+encodeURIComponent(value)}});
+  } catch {
+    throw Error('Appen fikk ikke kontakt med innloggingstjenesten. Kontroller nett og prøv igjen.');
+  }
+  if (!response.ok) {
+    const detail = await response.json().catch(() => ({}));
+    throw Error(detail.code === 'admin_unconfigured' ? 'ADMIN_PASSWORD mangler i produksjon på purra-cup-sync.' :
+      response.status === 401 ? 'Passordet ble avvist. Bruk administratorpassordet for Golf Cup.' :
+      'Innloggingstjenesten svarte med HTTP ' + response.status + '.');
+  }
+  password=value; el('secret').value=''; el('credentials').hidden=true;
+  message(shared?'Administrator er innlogget.':'Kontroller spillerne og rundene før du trykker «Overfør til D1».');
+}
+async function authenticate(event) {
+  event.preventDefault(); if(busy) return;
+  const value=el('secret').value;
+  busy=true; controls();
+  try { await verifyAdminPassword(value); }
+  catch(error) { message(error.message); }
+  finally {busy=false;controls();}
+}
+async function save() {
+  if (!password || !ready || busy) return;
+  busy=true; controls();
+  const draft=JSON.stringify(state);
+  try {
+    unsavedCup = draft;
+    message('Lagrer i D1 …');
+    const response=await fetch(api,{method:'PUT',headers:{Authorization:'Bearer '+encodeURIComponent(password),'Content-Type':'application/json'},body:JSON.stringify({state,revision})});
+    if(!response.ok) throw Error(response.status===409?'En annen endring er lagret i D1.':'D1 kunne ikke bekrefte lagringen.');
+    revision=(await response.json()).revision; shared=true;
+    unsavedCup = null;
+    if (legacyValue(pendingKey) === draft) clearLegacy(pendingKey);
+    message('Lagret i D1.'); render();
+  } catch(error) {
+    ready=false;
+    message('Lagring ikke bekreftet i D1. Last ned endringen ved behov, og trykk Oppdater for å kontrollere hva som ble lagret.');
+  } finally {busy=false;controls();}
+}
+function publishCup() {
+  if(shared || !password || busy || !ready) return;
+  if(confirm('Overføre alle turneringene som vises her til felles resultatliste? Spillernavn, handicap og runder blir synlige via applenken.')) save();
+}
+
+
+function switchTournament(id) {
+  const previousId = state.activeId;
+  if (!state.tournaments.some(tournament => tournament.id === id)) return;
+  if (id === previousId) return;
+  const hasScores = multi.some(player => player.scores?.some(score => score !== ''));
+  if (multiTournamentId === previousId && hasScores &&
+      !confirm('Bytte turnering? Det påbegynte Stableford-scorekortet blir forkastet.')) {
+    document.getElementById('tournament').value = previousId;
+    return;
+  }
+  state.activeId = id;
+  try{localStorage.setItem('purra-ui3-tournament',id)}catch{}
+  sfEditingRoundId = null;
+  if (multiTournamentId === previousId) {
+    multi = [];
+    multiTournamentId = null;
+  }
+  document.getElementById('gross').value = '';
+  render();
+  sfPlayers();
+}
+
+function newTournament() {
+  const name = prompt('Navn på ny turnering (gjerne med årstall)')?.trim();
+  if (!name) return;
+  const players = activeTournament().players.map(({name, hcp}) => ({
+    id: crypto.randomUUID(), name, hcp, rounds: []
+  }));
+  const id = crypto.randomUUID();
+  state.tournaments.push({id, name, players});
+  state.activeId = id;
+  save();
+}
+
+function removeTournament() {
+  const current = activeTournament();
+  const remaining = state.tournaments.filter(t => t.id !== current.id);
+  const last = remaining.length === 0;
+  if (!confirm('Slette «' + current.name + '» og alle resultatene i turneringen?' + (last ? ' En ny, tom turnering opprettes.' : ''))) return;
+  state = last ? firstTournament([]) : {activeId: remaining[0].id, tournaments: remaining};
+  save();
+}
+
+function renameTournament() {
+  const tournament = activeTournament();
+  const name = prompt('Turneringsnavn', tournament.name)?.trim();
+  if (!name) return;
+  tournament.name = name;
+  save();
+}
+
+function esc(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function cupHandicap(p){return Math.round(Number(p.hcp))}
+function valid(p){return p.rounds.map((g,i)=>({g:Number(g),i,net:Number(g)-cupHandicap(p)})).filter(r=>Number.isFinite(r.g)&&r.g>0).sort((a,b)=>a.net-b.net||a.i-b.i)}
+function best(p){return valid(p).slice(0,4)}
+function score(p){return best(p).length===4?best(p).reduce((s,r)=>s+r.net,0):null}
+function fmt(n){return Number.isInteger(n)?String(n):n.toFixed(1)}
+function tab(selected) {
+  for (const id of ['stand', 'rounds', 'players', 'stableford']) {
+    document.getElementById(id).classList.toggle('hidden', id !== selected);
+  }
+  for (const button of document.querySelectorAll('#cupTabs button')) {
+    button.classList.toggle('active', button.id === 'tab-' + selected);
+  }
+}
+function addRound(){let p=activeTournament().players.find(x=>x.id===document.getElementById('who').value),raw=document.getElementById('gross').value.trim(),n=Number(raw);if(!p||raw===''||!Number.isInteger(n)||n<0){alert('Skriv inn et gyldig antall slag (0 eller mer).');return}if(p.rounds.length>=10){alert('Denne spilleren har allerede 10 runder.');return}p.rounds.push(n);document.getElementById('gross').value='';save()}
+function addPlayer(){let name=document.getElementById('newName').value.trim().slice(0,10),hcp=Number(document.getElementById('newHcp').value);if(!name||!Number.isFinite(hcp)){alert('Oppgi navn og gyldig handicap.');return}activeTournament().players.push({id:crypto.randomUUID(),name,hcp,rounds:[]});document.getElementById('newName').value='';save()}
+function updatePlayer(id){let p=activeTournament().players.find(x=>x.id===id),name=document.getElementById('n'+id).value.trim().slice(0,10),hcp=Number(document.getElementById('h'+id).value);if(!name||!Number.isFinite(hcp)){alert('Ugyldig navn eller handicap.');return}p.name=name;p.hcp=hcp;save()}
+function removePlayer(id){let p=activeTournament().players.find(x=>x.id===id);if(confirm('Slette '+p.name+' og alle rundene?')){activeTournament().players=activeTournament().players.filter(x=>x.id!==id);save()}}
+function editRound(id,i){if(!password||busy||!ready||!shared)return;let p=activeTournament().players.find(x=>x.id===id),raw=prompt('Brutto slag for runde '+(i+1)+' (skriv SLETT for å fjerne)',p.rounds[i]);if(raw===null)return;if(raw.trim().toUpperCase()==='SLETT'){if(confirm('Slette runden?')){p.rounds.splice(i,1);save()}return}let n=Number(raw);if(raw.trim()===''||!Number.isInteger(n)||n<0){alert('Ugyldig antall slag');return}p.rounds[i]=n;save()}
+function render(){const select = document.getElementById('tournament');
+select.innerHTML = state.tournaments.map(t => `<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('');
+select.value = state.activeId;
+let who=document.getElementById('who'),old=who.value;who.innerHTML=activeTournament().players.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');if(activeTournament().players.some(p=>p.id===old))who.value=old;
+let sorted=activeTournament().players.map(p=>{
+  const rounds=best(p);
+  const total=rounds.length?rounds.reduce((sum,r)=>sum+r.net,0):null;
+  const grossTotal=rounds.length?rounds.reduce((sum,r)=>sum+r.g,0):null;
+  return {p,total,grossTotal,count:rounds.length};
+}).sort((a,b)=>(a.total??Infinity)-(b.total??Infinity)||a.p.name.localeCompare(b.p.name,'no'));
+let prev=null,rank=0,qualified=0;
+document.getElementById('board').innerHTML=sorted.map(({p,total,grossTotal,count})=>{
+  const s=count===4?total:null;
+  if(s!==null){
+    qualified++;
+    if(s!==prev){rank=qualified;prev=s}
+  }
+return `<tr><td>${s===null?'':rank}</td><td class="name" title="${esc(p.name)}">${esc(p.name)}</td><td>${cupHandicap(p)}</td><td>${count?fmt(grossTotal):'–'}</td><td>${count?fmt(total):'–'}</td></tr>`}).join('');
+document.getElementById('roundHead').innerHTML='<tr><th>Spiller</th>'+Array.from({length:10},(_,i)=>'<th>R'+(i+1)+'</th>').join('')+'</tr>';document.getElementById('roundBody').innerHTML=activeTournament().players.map(p=>{let indices=new Set(best(p).map(r=>r.i));return `<tr><td class="name" title="${esc(p.name)}">${esc(p.name)}</td>`+Array.from({length:10},(_,i)=>`<td class="${indices.has(i)?'best':''}">${i<p.rounds.length?`<button class="round-btn" onclick="editRound('${p.id}',${i})">${p.rounds[i]}<span class="round-net">${Number(p.rounds[i])>0?'Netto '+fmt(Number(p.rounds[i])-cupHandicap(p)):'Ikke tellende'}</span></button>`:'–'}</td>`).join('')+'</tr>'}).join('');
+document.getElementById('playerRows').innerHTML=activeTournament().players.map(p=>`<div class="player"><input id="n${p.id}" maxlength="10" aria-label="Navn" value="${esc(p.name)}"><input id="h${p.id}" type="number" step="0.1" aria-label="Handicap" value="${Number(p.hcp)}"><button onclick="updatePlayer('${p.id}')">Lagre</button><button class="danger" onclick="removePlayer('${p.id}')">Slett</button></div>`).join('')}
+function exportData(){if(!password||busy||!state)return;let blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='purra-golf-cup-3.0-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function validPlayers(players) {
+  return Array.isArray(players) && players.every(player =>
+    player && typeof player.id === 'string' && /^[a-zA-Z0-9_-]+$/.test(player.id) &&
+    typeof player.name === 'string' && Number.isFinite(Number(player.hcp)) &&
+    Array.isArray(player.rounds) && player.rounds.length <= 10 &&
+    player.rounds.every(strokes => Number.isInteger(strokes) && strokes >= 0)
+  ) && new Set(players.map(player => player.id)).size === players.length;
+}
+
+function normalizeBackup(data) {
+  if (data && validPlayers(data.players)) return firstTournament(data.players);
+  const tournaments = data?.tournaments;
+  if (!Array.isArray(tournaments) || !tournaments.length ||
+      !tournaments.every(tournament => tournament && typeof tournament.id === 'string' &&
+        tournament.id && typeof tournament.name === 'string' && tournament.name.trim() &&
+        validPlayers(tournament.players)) ||
+      new Set(tournaments.map(tournament => tournament.id)).size !== tournaments.length ||
+      !tournaments.some(tournament => tournament.id === data.activeId)) {
+    throw new Error('Ugyldig sikkerhetskopi');
+  }
+  return {activeId: data.activeId, tournaments};
+}
+
+async function importData(event) {
+  const input = event.target;
+  const file = input.files[0];
+  if (!file) return;
+  try {
+    if(!password||!ready||busy||!shared)return;
+    const data = normalizeBackup(JSON.parse(await file.text()));
+    if(!password||!ready||busy||!shared)return;
+    if (confirm('Erstatte alle felles turneringer med sikkerhetskopien?')) {
+      const previous = state;
+      state = data;
+      try {
+        await save();
+      } catch (error) {
+        state = previous;
+        throw error;
+      }
+    }
+  } catch {
+    alert('Kunne ikke importere sikkerhetskopien.');
+  } finally {
+    input.value = '';
+  }
+}
+
+let state;
+try {
+  state = firstTournament([]);
+  render();
+  refreshCup();
+  window.addEventListener('focus',()=>{if(!password && ready) refreshCup();});
+} catch {
+  document.getElementById('syncStatus').textContent =
+    'Kunne ikke åpne Golf Cup. Åpne appen på nytt for å prøve igjen.';
+}
+</script><script>
+const sfKey='purra-stableford-v2-test';
+const sfGet=id=>document.getElementById(id);
+const sfNum=id=>sfGet(id).value.trim()===''?NaN:Number(sfGet(id).value);
+sfGet('sfRows').innerHTML=Array.from({length:18},(_,i)=>'<tr><td>'+(i+1)+'</td>'+['par','si','gross'].map(k=>'<td><input style="width:55px" type="number" inputmode="numeric" aria-label="'+k+' hull '+(i+1)+'" id="sf'+k+i+'" min="'+(k==='gross'?0:1)+'"></td>').join('')+'<td id="sfrecv'+i+'">–</td><td id="sfpts'+i+'" style="color:#a4f5ae">–</td></tr>').join('');
+function sfPlayers(){const series=activeTournament();if(!series)return;if(multiTournamentId!==series.id){if(multi.some(p=>p.scores.some(v=>v!==''))&&!confirm('Turneringen er endret. Forkaste det påbegynte Stableford-scorekortet og hente spillere fra '+series.name+'?'))return;multi=series.players.map(p=>({name:p.name,hcp:Number(p.hcp),selected:true,override:'',scores:Array(18).fill('')}));multiTournamentId=series.id;sfMultiRender()}sfGet('sfNames').replaceChildren();series.players.forEach(p=>{const o=document.createElement('option');o.value=p.name;sfGet('sfNames').append(o)})}
+sfGet('sfName').addEventListener('change',()=>{const p=activeTournament().players.find(p=>p.name===sfGet('sfName').value);if(p)sfGet('sfHcp').value=p.hcp;sfCalc()});
+function sfCalc(){
+ const h=sfNum('sfHcp'),slope=sfNum('sfSlope'),cr=sfNum('sfCR');
+ const holes=Array.from({length:18},(_,i)=>({par:sfNum('sfpar'+i),si:sfNum('sfsi'+i),g:sfNum('sfgross'+i)}));
+ sfGet('sfAllowance').textContent='';sfGet('sfTotal').textContent='';
+ holes.forEach((_,i)=>{sfGet('sfrecv'+i).textContent='–';sfGet('sfpts'+i).textContent='–'});
+ if(!['sfCountry','sfCourse','sfTee'].every(id=>sfGet(id).value.trim())||!Number.isFinite(h)||h>54||h< -10||!Number.isInteger(slope)||slope<55||slope>155||!Number.isFinite(cr)||cr<=0||holes.some(x=>!Number.isInteger(x.par)||x.par<3||x.par>6||!Number.isInteger(x.si)||x.si<1||x.si>18)||new Set(holes.map(x=>x.si)).size!==18){sfGet('sfTotal').textContent='Fyll inn bane, tee, handicap, slope, CR, par og unike hullindekser 1–18.';return null;}
+ const par=holes.reduce((a,x)=>a+x.par,0),ph=Math.round(h*slope/113+cr-par);
+ sfGet('sfAllowance').textContent='Spillehandicap: '+ph+' (100 % godtgjørelse)';
+ let points=0,played=0,gross=0,picked=0;
+ holes.forEach((x,i)=>{const received=ph>=0?Math.floor(ph/18)+(x.si<=ph%18?1:0):-(Math.floor(-ph/18)+(x.si>18-(-ph%18)?1:0));x.received=received;sfGet('sfrecv'+i).textContent=received;if(Number.isInteger(x.g)&&x.g>=0){const p=x.g===0?0:Math.max(0,2+x.par+received-x.g);x.points=p;sfGet('sfpts'+i).textContent=p;points+=p;played++;gross+=x.g;if(x.g===0)picked++;}});
+ sfGet('sfTotal').textContent=points+' poeng · '+played+'/18 hull'+(played===18&&!picked?' · Brutto '+gross:'')+' (0 = plukket opp)';
+ return {h,slope,cr,ph,holes,points,played,gross:picked?null:gross,name:sfGet('sfName').value.trim(),country:sfGet('sfCountry').value,course:sfGet('sfCourse').value,tee:sfGet('sfTee').value,date:new Date().toISOString()};
+}
+function sfHistory(){
+  const rounds=readLocal(sfKey);
+  return Array.isArray(rounds)?rounds:[];
+}
+const sfApi=api.replace('/api/state','/api/stableford');
+const sfPending='purra-stableford-pending-v1';
+let pendingScorecard=null;
+sfGet('sfNewRound').onclick=()=>{
+  if(sfSaving || pendingScorecard || !sfLastCard) return;
+  if(cardKey(sfMultiCalc())!==sfLastCard && !confirm('Forkaste endringene siden lagring og starte ny runde?')) return;
+  for(const player of multi) player.scores.fill('');
+  quickHole.selectedIndex=0;quickPlayerIndex=null;
+  sfLastCard='';
+  sfGet('sfNewRound').hidden=true;
+  sfMultiRender();
+  sfGet('sfMultiStatus').textContent='Ny runde er klar.';
+  sfGet('quickKeys').querySelector('button')?.focus();
+};
+let sfShared=[], sfSaving=false, sfLastCard='';
+const savedCourseKey='purra-saved-courses-v1';
+const coursesApi=api.replace('/api/state','/api/courses');
+let sharedCourses=[], courseSaving=false, courseRequest=0, courseAliases=new Map(), aliasSupported=false;
+function courseIdentity(r){return JSON.stringify([r.country,r.course].map(v=>String(v||'').trim().toLowerCase()))}
+function courseAlias(r){return courseAliases.get(courseIdentity(r))||''}
+function courseDisplay(r){return courseAlias(r)||r.course||''}
+function courseLabel(r){return [courseDisplay(r),r.tee,r.country].filter(Boolean).join(' · ')}
+function aliasPayload(r,alias){return {country:String(r.country||''),course:r.course,alias}}
+const localCourses=()=>readLocal(savedCourseKey) || [];
+
+async function fetchCourses() {
+  const request=++courseRequest;
+  const res=await fetch(coursesApi,{cache:'no-store'});
+  if(!res.ok)throw Error();
+  const {courses,aliases}=await res.json();
+  if(!Array.isArray(courses))throw Error();
+  if(request===courseRequest){
+    sharedCourses=courses;
+    const prior=JSON.stringify([...courseAliases]);
+    aliasSupported=Array.isArray(aliases);
+    if(aliasSupported)courseAliases=new Map(aliases.map(a=>[a.id,a.alias]));
+    renderPreviousCourses();
+    if(JSON.stringify([...courseAliases])!==prior){
+      if(!sfGet('stablefordResultsPage').hidden)renderStablefordResults();
+      if(!sfGet('savedRoundsPage').hidden && !sfEditingRoundId)renderD1Groups();
+    }
+  }
+  return courses;
+}
+async function putCourses(courses, importExisting=false, alias) {
+  const res=await fetch(coursesApi,{method:'PUT',headers:{
+    Authorization:'Bearer '+encodeURIComponent(password),'Content-Type':'application/json'
+  },body:JSON.stringify({courses,importExisting,...(alias===undefined?{}:{alias})})});
+  if(!res.ok)throw Error(res.status===401?'Administratorinnloggingen er ikke gyldig.':res.status===400?'D1 avviste banedataene. Kontroller slope, Course Rating, par og indeks.':'D1 svarte med feil (HTTP '+res.status+').');
+  if(!(await res.json()).saved)throw Error('D1 bekreftet ikke lagringen.');
+}
+async function transferCourses() {
+  const msg=sfGet('manualStatus');
+  if(!password){msg.textContent='Logg inn som administrator for å overføre banene.';return}
+  if(courseSaving)return;
+  const raw=legacyValue(savedCourseKey);
+  const courses=localCourses();
+  if(!Array.isArray(courses)||!courses.length)return;
+  courseSaving=true;
+  try{
+    for(let offset=0;offset<courses.length;offset+=25){
+      await putCourses(courses.slice(offset,offset+25),true);
+    }
+    await fetchCourses();
+    const sharedKeys=new Set(sharedCourses.map(courseKey));
+    if(!courses.every(course=>sharedKeys.has(courseKey(course))))throw Error();
+    if(legacyValue(savedCourseKey)===raw)clearLegacy(savedCourseKey);
+    sfGet('transferCourses').hidden=!localCourses().length;
+    msg.textContent='Baner og utslagssteder er bekreftet i D1. Eksisterende banedata i D1 er beholdt.';
+  }catch{
+    msg.textContent='Overføringen kunne ikke bekreftes. Prøv igjen når du har nett.';
+  }finally{courseSaving=false}
+}
+function courseKey(r){
+  return JSON.stringify([r.country,r.course,r.tee].map(v=>String(v||'').trim().toLowerCase()));
+}
+function validCourseHoles(holes){
+  return Array.isArray(holes) && holes.length===18 &&
+    holes.every(h=>h && Number.isInteger(h.par) && h.par>=3 && h.par<=6 &&
+      Number.isInteger(h.si) && h.si>=1 && h.si<=18) &&
+    new Set(holes.map(h=>h.si)).size===18;
+}
+let previousCourses=[];
+function renderPreviousCourses(){
+  if(typeof renderCourseEditorChoices==='function')renderCourseEditorChoices();
+  const list=sfGet('sfPrevious');
+  const selected = list.value === "" ? null : previousCourses[Number(list.value)];
+  const courses=new Map();
+  for(const r of sfShared){
+    if(!r.course || !validCourseHoles(r.holes)) continue;
+    const key=courseKey(r);
+    const prior=courses.get(key);
+    if(!prior || String(r.date||'')>String(prior.date||'')) courses.set(key,r);
+  }
+  for(const r of sharedCourses) if(r.course && validCourseHoles(r.holes)) courses.set(courseKey(r),r);
+  previousCourses=Array.from(courses.values()).sort((a,b)=>courseDisplay(a).localeCompare(courseDisplay(b),'nb'));
+  list.replaceChildren(new Option(previousCourses.length?'Velg bane og utslagssted …':'Ingen lagrede baner',''));
+  previousCourses.forEach((r,i)=>list.add(new Option(courseLabel(r),i)));
+  const index=selected ? previousCourses.findIndex(r=>courseKey(r)===courseKey(selected)) : -1;
+  list.value=index<0?'':String(index);
+  sfGet('roundEntry').hidden=index<0;
+  sfGet('sfPlayerToggle').hidden=index<0;
+  list.disabled=!previousCourses.length;
+  const source=sfGet('addTeeSource');
+  const selectedSource=source.value;
+  source.replaceChildren(new Option(previousCourses.length?'Velg bane og utslagssted …':'Ingen lagrede baner',''));
+  for(const r of previousCourses)source.add(new Option(courseLabel(r),courseKey(r)));
+  source.value=[...source.options].some(option=>option.value===selectedSource)?selectedSource:'';
+  source.disabled=!previousCourses.length;
+  sfGet('addTeeFromSaved').disabled=!source.value;
+  if(document.querySelector('[data-player-tee]'))updateTeeChoices();
+}
+// Match the immutable tournament ID, never names or player rosters.
+function roundsForTournament(rounds, series){
+  return series?.id ? rounds.filter(round=>round?.seriesId===series.id) : [];
+}
+function savedGroups(rounds){
+  const sorted=rounds.slice().sort((a,b)=>Date.parse(b.date)-Date.parse(a.date));
+  const groups=[];
+  for(const r of sorted){
+    const group=groups.find(g=>{
+      const first=g[0];
+      if(r.groupId || first.groupId)return !!r.groupId && first.groupId===r.groupId;
+      return first.course===r.course && first.tee===r.tee && first.country===r.country &&
+        Math.abs(Date.parse(first.date)-Date.parse(r.date))<=5 && !g.some(p=>p.name===r.name);
+    });
+    if(group)group.push(r);
+    else groups.push([r]);
+  }
+  return groups;
+}
+let sfEditingRoundId=null;
+async function saveStablefordEdit(group,section){
+  const status=sfGet('sfD1Status');
+  if(!password){status.textContent='Logg inn som administrator for å redigere runder.';return}
+  const inputs=[...section.querySelectorAll('.saved-score-input')];
+  const values=new Map(inputs.map(input=>[input.dataset.roundId+':'+input.dataset.holeIndex,input.value.trim()]));
+  const updated=[];
+  for(const round of group){
+    if(!Array.isArray(round.holes)||round.holes.length!==18){status.textContent='Runden kan ikke redigeres fordi scorekortet mangler hullinformasjon.';return}
+    const holes=[];
+    for(let i=0;i<18;i++){
+      const raw=values.get(round.id+':'+i), hole=round.holes[i], gross=Number(raw);
+      if(raw===undefined||raw===''||!Number.isInteger(gross)||gross<0||!Number.isInteger(hole?.par)||!Number.isInteger(hole?.received)){
+        status.textContent='Skriv inn et gyldig bruttoslag på alle hull. 0 betyr plukket opp.';return
+      }
+      holes.push({...hole,g:gross,points:gross===0?0:Math.max(0,2+hole.par+hole.received-gross)});
+    }
+    const picked=holes.some(hole=>hole.g===0);
+    updated.push({...round,holes,played:18,gross:picked?null:holes.reduce((sum,hole)=>sum+hole.g,0),points:holes.reduce((sum,hole)=>sum+hole.points,0)});
+  }
+  const saveButton=section.querySelector('.saved-round-actions button');
+  if(saveButton)saveButton.disabled=true;
+  status.textContent='Lagrer endringer i D1 …';
+  try{
+    const response=await fetch(sfApi,{method:'PUT',headers:{Authorization:'Bearer '+encodeURIComponent(password),'Content-Type':'application/json'},body:JSON.stringify({rounds:updated})});
+    if(!response.ok||!(await response.json()).saved)throw Error();
+    sfEditingRoundId=null;
+    status.textContent=await sfRefresh()?'Runden er oppdatert i D1.':'Runden er oppdatert. Trykk Oppdater for å hente listen.';
+  }catch{
+    status.textContent='Kunne ikke bekrefte endringen. Behold siden åpen og prøv å lagre igjen.';
+    if(saveButton)saveButton.disabled=false;
+  }
+}
+// Older scorecards did not store the group's selected tee. Hide it only when
+// all players used the same known tee; keep mixed historical tees visible.
+function savedGroupStandardTee(group){
+  const normalize=value=>String(value??'').trim().toLowerCase();
+  const standards=new Set(group.map(p=>normalize(p.standardTee)).filter(Boolean));
+  if(standards.size===1)return [...standards][0];
+  if(standards.size>1)return '';
+  const tees=group.map(p=>normalize(p.tee));
+  return tees.length&&tees[0]&&tees.every(tee=>tee===tees[0])?tees[0]:'';
+}
+function savedPlayerTeeLabel(player, standardTee){
+  const tee=String(player.tee??'').trim();
+  return tee&&tee.toLowerCase()!==standardTee?tee:'';
+}
+let pendingSavedRoundAction=null, savedRoundLoginBusy=false, sfDeletingRound=false;
+function closeSavedRoundLogin(){
+  pendingSavedRoundAction=null;
+  sfGet('savedRoundLoginPassword').value='';
+  sfGet('savedRoundLoginStatus').textContent='';
+  const dialog=sfGet('savedRoundLoginDialog');
+  if(dialog.open)dialog.close();
+}
+function savedRoundActionTarget(action){
+  const series=activeTournament();
+  if(location.hash!=='#lagrede-runder'||series?.id!==action.seriesId)return null;
+  return savedGroups(roundsForTournament(sfShared,series)).find(group=>
+    group.length===action.ids.length && group.every(p=>action.ids.includes(p.id)))||null;
+}
+function savedRoundDescription(group){
+  const first=group[0], date=new Date(first.date);
+  return [courseDisplay(first),Number.isFinite(date.getTime())?date.toLocaleDateString('nb-NO'):null,group.map(p=>p.name).join(', ')].filter(Boolean).join('\n');
+}
+async function performSavedRoundAction(action){
+  if(!password||sfDeletingRound)return;
+  const status=sfGet('sfD1Status'), group=savedRoundActionTarget(action);
+  if(!group){status.textContent='Runden er endret eller ikke lenger tilgjengelig. Oppdater listen og velg på nytt.';return}
+  if(action.type==='edit'){
+    sfEditingRoundId=group[0].groupId||group[0].id;
+    sfRender();
+    return;
+  }
+  if(action.type!=='delete'||!confirm('Slette hele runden for alle disse spillerne fra D1?\n'+savedRoundDescription(group)))return;
+  sfDeletingRound=true;
+  status.textContent='Sletter runden fra D1 …';
+  try{
+    const response=await fetch(sfApi,{method:'DELETE',headers:{Authorization:'Bearer '+encodeURIComponent(password),'Content-Type':'application/json'},body:JSON.stringify({ids:group.map(p=>p.id)})});
+    if(!response.ok||!(await response.json()).deleted)throw Error();
+    status.textContent=await sfRefresh()?'Runden er slettet.':'Runden er slettet. Trykk Oppdater for å hente listen.';
+  }catch{status.textContent='Kunne ikke bekrefte slettingen. Oppdater listen og prøv igjen.'}
+  finally{sfDeletingRound=false}
+}
+function beginSavedRoundAction(type,group,seriesId){
+  if(savedRoundLoginBusy||sfDeletingRound)return;
+  const action={type,seriesId,ids:group.map(p=>p.id)};
+  if(password){void performSavedRoundAction(action);return}
+  pendingSavedRoundAction=action;
+  sfGet('savedRoundLoginAction').textContent=type==='delete'?'Logg inn for å slette runden.':'Logg inn for å redigere runden.';
+  sfGet('savedRoundLoginPassword').value='';
+  sfGet('savedRoundLoginStatus').textContent='';
+  const dialog=sfGet('savedRoundLoginDialog');
+  if(!dialog.open)dialog.showModal();
+  sfGet('savedRoundLoginPassword').focus();
+}
+sfGet('savedRoundLoginCancel').onclick=()=>{if(!savedRoundLoginBusy)closeSavedRoundLogin()};
+sfGet('savedRoundLoginDialog').addEventListener('cancel',event=>{
+  event.preventDefault();
+  if(!savedRoundLoginBusy)closeSavedRoundLogin();
+});
+sfGet('savedRoundLoginForm').onsubmit=async event=>{
+  event.preventDefault();
+  if(savedRoundLoginBusy||!pendingSavedRoundAction)return;
+  const status=sfGet('savedRoundLoginStatus');
+  if(busy){status.textContent='Vent litt og prøv igjen.';return}
+  const action=pendingSavedRoundAction;
+  savedRoundLoginBusy=true;busy=true;controls();
+  const fields=['savedRoundLoginSubmit','savedRoundLoginCancel','savedRoundLoginPassword'];
+  fields.forEach(id=>sfGet(id).disabled=true);
+  status.textContent='Logger inn …';
+  let success=false;
+  try{
+    await verifyAdminPassword(sfGet('savedRoundLoginPassword').value);
+    success=true;
+  }catch(error){status.textContent=error.message}
+  finally{
+    busy=false;savedRoundLoginBusy=false;controls();
+    fields.forEach(id=>sfGet(id).disabled=false);
+  }
+  if(pendingSavedRoundAction!==action||!sfGet('savedRoundLoginDialog').open)return;
+  if(!success){sfGet('savedRoundLoginPassword').focus();sfGet('savedRoundLoginPassword').select();return}
+  closeSavedRoundLogin();
+  await performSavedRoundAction(action);
+};
+function renderD1Groups(){
+  const list=sfGet('sfD1List');
+  list.replaceChildren();
+  const series=activeTournament();
+  const title=sfGet('savedRoundsTitle');
+  title.textContent='Lagrede Runder';
+  if(series)title.append(document.createElement('br'),document.createTextNode(series.name));
+  if(!series){list.textContent='Velg en turnering for å se lagrede runder.';return}
+  const rounds=roundsForTournament(sfShared,series);
+  if(!rounds.length){list.textContent='Ingen lagrede runder for denne turneringen.';return}
+  savedGroups(rounds).forEach((group,groupIndex)=>{
+    const first=group[0], date=new Date(first.date), roundKey=first.groupId||first.id;
+    const editing=sfEditingRoundId===roundKey;
+    const section=document.createElement('section'), details=document.createElement('details'), summary=document.createElement('summary');
+    section.className='panel saved-round';
+    details.open=groupIndex===0||editing;
+    summary.textContent=[Number.isFinite(date.getTime())?date.toLocaleDateString('nb-NO'):null,group.map(p=>p.name).join(', ')].filter(Boolean).join(' · ');
+    const course=document.createElement('span');
+    course.className='saved-round-course';course.textContent=courseDisplay(first);
+    summary.append(document.createElement('br'),course);
+    details.append(summary);
+    const frame=document.createElement('div'), table=document.createElement('table');
+    frame.className='scroll sf-card-frame';
+    const heading=table.createTHead().insertRow();
+    for(const title of ['Hull','Par','Index']){
+      const th=document.createElement('th');th.scope='col';th.textContent=title;heading.append(th);
+    }
+    const standardTee=savedGroupStandardTee(group);
+    for(const player of group){
+      const th=document.createElement('th');th.scope='col';th.textContent=player.name;
+      const label=savedPlayerTeeLabel(player,standardTee);
+      if(label){
+        const tee=document.createElement('small');tee.className='saved-tee';tee.textContent=label;th.append(tee);
+      }
+      heading.append(th);
+    }
+    const body=table.createTBody();
+    const sum=(holes,key)=>holes.length && holes.every(h=>Number.isFinite(h?.[key]))?holes.reduce((a,h)=>a+h[key],0):null;
+    for(let i=0;i<18;i++){
+      const holes=group.map(p=>p.holes?.[i]), h=holes.find(Boolean);
+      const row=body.insertRow();
+      row.insertCell().textContent=i+1;
+      for(const key of ['par','si']){
+        const same=holes.every(x=>x?.[key]===h?.[key]);
+        row.insertCell().textContent=same?(h?.[key]??'–'):'Var.';
+      }
+      for(let playerIndex=0;playerIndex<group.length;playerIndex++){
+        const hole=holes[playerIndex], player=group[playerIndex];
+        const cell=row.insertCell(), box=document.createElement('div'), gross=document.createElement('span');
+        box.className='hole-score';gross.className='saved-gross';
+        if(editing){
+          const input=document.createElement('input');
+          input.type='number';input.min='0';input.step='1';input.inputMode='numeric';
+          input.className='saved-score-input';input.value=hole?.g??'';
+          input.dataset.roundId=player.id;input.dataset.holeIndex=String(i);
+          input.setAttribute('aria-label',player.name+', hull '+(i+1)+', bruttoslag');
+          gross.append(input);
+        }else{
+          gross.textContent=hole?.g==null||hole.g===''?'–':hole.g===0?'–':String(hole.g);
+          if(hole?.g===0)gross.title='Plukket opp';
+        }
+        const detail=document.createElement('div'), dots=document.createElement('span'), points=document.createElement('span');
+        detail.className='score-details';dots.className='stroke-dots';
+        const received=hole?.received;
+        dots.textContent=Number.isInteger(received)&&Math.abs(received)<=100?(received<0?'−':'')+'•'.repeat(Math.abs(received)):'';
+        dots.title=Number.isInteger(received)?'Tildelte slag: '+received:'Tildelte slag ukjent';
+        points.textContent=Number.isFinite(hole?.points)?hole.points+'P':'–';
+        detail.append(dots,points);box.append(gross,detail);
+        if(holes.some(x=>x?.par!==h?.par || x?.si!==h?.si)){
+          const meta=document.createElement('small');meta.className='saved-hole-meta';
+          meta.textContent='Par '+(hole?.par??'–')+' · I '+(hole?.si??'–');box.append(meta);
+        }
+        cell.append(box);
+      }
+      if(i===8||i===17){
+        const half=body.insertRow();half.className='out-summary';
+        half.insertCell().textContent=i===8?'Ut':'INN';
+        half.insertCell().textContent=sum(group[0].holes?.slice(i-8,i+1)||[],'par')??'–';
+        half.insertCell();
+        for(const p of group){
+          const nine=p.holes?.slice(i-8,i+1)||[];
+          const gross=nine.length===9&&nine.every(h=>h.g>0)?sum(nine,'g'):'–';
+          const pts=sum(nine,'points');
+          half.insertCell().textContent=gross+'\n'+(pts===null?'–':pts+'P');
+        }
+      }
+    }
+    const foot=table.createTFoot();
+    for(const [label,key] of [['Brutto','gross'],['Netto','net'],['Poeng','points'],['Tildelte slag','ph']]){
+      const row=foot.insertRow(), title=row.insertCell();title.colSpan=3;title.textContent=label;
+      for(const p of group){
+        const holes=p.holes||[];
+        const net=holes.length===18 && holes.every(h=>h.g>0 && Number.isFinite(h.received))
+          ? holes.reduce((total,h)=>total+h.g-h.received,0) : null;
+        row.insertCell().textContent=(key==='net'?net:p[key])??'–';
+      }
+    }
+    frame.append(table);details.append(frame);
+    const actions=document.createElement('div');actions.className='saved-round-actions';
+    if(editing){
+      const save=document.createElement('button');save.type='button';save.dataset.edit='';save.textContent='Lagre endringer';
+      save.onclick=()=>saveStablefordEdit(group,section);
+      const cancel=document.createElement('button');cancel.type='button';cancel.dataset.edit='';cancel.textContent='Avbryt';
+      cancel.onclick=()=>{sfEditingRoundId=null;sfRender()};
+      actions.append(save,cancel);
+    }else{
+      const edit=document.createElement('button');edit.type='button';edit.textContent='Rediger runde';
+      edit.onclick=()=>beginSavedRoundAction('edit',group,series.id);
+      const remove=document.createElement('button');
+      remove.type='button';remove.className='danger';remove.textContent='Slett runde';
+      remove.onclick=()=>beginSavedRoundAction('delete',group,series.id);
+      actions.append(edit,remove);
+    }
+    details.append(actions);section.append(details);list.append(section);
+  });
+}
+async function refreshStablefordResults(){
+  const status=sfGet('sfResultsStatus');
+  status.textContent='Henter runder fra D1 …';
+  const [ok]=await Promise.all([sfRefresh(),fetchCourses().catch(()=>null)]);
+  status.textContent=ok?'':'Kunne ikke hente runder fra D1. Prøv Oppdater igjen.';
+}
+sfGet('refreshStablefordResults').onclick=refreshStablefordResults;
+function renderStablefordResults(){
+  const list=sfGet('sfResultsList'), title=sfGet('sfResultsTitle');
+  list.replaceChildren();
+  const series=activeTournament();
+  title.textContent='Stableford-resultater';
+  if(series)title.append(document.createElement('br'),document.createTextNode(series.name));
+  if(!series){list.textContent='Velg en serie for å se resultatene.';return}
+  const normName=name=>String(name||'').trim().toLocaleLowerCase('nb-NO');
+  const groups=savedGroups(roundsForTournament(sfShared,series)).reverse();
+  if(!groups.length){list.textContent='Ingen lagrede Stableford-runder funnet for denne serien.';return}
+  const metrics=[['gross','BS'],['net','NS'],['points','Poeng']];
+  const valueFor=(round,metric)=>{
+    if(!round)return null;
+    if(metric==='gross'){
+      return round.gross!==null&&round.gross!==undefined&&Number.isFinite(Number(round.gross))?Number(round.gross):null;
+    }
+    if(metric==='net'){
+      const gross=round.gross, handicap=Number(round.ph);
+      return gross!==null&&gross!==undefined&&Number.isFinite(Number(gross))&&Number.isFinite(handicap)?Number(gross)-handicap:null;
+    }
+    return Number.isInteger(round.points)?round.points:null;
+  };
+  // Compare only valid results within the same saved round, including ties.
+  const eligibleResult=(round,metric)=>{
+    if(!round||(round.played!=null&&Number(round.played)!==18))return false;
+    if(metric==='points')return Number.isInteger(round.points)&&round.points>=0;
+    if(!Number.isFinite(Number(round.gross))||Number(round.gross)<=0)return false;
+    return metric!=='net'||(round.ph!=null&&String(round.ph).trim()!==''&&Number.isFinite(Number(round.ph)));
+  };
+  const roundBests=groups.map(group=>Object.fromEntries(metrics.map(([metric])=>{
+    const values=group.filter(round=>eligibleResult(round,metric)).map(round=>valueFor(round,metric)).filter(value=>value!==null);
+    return [metric,values.length?(metric==='points'?Math.max(...values):Math.min(...values)):null];
+  })));
+  const playedNames=new Set(groups.flatMap(group=>group.map(round=>normName(round.name))));
+  const players=[...series.players.map(player=>player.name),...groups.flatMap(group=>group.map(round=>round.name))]
+    .filter((name,index,all)=>name&&playedNames.has(normName(name))&&all.findIndex(other=>normName(other)===normName(name))===index);
+  const section=document.createElement('section'),frame=document.createElement('div'),table=document.createElement('table');
+  section.className='panel';
+  frame.className='scroll';
+  const head=table.createTHead(), firstRow=head.insertRow(), secondRow=head.insertRow();
+  const playerHead=document.createElement('th');
+  playerHead.scope='col';playerHead.rowSpan=2;playerHead.textContent='Spiller';playerHead.className='result-player-head';firstRow.append(playerHead);
+  groups.forEach((group,index)=>{
+    const course=courseDisplay(group[0]);
+    const th=document.createElement('th');th.scope='colgroup';th.colSpan=3;
+    th.className='round-group-head';
+    const roundNumber=document.createElement('span');roundNumber.className='round-number';roundNumber.textContent='Runde '+(index+1);th.append(roundNumber);
+    if(course){const courseName=document.createElement('span');courseName.className='round-course';courseName.textContent=Array.from(String(course)).slice(0,10).join('');courseName.title=course;th.append(courseName)}
+    firstRow.append(th);
+    metrics.forEach(([,label],metricIndex)=>{
+      const cell=document.createElement('th');cell.scope='col';cell.textContent=label;
+      cell.className='round-cell '+(metricIndex===0?'round-start ':metricIndex===2?'round-end ':'round-middle');
+      secondRow.append(cell);
+    });
+  });
+  const totalHead=document.createElement('th');totalHead.scope='colgroup';totalHead.colSpan=3;totalHead.textContent='Sum';totalHead.className='sum-group-head';firstRow.append(totalHead);
+  metrics.forEach(([,label],metricIndex)=>{
+    const cell=document.createElement('th');cell.scope='col';cell.textContent=label;
+    cell.className='sum-cell '+(metricIndex===0?'round-start ':metricIndex===2?'round-end ':'round-middle');
+    secondRow.append(cell);
+  });
+  const body=table.createTBody();
+  players.forEach(name=>{
+    const key=normName(name),row=body.insertRow();
+    const playerCell=row.insertCell();playerCell.textContent=name;playerCell.className='result-player';
+    const rounds=groups.map(group=>group.find(round=>normName(round.name)===key)||null);
+    rounds.forEach((round,roundIndex)=>metrics.forEach(([metric,label],metricIndex)=>{
+      const value=valueFor(round,metric),cell=row.insertCell();
+      cell.textContent=value===null?'–':String(value);
+      cell.className='round-cell '+(metricIndex===0?'round-start ':metricIndex===2?'round-end ':'round-middle');
+      if(eligibleResult(round,metric)&&value!==null&&value===roundBests[roundIndex][metric]){
+        cell.classList.add('round-best');
+        const description=metric==='gross'?'Laveste brutto':metric==='net'?'Laveste netto':'Høyeste poeng';
+        cell.title=description+' i runden';
+        cell.setAttribute('aria-label',label+' '+value+' – '+cell.title);
+      }
+    }));
+    for(const [metric] of metrics){
+      const values=rounds.map(round=>valueFor(round,metric)).filter(value=>value!==null);
+      const cell=row.insertCell();cell.textContent=values.length?String(values.reduce((sum,value)=>sum+value,0)):'–';
+      cell.className='sum-cell series-total';
+    }
+  });
+  frame.append(table);section.append(frame);list.append(section);
+}
+async function refreshSavedRounds(){
+  const status=sfGet('sfD1Status');
+  renderD1Groups();
+  status.textContent='Henter runder fra D1 …';
+  const [ok]=await Promise.all([sfRefresh(),fetchCourses().catch(()=>null)]);
+  status.textContent=ok?'':'Kunne ikke oppdatere fra D1. Prøv Oppdater igjen.';
+}
+sfGet('refreshSavedRounds').onclick=refreshSavedRounds;
+function sfRender(){
+  renderD1Groups();
+  renderStablefordResults();
+  renderPreviousCourses();
+  sfGet('sfTransfer').hidden=!sfHistory().length&&!legacyValue(sfPending)&&!pendingScorecard;
+}
+async function sfRefresh(){
+  try{
+    const res=await fetch(sfApi,{cache:'no-store'});
+    if(!res.ok)throw Error();
+    sfShared=(await res.json()).rounds;
+    sfRender();
+    return true;
+  }catch{return false}
+}
+function cardKey(rows){return JSON.stringify(rows.map(({date,id,groupId,...r})=>r))}
+async function legacyRoundId(round, index){
+  const bytes=new TextEncoder().encode(JSON.stringify([round,index]));
+  const hash=new Uint8Array(await crypto.subtle.digest('SHA-256',bytes));
+  const hex=Array.from(hash.slice(0,16),byte=>byte.toString(16).padStart(2,'0')).join('');
+  return [hex.slice(0,8),hex.slice(8,12),hex.slice(12,16),hex.slice(16,20),hex.slice(20)].join('-');
+}
+async function sfUpload(rows){
+  const status=sfGet('sfMultiStatus');
+  if(sfSaving)return;
+  if(!password){status.textContent='Logg inn som administrator for å lagre i D1.';return}
+  const legacyPending=readLocal(sfPending);
+  if(rows && (legacyPending || pendingScorecard)){
+    status.textContent='Fullfør forrige lagring med «Overfør lokale eller ventende runder».';
+    return;
+  }
+  sfSaving=true;
+  try{
+    let pending=pendingScorecard || legacyPending;
+    if(!pending){
+      const items=rows || sfHistory();
+      if(!items.length)return;
+      const groupId=rows?crypto.randomUUID():null;
+      const date=new Date().toISOString();
+      const series=rows?activeTournament():null;
+      const batch=await Promise.all(items.map(async (round,index)=>({
+        ...round,...(groupId?{groupId,date,seriesId:series?.id||'',seriesName:series?.name||''}:{}),
+        id:groupId?crypto.randomUUID():await legacyRoundId(round,index)
+      })));
+      pending={local:!rows,rounds:batch};
+      pendingScorecard=pending;
+    }
+    sfGet('sfTransfer').hidden=false;
+    status.textContent='Lagrer runder i D1 …';
+    for(let i=0;i<pending.rounds.length;i+=10){
+      const res=await fetch(sfApi,{method:'PUT',headers:{Authorization:'Bearer '+encodeURIComponent(password),'Content-Type':'application/json'},body:JSON.stringify({rounds:pending.rounds.slice(i,i+10)})});
+      if(!res.ok || !(await res.json()).saved)throw Error();
+    }
+    if(pending.local){
+      const saved=new Set(pending.rounds.map(({id,...round})=>JSON.stringify(round)));
+      if(sfHistory().every(round=>saved.has(JSON.stringify(round))))clearLegacy(sfKey);
+    }else if(pending===pendingScorecard){
+      sfLastCard=cardKey(pending.rounds);
+      sfGet('sfNewRound').hidden=false;
+    }
+    if(pending===legacyPending)clearLegacy(sfPending);
+    pendingScorecard=null;
+    sfRender();
+    status.textContent=await sfRefresh()?'Rundene er lagret i D1.':'Lagret i D1. Oppdater for å hente historikken.';
+  }catch{
+    status.textContent='Lagring ikke bekreftet i D1. Behold appen åpen og prøv overføringen på nytt.';
+  }finally{sfSaving=false}
+}
+sfGet('stableford').addEventListener('input',sfCalc);sfRender();
+sfRefresh().then(ok=>{if(!ok)sfGet('sfMultiStatus').textContent='Kunne ikke hente Stableford-runder fra D1.'});
+el('reload').addEventListener('click',sfRefresh);
+let multi=[];
+let multiTournamentId=null;
+sfGet('sfPlayerToggle').onclick = event => {
+  const button = event.currentTarget;
+  const panel = sfGet('sfPlayerPanel');
+  panel.hidden = !panel.hidden;
+  button.setAttribute('aria-expanded', String(!panel.hidden));
+  button.textContent = panel.hidden ? 'Vis spillere' : 'Skjul spillere';
+};
+function sfMultiLoad(){if(multi.some(p=>p.scores.some(v=>v!==''))&&!confirm('Erstatte påbegynt scorekort?'))return;const series=activeTournament();multi=series.players.map(p=>({name:p.name,hcp:Number(p.hcp),selected:true,override:'',scores:Array(18).fill('')}));multiTournamentId=series.id;sfMultiRender()}
+let quickPlayerIndex = null;
+const quickHole = sfGet('quickHole');
+const quickPlayer = sfGet('quickPlayer');
+for (let hole = 1; hole <= 18; hole++) quickHole.add(new Option(hole, hole - 1));
+function refreshQuickPlayers() {
+  quickPlayer.replaceChildren();
+  multi.forEach((player, index) => {
+    if (player.selected) quickPlayer.add(new Option(player.name, index));
+  });
+  if ([...quickPlayer.options].some(option => option.value === quickPlayerIndex)) quickPlayer.value = quickPlayerIndex;
+  quickPlayerIndex = quickPlayer.value;
+  sfGet('quickScores').hidden = !quickPlayer.options.length;
+  sfGet('quickStatus').textContent = '';
+  showQuickScore();
+}
+function updateQuickFacts() {
+  const h=multi[quickPlayer.value]?.teeData?.holes[quickHole.value];
+  const par = h ? h.par : sfNum('sfpar' + quickHole.value);
+  const suffix = quickPlayer.value + '-' + quickHole.value;
+  const allowance = sfGet('ma' + suffix)?.getAttribute('aria-label');
+  sfGet('quickPar').textContent = 'Par ' + (Number.isInteger(par) && par >= 3 && par <= 6 ? par : '–');
+  sfGet('quickIndex').textContent = 'Index ' + ((h?h.si:sfNum('sfsi'+quickHole.value))||'–');
+  sfGet('quickReceived').textContent = allowance && !allowance.includes('ukjent') ? allowance : 'Tildelte slag –';
+}
+function showQuickScore() {
+  updateQuickFacts();
+  const score = multi[quickPlayer.value]?.scores[quickHole.value];
+  for (const key of sfGet('quickKeys').children) key.setAttribute('aria-pressed', String(score != null && String(score) === key.value));
+  updateProgress3();
+}
+quickPlayer.onchange = quickHole.onchange = () => {
+  quickPlayerIndex = quickPlayer.value;
+  sfGet('quickStatus').textContent = '';
+  showQuickScore();
+};
+for (const strokes of [1,2,3,4,5,6,7,8,9,10,0]) {
+  const key = document.createElement('button');
+  key.type = 'button';
+  key.value = String(strokes);
+  key.textContent = strokes===0?'0 · Plukket opp':String(strokes);
+  if(strokes===0)key.className='picked3';
+  key.onclick = () => {
+    const field = sfGet('gross-' + quickPlayer.value + '-' + quickHole.value);
+    if (!field) return;
+    const name = quickPlayer.selectedOptions[0].text;
+    const hole = quickHole.selectedIndex + 1;
+    field.value = key.value;
+    field.dispatchEvent(new Event('input', {bubbles:true}));
+    const facts = ['quickPar', 'quickIndex', 'quickReceived'].map(id => sfGet(id).textContent).join(' · ');
+    advanceQuick3(1);
+    quickPlayerIndex = quickPlayer.value;
+    sfGet('quickStatus').textContent = name + ', hull ' + hole + ' · ' + strokes + ' slag' + ' · ' + facts;
+    showQuickScore();
+  };
+  sfGet('quickKeys').append(key);
+}
+showQuickScore();
+let apiTees = [];
+function playerTeeOptions(){
+  const course = sfGet('sfCourse').value.trim().toLowerCase();
+  const country = sfGet('sfCountry').value.trim().toLowerCase();
+  const choices = new Map();
+  for(const tee of [...previousCourses, ...apiTees]){
+    if(tee.course.trim().toLowerCase()===course && String(tee.country||'').trim().toLowerCase()===country)
+      choices.set(courseKey(tee),tee);
+  }
+  return choices;
+}
+function updateTeeChoices(){
+  const choices=playerTeeOptions();
+  for(const select of document.querySelectorAll('[data-player-tee]')){
+    const player=multi[Number(select.dataset.playerTee)];
+    if(player.teeData && !choices.has(courseKey(player.teeData))){
+      player.teeData=null;
+      player.override='';
+      sfMultiRender();
+      return;
+    }
+    select.replaceChildren(new Option('Gruppens utslagssted',''));
+    for(const [key,tee] of choices) select.add(new Option(tee.tee,key));
+    select.value=player.teeData?courseKey(player.teeData):'';
+  }
+}
+function teeControl(player,index){
+  const select=document.createElement('select');
+  select.dataset.playerTee=index;
+  select.setAttribute('aria-label','Utslagssted for '+player.name);
+  select.onchange=()=>{
+    player.teeData=playerTeeOptions().get(select.value)||null;
+    player.override='';
+    sfMultiRender();
+  };
+  return select;
+}
+function sfMultiRender(){const root=sfGet('sfMultiPlayers'),table=sfGet('sfMultiCard');root.replaceChildren();table.replaceChildren();
+if (multi.length) {
+  for (const title of ['Velg spillere', 'Utslagssted / tildelte slag']) {
+    const heading = document.createElement('strong');
+    heading.textContent = title;
+    root.append(heading);
+  }
+}
+multi.forEach((p,j)=>{let l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.style.width='auto';c.checked=p.selected;c.onchange=()=>{p.selected=c.checked;sfMultiRender()};l.append(c,document.createTextNode(p.name+' · HCP '+p.hcp));let n=document.createElement('input');n.type='number';n.placeholder='Auto';n.setAttribute('aria-label','Overstyr spille-HCP for '+p.name);n.value=p.override;n.oninput=()=>{p.override=n.value;sfMultiCalc()};const settings=document.createElement('div');settings.append(teeControl(p,j),n);root.append(l,settings)});let head=table.createTHead().insertRow();['Hull','Par','Indeks',...multi.filter(p=>p.selected).map(p=>p.name)].forEach(v=>{let th=document.createElement('th');th.textContent=v;head.append(th)});let body=table.createTBody();for(let i=0;i<18;i++){let r=body.insertRow();const number=document.createElement('span');number.className='hole-number';number.textContent=i+1;r.insertCell().append(number);for(let k of ['par','si']){let c=r.insertCell();c.id='m'+k+i;let n=document.createElement('input');n.type='number';n.inputMode='numeric';n.value=sfGet('sf'+k+i).value;n.oninput=()=>{sfGet('sf'+k+i).value=n.value;sfMultiCalc()};c.append(n)}multi.forEach((p,j)=>{if(!p.selected)return;let c=r.insertCell(),n=document.createElement('input'),q=document.createElement('output');n.type='number';n.min=0;n.step=1;n.inputMode='numeric';n.value=p.scores[i];n.placeholder='–';n.setAttribute('aria-label',p.name+' bruttoslag hull '+(i+1));n.oninput=()=>{p.scores[i]=n.value;sfMultiCalc();showQuickScore()};q.id='mp'+j+'-'+i;q.style.fontSize='12px';q.style.whiteSpace='nowrap';let a=document.createElement('div');a.id='ma'+j+'-'+i;a.className='stroke-dots';a.setAttribute('role','img');const box=document.createElement('div');
+box.className='hole-score';
+n.id='gross-'+j+'-'+i;
+q.htmlFor.add(n.id);
+const details=document.createElement('div');
+details.className='score-details';
+details.append(a,q);
+if(p.teeData){const info=document.createElement('small');const h=p.teeData.holes[i];info.textContent='Par '+(h.par||'–')+' · I '+(h.si||'–');box.append(info)}
+box.append(n,details);
+c.append(box)})
+if (i === 8 || i === 17) {
+  const half = i === 8 ? 'out' : 'in';
+  const row = body.insertRow();
+  row.className = 'out-summary';
+  row.insertCell().textContent = i === 8 ? 'Ut' : 'INN';
+  row.insertCell().id = half + 'Par';
+  row.insertCell();
+  multi.forEach((player, j) => {
+    if (player.selected) row.insertCell().id = half + 'Score' + j;
+  });
+}
+}let f=table.createTFoot();for(let k of ['Brutto','Netto','Poeng','Tildelte slag']){let r=f.insertRow();let label=r.insertCell();label.colSpan=3;label.textContent=k;multi.forEach((p,j)=>{if(p.selected)r.insertCell().id='mt'+k+j})}updateTeeChoices();sfMultiCalc();refreshQuickPlayers()}
+function sfMultiCalc(){let holes=Array.from({length:18},(_,i)=>({par:sfNum('sfpar'+i),si:sfNum('sfsi'+i)}));let par=holes.reduce((a,h)=>a+h.par,0),slope=sfNum('sfSlope'),cr=sfNum('sfCR');let valid=holes.every(h=>Number.isInteger(h.par)&&h.par>=3&&h.par<=6&&Number.isInteger(h.si)&&h.si>=1&&h.si<=18)&&new Set(holes.map(h=>h.si)).size===18;holes.forEach((h,i)=>{for(let k of ['par','si']){let e=sfGet('m'+k+i);if(e&&e.firstElementChild&&document.activeElement!==e.firstElementChild)e.firstElementChild.value=Number.isFinite(h[k])?h[k]:''}});for (const [half, start] of [['out', 0], ['in', 9]]) {
+  const nine = holes.slice(start, start + 9);
+  const cell = sfGet(half + 'Par');
+  if (cell) cell.textContent = nine.every(h => Number.isInteger(h.par) && h.par >= 3 && h.par <= 6)
+    ? nine.reduce((sum, h) => sum + h.par, 0) : '–';
+}
+const rows=multi.flatMap((p,j)=>{if(!p.selected)return [];const tee=p.teeData;
+const playerHoles=tee?tee.holes:holes;
+const playerPar=playerHoles.reduce((sum,h)=>sum+h.par,0);
+const playerSlope=tee?Number(tee.slope):slope;
+const playerCR=tee?Number(tee.cr):cr;
+const ph=p.override!==''?Number(p.override):Math.round(p.hcp*playerSlope/113+playerCR-playerPar);
+const ok=validCourseHoles(playerHoles)&&Number.isInteger(ph)&&Math.abs(ph)<=100&&(p.override!==''||(playerSlope>=55&&playerSlope<=155&&playerCR>0));
+let gross=0,net=0,points=0,played=0,picked=false;let results=playerHoles.map((h,i)=>{let g=p.scores[i]===''?NaN:Number(p.scores[i]),received=ph>=0?Math.floor(ph/18)+(h.si<=ph%18?1:0):-(Math.floor(-ph/18)+(h.si>18-(-ph%18)?1:0));let pts=ok&&Number.isInteger(g)&&g>=0?(g===0?0:Math.max(0,2+h.par+received-g)):null;if(pts!==null){played++;points+=pts;gross+=g;net+=g-received;if(g===0)picked=true}
+let e=sfGet('mp'+j+'-'+i);if(e)e.textContent=pts===null?'–':pts+'P';let a=sfGet('ma'+j+'-'+i);if(a){
+  const label=ok?(received<0?'Avgitte slag: ':'Tildelte slag: ')+Math.abs(received):'Tildelte slag er ukjent';
+  a.textContent=ok?(received<0?'−':'')+'•'.repeat(Math.abs(received)):'–';
+  a.setAttribute('aria-label',label);
+  a.title=label;
+}return {...h,g,received,points:pts}});
+for (const [half, start] of [['out', 0], ['in', 9]]) {
+  const scored = results.slice(start, start + 9).filter(h => h.points !== null);
+  const cell = sfGet(half + 'Score' + j);
+  if (cell) {
+    const strokes = scored.length && scored.every(h => h.g > 0) ? scored.reduce((sum, h) => sum + h.g, 0) : '–';
+    const subtotal = scored.length ? scored.reduce((sum, h) => sum + h.points, 0) + 'P' : '–';
+    cell.textContent = strokes + '\n' + subtotal;
+  }
+}
+for(let [k,v] of [['Brutto',played&&!picked?gross:'–'],['Netto',played&&!picked?net:'–'],['Poeng',played?points:'–'],['Tildelte slag',ok?ph:'–']]){let e=sfGet('mt'+k+j);if(e)e.textContent=v}return [{name:p.name,h:p.hcp,slope:playerSlope,cr:playerCR,ph,holes:results,points,played,gross:picked?null:gross,course:sfGet('sfCourse').value,country:sfGet('sfCountry').value,tee:tee?tee.tee:sfGet('sfTee').value,standardTee:sfGet('sfTee').value,date:new Date().toISOString()}]});updateQuickFacts();return rows}
+function sfMultiSave(){if(sfGet('sfPrevious').value==='')return;if(multiTournamentId!==activeTournament()?.id){alert('Velg riktig turnering før lagring.');return}let rows=sfMultiCalc();if(!rows.length||rows.some(r=>r.played!==18)||!sfGet('sfCourse').value.trim()||rows.some(r=>!r.tee.trim())){alert('Velg bane, tee og fullfør alle valgte spillere.');return}if(cardKey(rows)===sfLastCard){sfGet('sfMultiStatus').textContent='Dette scorekortet er allerede lagret.';return}if(!password){requestRoundLogin3();return}sfUpload(rows)}
+sfGet('stableford').addEventListener('input',sfMultiCalc);sfGet('sfTees').addEventListener('change',()=>queueMicrotask(sfMultiCalc));
+
+</script><script>
+{
+const get=sfGet, status=t=>get('sfLookupStatus').textContent=t;
+let matches=[],tees=[],generation=0;
+const fill=(id,arr)=>{
+  const select=get(id);
+  select.replaceChildren(new Option('Velg …',''));
+  arr.forEach((label,index)=>select.add(new Option(label,index)));
+  select.parentElement.hidden=!arr.length;
+};
+const resetPlayerTees=()=>{apiTees=[];for(const p of multi){p.teeData=null;p.override=''}sfMultiRender()};
+const countries={norge:'norway',norway:'norway',no:'norway',spania:'spain',spain:'spain',es:'spain',sverige:'sweden',danmark:'denmark',portugal:'portugal'};
+const norm=x=>{const s=String(x||'').trim().toLowerCase();return countries[s]||s};
+// Banesøket kjører som Pages Function med API-nøkkelen på serveren.
+const golfLookupEndpoint='https://purra-golf-cup-v2-test.pages.dev/api/golf';
+async function load(p){
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),15000);
+  try{
+    const url=golfLookupEndpoint+'?'+new URLSearchParams(p);
+    let r;
+    try{r=await fetch(url,{signal:controller.signal,cache:'no-store'})}
+    catch{throw Error('Kunne ikke nå banesøket. Prøv igjen, eller registrer manuelt.')}
+    let d;
+    try{d=await r.json()}catch{throw Error('Banesøket er ikke tilgjengelig akkurat nå. Prøv igjen.')}
+    if(!r.ok)throw Error(d?.error||'Banesøket svarte med feil (HTTP '+r.status+').');
+    if(p.q&&!Array.isArray(d?.courses))throw Error('Uventet API-svar.');
+    if(p.id!=null&&(!d?.course||typeof d.course!=='object'))throw Error('Uventet API-svar.');
+    return d;
+  }finally{clearTimeout(timeout)}
+}
+function clearLookup(){
+  generation++;
+  matches=[];
+  tees=[];
+  fill('sfMatches',[]);
+  fill('sfTees',[]);
+  status('');
+}
+for(const id of ['courseQuery','courseCountryFilter'])get(id).addEventListener('input',clearLookup);
+get('sfPrevious').onchange=()=>{
+  const list=get('sfPrevious');
+  get('roundEntry').hidden=list.value==='';
+  get('sfPlayerToggle').hidden=list.value==='';
+  if(list.value==='')return;
+  const r=previousCourses[Number(list.value)];
+  if(!r)return;
+  document.body.classList.add('round-started3');
+  const prior=previousCourses.findIndex(c=>courseKey(c)===JSON.stringify([get('sfCountry').value,get('sfCourse').value,get('sfTee').value].map(v=>String(v||'').trim().toLowerCase())));
+  if(prior>=0 && prior!==Number(list.value) && multi.some(p=>p.scores.some(v=>v!==''))){
+    if(sfSaving || pendingScorecard || !confirm('Bytte bane? Det påbegynte scorekortet blir tømt.')){list.value=String(prior);return;}
+    multi.forEach(p=>p.scores.fill(''));sfLastCard='';get('sfNewRound').hidden=true;sfMultiRender();
+  }
+  try{localStorage.setItem('purra-ui3-course',courseKey(r))}catch{}
+  const sameCourse=get('sfCourse').value===r.course && get('sfCountry').value===(r.country||'');
+  get('sfCountry').value=r.country||'';
+  get('sfCourse').value=r.course;
+  if(!sameCourse)resetPlayerTees();
+  get('sfTee').value=r.tee||'';
+  get('sfSlope').value=r.slope??'';
+  get('sfCR').value=r.cr??'';
+  r.holes.forEach((h,i)=>{
+    get('sfpar'+i).value=h.par;
+    get('sfsi'+i).value=h.si;
+  });
+  sfCalc();
+  sfMultiCalc();
+};
+const editor=get('manualCourse');
+const courseLoginDialog=get('courseLoginDialog');
+let pendingCourseUse=null, courseLoginBusy=false;
+function closeCourseLogin(){
+  pendingCourseUse=null;
+  get('courseLoginPassword').value='';
+  get('courseLoginStatus').textContent='';
+  if(courseLoginDialog.open)courseLoginDialog.close();
+}
+function requestCourseLogin(useNow){
+  pendingCourseUse=useNow;
+  get('courseLoginAction').textContent=useNow==='alias'?'Logg inn for å lagre kallenavnet.':useNow?'Logg inn for å lagre og bruke banen.':'Logg inn for å lagre banen til senere.';
+  get('courseLoginPassword').value='';
+  get('courseLoginStatus').textContent='';
+  if(!courseLoginDialog.open)courseLoginDialog.showModal();
+  get('courseLoginPassword').focus();
+}
+get('courseLoginCancel').onclick=()=>{if(!courseLoginBusy)closeCourseLogin()};
+courseLoginDialog.addEventListener('cancel',event=>{
+  event.preventDefault();
+  if(!courseLoginBusy)closeCourseLogin();
+});
+get('courseLoginForm').onsubmit=async event=>{
+  event.preventDefault();
+  if(courseLoginBusy || pendingCourseUse===null)return;
+  const status=get('courseLoginStatus');
+  if(busy){status.textContent='Vent litt og prøv igjen.';return}
+  courseLoginBusy=true;busy=true;controls();
+  get('courseLoginSubmit').disabled=true;
+  get('courseLoginCancel').disabled=true;
+  get('courseLoginPassword').disabled=true;
+  status.textContent='Logger inn …';
+  let success=false;
+  try {
+    await verifyAdminPassword(get('courseLoginPassword').value);
+    success=true;
+  }catch(error){
+    status.textContent=error.message;
+  }finally{
+    busy=false;courseLoginBusy=false;controls();
+    get('courseLoginSubmit').disabled=false;
+    get('courseLoginCancel').disabled=false;
+    get('courseLoginPassword').disabled=false;
+  }
+  if(!courseLoginDialog.open || pendingCourseUse===null)return;
+  if(!success){
+    get('courseLoginPassword').focus();
+    get('courseLoginPassword').select();
+    return;
+  }
+  const useNow=pendingCourseUse;
+  closeCourseLogin();
+  if(location.hash==='#registrer-bane'){if(useNow==='alias')await saveAlias();else await saveCourse(useNow);}
+};
+const holeTables=get('manualHoles');
+const holeRows=()=>Array.from(holeTables.querySelectorAll('tbody tr'));
+function advancePar(holeIndex){
+  const rows=holeRows();
+  const nextPar=rows[holeIndex+1]?.cells[1].firstChild;
+  if(nextPar){
+    nextPar.focus();
+    nextPar.select();
+  }else{
+    rows[0].cells[2].firstChild.focus();
+  }
+}
+function prepareManualPage(){
+  const front=get('manualFront');
+  const back=get('manualBack');
+  if(front.rows.length)return;
+  for(let i=0;i<18;i++){
+    const row=(i<9?front:back).insertRow();
+    row.insertCell().textContent=i+1;
+    for(const [isPar,label] of [[true,'Par'],[false,'Indeks']]){
+      const input=document.createElement('input');
+      input.inputMode='numeric';
+      if(isPar){
+        input.type='text';
+        input.maxLength=1;
+        input.pattern='[3-6]';
+        input.addEventListener('input',event=>{
+          if(!event.isComposing && /^[3-6]$/.test(input.value))advancePar(i);
+        });
+      }else{
+        input.type='number';
+        input.min=1;
+        input.max=18;
+      }
+      input.setAttribute('aria-label',label+' hull '+(i+1));
+      input.enterKeyHint=i===17 && !isPar?'done':'next';
+      row.insertCell().append(input);
+    }
+  }
+}
+function openPage(previousPage) {
+  if(location.hash==='#sikkerhetskopi'&&!password)history.replaceState(null,'','#golf-cup');
+  const page = location.hash;
+  const admin = page === '#administrasjon';
+  document.body.classList.toggle('admin-page3',admin);
+  document.body.classList.toggle('stableford-page3',page==='#stableford');
+  document.body.classList.toggle('cup-mode3',page==='#golf-cup');
+  const backup = page === '#sikkerhetskopi' && Boolean(password);
+  const manual = page === '#registrer-bane';
+  if(!manual && courseLoginDialog.open)closeCourseLogin();
+  const stableford = page === '#stableford';
+  const cup = page === '#golf-cup';
+  const saved = page === '#lagrede-runder';
+  if(!saved && get('savedRoundLoginDialog').open)closeSavedRoundLogin();
+  const results = page === '#stableford-resultater';
+
+  get('homePage').hidden = manual || stableford || cup || saved || results || backup || admin;
+  get('backupPage').hidden = !backup;
+  get('savedRoundsPage').hidden = !saved;
+  get('stablefordResultsPage').hidden = !results;
+  get('cupPage').hidden = !stableford && !cup && !admin;
+  editor.hidden = !manual;
+  get('cupTabs').hidden = stableford || admin;
+  get('pageTitle3').textContent=admin?'Administrasjon':stableford?'Stableford':'Golf Cup';
+  get('bottomNav3').hidden=!get('homePage').hidden;
+  updateNav3(page);
+
+  if(admin){
+    tab('players');
+    get('cupPage').focus({preventScroll:true});
+  } else if (backup) {
+    get('backupBack').href=history.state?.backupFrom==='#administrasjon'?'#administrasjon':history.state?.backupFrom==='#stableford'?'#stableford':'#golf-cup';
+    get('backupTitle').focus({preventScroll:true});
+  } else if (results) {
+    refreshStablefordResults();
+    get('backStablefordResults').focus({preventScroll:true});
+  } else if (saved) {
+    refreshSavedRounds();
+    get('backSavedRounds').focus({preventScroll:true});
+  } else if (manual) {
+    prepareManualPage();
+    get('manualTitle').focus({preventScroll:true});
+  } else if (stableford) {
+    tab('stableford');
+    if (state) sfPlayers();
+    (previousPage === '#registrer-bane' ? get('openManual') : previousPage === '#lagrede-runder' ? get('sfD1Button') : previousPage === '#stableford-resultater' ? get('sfResultsButton') : get('cupPage')).focus();
+  } else if (cup) {
+    tab('stand');
+    get('cupPage').focus();
+  } else if (previousPage) {
+    (previousPage === '#golf-cup' ? get('homeCup') : get('homeStableford')).focus();
+  }
+  window.scrollTo(0, 0);
+}
+get('openManual').onclick = () => {
+  history.pushState({fromStableford: true}, '', '#registrer-bane');
+  openPage('#stableford');
+};
+function returnToCard(){
+  if (history.state?.fromStableford) {
+    history.back();
+  } else {
+    history.replaceState(history.state, '', '#stableford');
+    openPage('#registrer-bane');
+  }
+}
+get('backManual').onclick=returnToCard;
+get('backupNav').onclick=()=>{
+  if(!password||busy)return;
+  const from=location.hash==='#administrasjon'?'#administrasjon':location.hash==='#stableford'?'#stableford':'#golf-cup';
+  history.pushState({backupFrom:from},'','#sikkerhetskopi');
+  openPage(from);
+};
+get('backupLogout').onclick=()=>{
+  if(busy)return;
+  const from=history.state?.backupFrom==='#administrasjon'?'#administrasjon':history.state?.backupFrom==='#stableford'?'#stableford':'#golf-cup';
+  loginCup();
+  history.replaceState(null,'',from);
+  openPage('#sikkerhetskopi');
+};
+window.addEventListener('hashchange', event => openPage(new URL(event.oldURL).hash));
+openPage();
+const courseFields=['manualCountry','manualName','manualAlias','manualTee','manualSlope','manualRating'];
+const teeFields=courseFields.slice(3);
+const field=id=>get(id).value.trim();
+let manualAliasEdited=false;
+get('manualAlias').addEventListener('input',()=>{manualAliasEdited=true});
+for(const id of ['manualName','manualCountry'])get(id).addEventListener('input',()=>{manualAliasEdited=false;get('manualAlias').value=courseAlias({course:field('manualName'),country:field('manualCountry')})});
+const readHoles=()=>holeRows().map(row=>({
+  par:Number(row.cells[1].firstChild.value),
+  si:Number(row.cells[2].firstChild.value)
+}));
+function writeHoles(holes){
+  holeRows().forEach((row,index)=>{
+    row.cells[1].firstChild.value=holes[index]?.par??'';
+    row.cells[2].firstChild.value=holes[index]?.si??'';
+  });
+}
+function clearPaste(){
+  get('coursePaste').open=false;
+  get('courseParList').value='';
+  get('courseIndexList').value='';
+  get('coursePasteStatus').textContent='';
+}
+function clearTee(){
+  for(const id of teeFields)get(id).value='';
+  writeHoles([]);
+  clearPaste();
+  get('manualStatus').textContent='';
+  get('manualAdd').hidden=true;
+}
+get('enterManual').onclick=()=>{
+  generation++;
+  status('');
+  if(get('courseDetails').hidden && !get('sfMatches').value &&
+      field('courseQuery') && field('courseQuery')!==field('manualName')){
+    clearTee();
+    get('manualName').value=field('courseQuery');
+    get('manualCountry').value=field('courseCountryFilter');
+    get('manualAlias').value=courseAlias({course:field('manualName'),country:field('manualCountry')});manualAliasEdited=false;
+  }
+  get('manualName').value ||= field('courseQuery');
+  get('manualCountry').value ||= field('courseCountryFilter');
+  get('courseDetails').hidden=false;
+  get('courseHoles').open=true;
+  (field('manualName')?get('manualTee'):get('manualName')).focus();
+};
+holeTables.addEventListener('keydown',event=>{
+  if(event.key!=='Enter' || !event.target.matches('input'))return;
+  event.preventDefault();
+  const fields=Array.from(holeTables.querySelectorAll('input'));
+  (fields[fields.indexOf(event.target)+1] || get('manualSaveUse')).focus();
+});
+get('applyCourseHoles').onclick=()=>{
+  const numbers=id=>field(id).split(/[\s,;]+/).map(Number);
+  const pars=numbers('courseParList'),indices=numbers('courseIndexList');
+  const holes=pars.map((par,index)=>({par,si:indices[index]}));
+  if(indices.length!==18 || !validCourseHoles(holes)){
+    get('coursePasteStatus').textContent='Oppgi 18 parverdier fra 3 til 6 og hver indeks fra 1 til 18 én gang.';
+    return;
+  }
+  writeHoles(holes);
+  get('coursePasteStatus').textContent='Alle 18 hull er fylt ut.';
+};
+async function saveCourse(useNow){
+  const course={country:field('manualCountry'),course:field('manualName'),tee:field('manualTee'),
+    slope:field('manualSlope'),cr:field('manualRating'),holes:readHoles()};
+  const msg=get('manualStatus');
+  const alias=field('manualAlias');
+  if(!course.course || !course.tee){
+    msg.textContent='Oppgi navn på bane og utslagssted.';
+    (course.course?get('manualTee'):get('manualName')).focus();
+    return;
+  }
+  if(!validCourseHoles(course.holes)){
+    get('courseHoles').open=true;
+    msg.textContent='Oppgi par 3–6 for alle hull og bruk hver indeks fra 1 til 18 én gang.';
+    return;
+  }
+  if((course.slope || course.cr) &&
+      !(course.slope && get('manualSlope').validity.valid && Number(course.cr)>0)){
+    msg.textContent='Oppgi slope fra 55 til 155 og Course Rating, eller la begge stå tomme.';
+    return;
+  }
+  if(courseSaving)return;
+  if(!password){msg.textContent='';requestCourseLogin(useNow);return}
+  courseSaving=true;
+  msg.textContent='Kontrollerer lagrede utslagssteder i D1 …';
+  const sameCourse=r=>courseKey({...r,tee:''})===courseKey({...course,tee:''});
+  try{
+    const before=await fetchCourses();
+    const existing=before.filter(sameCourse);
+    const changeAlias=manualAliasEdited&&alias!==courseAlias(course);
+    if(changeAlias&&!aliasSupported)throw Error('Kallenavn er ikke tilgjengelig på D1 ennå. Prøv etter oppdatering.');
+    if(existing.some(r=>courseKey(r)===courseKey(course)) &&
+        !confirm('Utslagsstedet '+course.tee+' finnes allerede. Vil du oppdatere det? Andre utslagssteder beholdes.')){
+      msg.textContent='Lagring avbrutt. Bruk et annet navn for et nytt utslagssted.';
+      return;
+    }
+    msg.textContent='Lagrer utslagsstedet i D1 …';
+    await putCourses([course],false,changeAlias?aliasPayload(course,alias):undefined);
+    const after=await fetchCourses();
+    const saved=after.find(r=>courseKey(r)===courseKey(course));
+    const ratingMatches=(a,b)=>a===''||b===''?a===b:Number(a)===Number(b);
+    if(!saved || !validCourseHoles(saved.holes) ||
+       !ratingMatches(saved.slope,course.slope) || !ratingMatches(saved.cr,course.cr) ||
+       !saved.holes.every((h,i)=>h.par===course.holes[i].par&&h.si===course.holes[i].si)){
+      throw Error('Utslagsstedet kunne ikke bekreftes i D1. Kontroller baneregisteret før du prøver igjen.');
+    }
+    if(changeAlias&&courseAlias(course)!==alias)throw Error('D1 kunne ikke bekrefte kallenavnet.');
+    if(existing.some(r=>!after.some(a=>courseKey(a)===courseKey(r)))){
+      throw Error('D1 viser ikke alle tidligere utslagssteder etter lagringen. Kontroller baneregisteret før du prøver igjen.');
+    }
+    get('manualAlias').value=courseAlias(course);manualAliasEdited=false;
+    msg.textContent=course.tee+' er lagret i D1. Utslagssteder på banen: '+after.filter(sameCourse).map(r=>r.tee).join(', ')+'.';
+    get('addTeeSource').value=courseKey(course);
+    get('addTeeFromSaved').disabled=false;
+  }catch(error){
+    msg.textContent=error.message&&!['Failed to fetch','Load failed','NetworkError when attempting to fetch resource.'].includes(error.message)?error.message:'D1 kunne ikke bekrefte lagringen. Prøv igjen når du har nett.';
+    return;
+  }finally{
+    courseSaving=false;
+    renderCourseEditorChoices();
+  }
+  get('manualAdd').hidden=false;
+  if(!useNow)return;
+  if(multi.some(player=>player.scores.some(score=>score!==''))){
+    msg.textContent+=' Du har et påbegynt skårkort. Banen kan velges når du starter neste runde.';
+    return;
+  }
+  const list=get('sfPrevious');
+  list.value=String(previousCourses.findIndex(saved=>courseKey(saved)===courseKey(course)));
+  list.onchange();
+  returnToCard();
+}
+get('transferCourses').onclick=transferCourses;
+get('transferCourses').hidden=!localCourses().length;
+var editingCourse = null;
+function renderCourseEditorChoices(){
+  const select=document.getElementById('editCourseSelect');
+  if(!select)return;
+  const selected=select.value;
+  const courses=sharedCourses.filter(r=>r.course && validCourseHoles(r.holes))
+    .slice().sort((a,b)=>courseDisplay(a).localeCompare(courseDisplay(b),'nb') || a.tee.localeCompare(b.tee,'nb'));
+  select.replaceChildren(new Option(courses.length?'Velg bane …':'Ingen baner lagret i D1',''));
+  for(const r of courses)select.add(new Option(courseLabel(r),courseKey(r)));
+  select.value=courses.some(r=>courseKey(r)===selected)?selected:'';
+  select.disabled=courseSaving || !courses.length;
+}
+function resetCourseEditor(){
+  editingCourse=null;
+  get('editCourseFields').hidden=true;
+  get('editCourseHoles').replaceChildren();
+}
+get('editCourseSelect').onchange=()=>{
+  resetCourseEditor();
+  const key=get('editCourseSelect').value;
+  const r=sharedCourses.find(c=>courseKey(c)===key);
+  get('editCourseStatus').textContent='';
+  if(!r)return;
+  editingCourse=JSON.parse(JSON.stringify(r));
+  get('editCourseTitle').textContent=[r.course,r.tee,r.country].filter(Boolean).join(' · ');
+  get('editCourseAlias').value=courseAlias(r);
+  get('editCourseSlope').value=r.slope??'';
+  get('editCourseRating').value=r.cr??'';
+  const grid=get('editCourseHoles');
+  grid.replaceChildren();
+  for(const [start,end,title] of [[0,9,'Front · hull 1–9'],[9,18,'Back · hull 10–18']]){
+    const half=document.createElement('section');
+    half.className='course-edit-half';
+    const heading=document.createElement('h4');
+    heading.textContent=title;
+    half.append(heading);
+    for(let i=start;i<end;i++){
+      const h=r.holes[i], row=document.createElement('div');
+      row.className='course-edit-row';
+      const number=document.createElement('strong');
+      number.textContent=String(i+1);
+      row.append(number);
+      for(const [key,label,min,max] of [['par','Par',3,6],['si','Indeks',1,18]]){
+        const wrapper=document.createElement('label');
+        wrapper.textContent=label;
+        const input=document.createElement('input');
+        input.type='number';input.inputMode='numeric';input.min=min;input.max=max;input.step=1;
+        input.value=h[key];input.dataset.field=key;
+        input.setAttribute('aria-label',label+' hull '+(i+1));
+        wrapper.append(input);row.append(wrapper);
+      }
+      half.append(row);
+    }
+    grid.append(half);
+  }
+  get('editCourseFields').hidden=false;
+};
+async function saveAlias(){
+  const msg=get('editCourseStatus');
+  if(!editingCourse||courseSaving)return;
+  if(!password){requestCourseLogin('alias');return}
+  const original=editingCourse, alias=field('editCourseAlias');
+  courseSaving=true;
+  get('saveCourseAlias').disabled=true;get('editCourseSelect').disabled=true;
+  msg.textContent='Lagrer kallenavn i D1 …';
+  try{
+    await fetchCourses();
+    if(!aliasSupported)throw Error('Kallenavn er ikke tilgjengelig på D1 ennå.');
+    if(!sharedCourses.some(r=>courseIdentity(r)===courseIdentity(original)))throw Error('Banen finnes ikke lenger i D1.');
+    await putCourses([],false,aliasPayload(original,alias));
+    await fetchCourses();
+    if(courseAlias(original)!==alias)throw Error('D1 bekreftet ikke kallenavnet.');
+    msg.textContent=alias?'Kallenavn lagret for alle utslagssteder.':'Kallenavn fjernet. Opprinnelig banenavn vises.';
+  }catch(error){msg.textContent=error.message||'Kunne ikke lagre kallenavnet.'}
+  finally{courseSaving=false;get('saveCourseAlias').disabled=false;renderCourseEditorChoices()}
+}
+get('saveCourseAlias').onclick=saveAlias;
+get('reloadCourseHoles').onclick=async()=>{
+  if(courseSaving)return;
+  const key=get('editCourseSelect').value;
+  if(!key || !confirm('Hente siste verdier? Ulagrede endringer blir fjernet.'))return;
+  const msg=get('editCourseStatus');
+  try{
+    await fetchCourses();
+    get('editCourseSelect').value=key;
+    get('editCourseSelect').onchange();
+    if(!get('editCourseSelect').value)msg.textContent='Banen finnes ikke lenger i D1.';
+  }catch{msg.textContent='Kunne ikke hente siste verdier fra D1.'}
+};
+get('cancelCourseHoles').onclick=()=>{
+  get('editCourseSelect').value='';
+  resetCourseEditor();
+  get('editCourseStatus').textContent='Endringene er avbrutt.';
+};
+get('saveCourseHoles').onclick=async()=>{
+  const msg=get('editCourseStatus');
+  if(!editingCourse || courseSaving)return;
+  if(!password){msg.textContent='Logg inn som administrator på Golf Cup-siden for å lagre i D1.';return}
+  const holes=Array.from(get('editCourseHoles').querySelectorAll('.course-edit-row'),row=>({
+    par:Number(row.querySelector('[data-field="par"]').value),
+    si:Number(row.querySelector('[data-field="si"]').value)
+  }));
+  if(!validCourseHoles(holes)){
+    msg.textContent='Oppgi par 3–6 for alle hull og bruk hver indeks fra 1 til 18 én gang.';
+    return;
+  }
+  const slope=get('editCourseSlope').value.trim();
+  const cr=get('editCourseRating').value.trim();
+  if((slope || cr) && !(slope && get('editCourseSlope').validity.valid && Number(cr)>0 && get('editCourseRating').validity.valid)){
+    msg.textContent='Oppgi slope fra 55 til 155 og en Course Rating over 0, eller la begge stå tomme.';
+    return;
+  }
+  const original=editingCourse;
+  const updated={...original,slope:slope===''?'':Number(slope),cr:cr===''?'':Number(cr),holes};
+  courseSaving=true;
+  get('saveCourseHoles').disabled=true;
+  get('cancelCourseHoles').disabled=true;
+  get('editCourseSelect').disabled=true;
+  msg.textContent='Kontrollerer banedata …';
+  try{
+    await fetchCourses();
+    const latest=sharedCourses.find(r=>courseKey(r)===courseKey(original));
+    if(!latest || JSON.stringify(latest)!==JSON.stringify(original)){
+      msg.textContent='Banen er endret siden du åpnet den. Trykk «Hent siste verdier» før du redigerer videre.';
+      return;
+    }
+    msg.textContent='Lagrer i D1 …';
+    await putCourses([updated]);
+    ++courseRequest;
+    sharedCourses=sharedCourses.map(r=>courseKey(r)===courseKey(original)?updated:r);
+    renderPreviousCourses();
+    resetCourseEditor();
+    get('editCourseSelect').value='';
+    msg.textContent='Baneverdier, par og indeks er lagret i D1. Tidligere lagrede runder er beholdt.';
+  }catch{
+    msg.textContent='Kunne ikke bekrefte lagringen. Kontroller nett og hent banen på nytt før du prøver igjen.';
+  }finally{
+    courseSaving=false;
+    get('saveCourseHoles').disabled=false;
+    get('cancelCourseHoles').disabled=false;
+    get('editCourseSelect').disabled=!sharedCourses.length;
+  }
+};
+function refreshCourses() {
+  return fetchCourses().catch(()=>{
+    if(!get('manualStatus').textContent)get('manualStatus').textContent='Kunne ikke hente baneregisteret fra D1.';
+  });
+}
+el('reload').addEventListener('click',refreshCourses);
+refreshCourses();
+get('manualSave').onclick=()=>saveCourse(false);
+get('manualSaveUse').onclick=()=>saveCourse(true);
+function startAdditionalTee(base){
+  if(courseSaving)return;
+  clearLookup();
+  get('manualName').value=base.course;
+  get('manualCountry').value=base.country||'';
+  get('manualAlias').value=courseAlias(base);manualAliasEdited=false;
+  for(const id of teeFields)get(id).value='';
+  writeHoles(base.holes);
+  clearPaste();
+  get('courseDetails').hidden=false;
+  get('manualAdd').hidden=true;
+  get('courseHoles').open=true;
+  get('manualStatus').textContent='Nytt utslagssted på '+base.course+'. Oppgi eget navn, slope og Course Rating. Par og indeks er kopiert – kontroller dem mot riktig skårkort.';
+  get('manualTee').focus();
+}
+get('manualAdd').onclick=()=>startAdditionalTee({course:field('manualName'),country:field('manualCountry'),holes:readHoles()});
+get('addTeeSource').onchange=()=>{get('addTeeFromSaved').disabled=!get('addTeeSource').value};
+get('addTeeFromSaved').onclick=()=>{
+  const base=previousCourses.find(r=>courseKey(r)===get('addTeeSource').value);
+  if(base)startAdditionalTee(base);
+};
+get('sfClearCourse').onclick=()=>{
+  clearLookup();
+  for(const id of [...courseFields,'courseQuery','courseCountryFilter'])get(id).value='';manualAliasEdited=false;
+  clearTee();
+  get('courseDetails').hidden=true;
+  get('courseQuery').focus();
+};
+get('courseSearch').onsubmit=async event=>{
+  event.preventDefault();
+  const q=field('courseQuery'),country=norm(field('courseCountryFilter'));
+  if(q.length<3){
+    status('Skriv minst tre tegn i banenavnet.');
+    get('courseQuery').focus();
+    return;
+  }
+  clearLookup();
+  get('courseDetails').hidden=true;
+  const token=generation;
+  status('Søker …');
+  try{
+    const data=await load({q});
+    if(token!==generation)return;
+    if(!Array.isArray(data.courses))throw Error('Uventet API-svar');
+    const all=data.courses;
+    matches=country?all.filter(course=>norm(course.location?.country)===country):all;
+    fill('sfMatches',matches.map(course=>
+      [...new Set([course.club_name,course.course_name,course.location?.city,course.location?.country].filter(Boolean))].join(' · ')
+    ));
+    if(matches.length===1){
+      get('sfMatches').value='0';
+      await selectCourse(matches[0]);
+    }else{
+      status(matches.length?'Velg riktig bane i listen.':'Ingen treff. Prøv et kortere navn, fjern landfilteret eller registrer manuelt.');
+    }
+  }catch(error){
+    if(token===generation)status(error.message);
+  }
+};
+const groupLabel=group=>({male:'Herre',female:'Dame'}[group]||group);
+async function selectCourse(course){
+  const token=++generation;
+  const name=course.course_name||course.club_name||'';
+  const country=course.location?.country||field('courseCountryFilter');
+  if(name!==field('manualName') || country!==field('manualCountry')){clearTee();get('manualAlias').value=courseAlias({course:name,country});manualAliasEdited=false;}
+  get('manualName').value=name;
+  get('manualCountry').value=country;
+  get('courseDetails').hidden=true;
+  tees=[];
+  fill('sfTees',[]);
+  status('Henter utslagssteder …');
+  try{
+    const data=await load({id:course.id});
+    if(token!==generation)return;
+    tees=Object.entries(data.course?.tees||{}).flatMap(([group,items])=>
+      Array.isArray(items)?items.filter(tee=>tee.holes?.length===18).map(tee=>({tee,group,course})):[]
+    );
+    fill('sfTees',tees.map(({tee,group})=>tee.tee_name+' · '+groupLabel(group)));
+    if(tees.length===1){
+      get('sfTees').value='0';
+      applyTee(tees[0]);
+    }else{
+      status(tees.length?'Velg utslagssted og ratinggruppe.':'Ingen 18-hulls scorekort tilgjengelig. Velg «Registrer manuelt».');
+    }
+  }catch(error){
+    if(token===generation)status(error.message);
+  }
+}
+get('sfMatches').onchange=()=>{
+  const value=get('sfMatches').value;
+  if(value!=='')return selectCourse(matches[Number(value)]);
+  generation++;
+  tees=[];
+  fill('sfTees',[]);
+  status('Velg riktig bane i listen.');
+};
+function applyTee({tee,group,course}){
+  clearTee();
+  get('manualName').value=course.course_name||course.club_name||'';
+  get('manualCountry').value=course.location?.country||field('courseCountryFilter');
+  if(!manualAliasEdited)get('manualAlias').value=courseAlias({course:field('manualName'),country:field('manualCountry')});
+  get('manualTee').value=tee.tee_name+' ('+groupLabel(group)+')';
+  get('manualSlope').value=tee.slope_rating??'';
+  get('manualRating').value=tee.course_rating??'';
+  const holes=tee.holes.map(hole=>({par:hole.par,si:hole.handicap}));
+  writeHoles(holes);
+  const valid=validCourseHoles(readHoles());
+  get('courseDetails').hidden=false;
+  get('courseHoles').open=!valid;
+  status(valid?'Banedata er fylt inn. Kontroller dem mot skårkortet.':'Banedata er ufullstendige. Kontroller par og indeks mot skårkortet.');
+}
+get('sfTees').onchange=()=>{
+  const value=get('sfTees').value;
+  if(value!=='')applyTee(tees[Number(value)]);
+};
+clearLookup();
+}
+</script>
+<script>
+el('startRound3').onclick=startRound3;
+el('quickBack3').onclick=()=>{advanceQuick3(-1);showQuickScore()};
+el('quickSkip3').onclick=()=>{advanceQuick3(1);showQuickScore()};
+el('roundLoginCancel3').onclick=()=>{if(!busy){el('roundLogin3').close();el('roundPassword3').value=''}};
+el('roundLogin3').addEventListener('cancel',e=>{if(busy)e.preventDefault();else el('roundPassword3').value=''});
+el('roundLoginForm3').onsubmit=async e=>{
+ e.preventDefault();if(busy)return;
+ const status=el('roundLoginStatus3');busy=true;controls();status.textContent='Logger inn …';
+ let ok=false;try{await verifyAdminPassword(el('roundPassword3').value);ok=true}catch(err){status.textContent=err.message}
+ finally{busy=false;controls()}
+ if(ok){el('roundPassword3').value='';el('roundLogin3').close();sfMultiSave()}
+};
+</script></body></html>
+
+
+
+
+
+
+<!-- Saved Stableford rounds can be edited and recalculated in D1. -->
+
+<!-- Published from main for the 2.1 saved-round editor. -->
