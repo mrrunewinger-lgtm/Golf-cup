@@ -1126,7 +1126,8 @@ function renderStablefordResults(){
   const list=sfGet('sfResultsList'), title=sfGet('sfResultsTitle');
   list.replaceChildren();
   const series=activeTournament();
-  title.textContent=series?'Stableford-resultater · '+series.name:'Stableford-resultater';
+  title.textContent='Stableford-resultater';
+  if(series)title.append(document.createElement('br'),document.createTextNode(series.name));
   if(!series){list.textContent='Velg en serie for å se resultatene.';return}
   const normName=name=>String(name||'').trim().toLocaleLowerCase('nb-NO');
   const groups=savedGroups(roundsForTournament(sfShared,series)).reverse();
