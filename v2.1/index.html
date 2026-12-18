@@ -84,11 +84,13 @@ body:not(.editing) [data-edit]{display:none!important}body:not(.editing) .round-
 .course-edit-row input {width:100%;padding:6px 3px;font-size:16px}
 #editCourseStatus:empty {display:none}
 #manualCourse form, #courseDetails {display:grid;gap:10px}
-#courseLoginDialog{width:min(360px,calc(100% - 32px));max-height:90vh;overflow:auto;margin:auto;padding:18px;border:1px solid #83a68e;border-radius:12px;background:#195137;color:#f6f0dd}
-#courseLoginDialog::backdrop{background:rgba(0,0,0,.65)}
-#courseLoginDialog h3,#courseLoginDialog p{margin:0}
-#courseLoginDialog [role="status"]:empty{display:none}
-#courseLoginDialog button{min-height:44px}
+:is(#courseLoginDialog,#savedRoundLoginDialog){width:min(360px,calc(100% - 32px));max-height:90vh;overflow:auto;margin:auto;padding:18px;border:1px solid #83a68e;border-radius:12px;background:#195137;color:#f6f0dd}
+#courseLoginDialog::backdrop,#savedRoundLoginDialog::backdrop{background:rgba(0,0,0,.65)}
+:is(#courseLoginDialog,#savedRoundLoginDialog) h3,:is(#courseLoginDialog,#savedRoundLoginDialog) p{margin:0}
+:is(#courseLoginDialog,#savedRoundLoginDialog) [role="status"]:empty{display:none}
+:is(#courseLoginDialog,#savedRoundLoginDialog) button{min-height:44px}
+#savedRoundLoginForm{display:grid;gap:10px}
+#savedRoundLoginForm input{display:block;margin-top:4px}
 #manualCourse select {display:block;width:100%;min-height:40px;font-size:16px}
 #manualCourse summary {cursor:pointer;padding:10px 0}
 .course-actions {display:flex;flex-wrap:wrap;gap:8px}
@@ -182,6 +184,7 @@ body:has(:is(#homePage, #cupPage, #manualCourse, #savedRoundsPage, #stablefordRe
 #sfD1List tfoot td:first-child {text-align:left}
 #sfD1List .saved-round {margin-bottom:12px}
 #sfD1List summary {cursor:pointer; font-weight:700; padding:4px 0}
+#sfD1List .saved-round-course{display:block;margin-top:4px;overflow-wrap:anywhere}
 #sfD1List .saved-tee {font-size:11px; display:block; font-weight:400}
 #sfD1List .saved-hole-meta {font-size:10px; display:block}
 /* Keep player names visible while scrolling a saved scorecard. */
@@ -375,6 +378,18 @@ header h1 .home-banner {max-width:100%; min-width:0; flex:0 1 auto}
     <button type="button" id="refreshSavedRounds">Oppdater fra D1</button>
   </section>
   <div id="sfD1List"></div>
+  <dialog id="savedRoundLoginDialog" aria-labelledby="savedRoundLoginTitle">
+    <form id="savedRoundLoginForm">
+      <h3 id="savedRoundLoginTitle">Admininnlogging</h3>
+      <p id="savedRoundLoginAction"></p>
+      <label>Administratorpassord<input id="savedRoundLoginPassword" type="password" required autocomplete="current-password"></label>
+      <p id="savedRoundLoginStatus" role="status" aria-live="polite"></p>
+      <div class="course-actions">
+        <button type="submit" class="active" id="savedRoundLoginSubmit">Logg inn</button>
+        <button type="button" id="savedRoundLoginCancel">Avbryt</button>
+      </div>
+    </form>
+  </dialog>
 </main>
 <main id="stablefordResultsPage" hidden>
   <section class="panel">
@@ -906,6 +921,84 @@ function savedPlayerTeeLabel(player, standardTee){
   const tee=String(player.tee??'').trim();
   return tee&&tee.toLowerCase()!==standardTee?tee:'';
 }
+let pendingSavedRoundAction=null, savedRoundLoginBusy=false, sfDeletingRound=false;
+function closeSavedRoundLogin(){
+  pendingSavedRoundAction=null;
+  sfGet('savedRoundLoginPassword').value='';
+  sfGet('savedRoundLoginStatus').textContent='';
+  const dialog=sfGet('savedRoundLoginDialog');
+  if(dialog.open)dialog.close();
+}
+function savedRoundActionTarget(action){
+  const series=activeTournament();
+  if(location.hash!=='#lagrede-runder'||series?.id!==action.seriesId)return null;
+  return savedGroups(roundsForTournament(sfShared,series)).find(group=>
+    group.length===action.ids.length && group.every(p=>action.ids.includes(p.id)))||null;
+}
+function savedRoundDescription(group){
+  const first=group[0], date=new Date(first.date);
+  return [courseDisplay(first),Number.isFinite(date.getTime())?date.toLocaleDateString('nb-NO'):null,group.map(p=>p.name).join(', ')].filter(Boolean).join('\n');
+}
+async function performSavedRoundAction(action){
+  if(!password||sfDeletingRound)return;
+  const status=sfGet('sfD1Status'), group=savedRoundActionTarget(action);
+  if(!group){status.textContent='Runden er endret eller ikke lenger tilgjengelig. Oppdater listen og velg på nytt.';return}
+  if(action.type==='edit'){
+    sfEditingRoundId=group[0].groupId||group[0].id;
+    sfRender();
+    return;
+  }
+  if(action.type!=='delete'||!confirm('Slette hele runden for alle disse spillerne fra D1?\n'+savedRoundDescription(group)))return;
+  sfDeletingRound=true;
+  status.textContent='Sletter runden fra D1 …';
+  try{
+    const response=await fetch(sfApi,{method:'DELETE',headers:{Authorization:'Bearer '+encodeURIComponent(password),'Content-Type':'application/json'},body:JSON.stringify({ids:group.map(p=>p.id)})});
+    if(!response.ok||!(await response.json()).deleted)throw Error();
+    status.textContent=await sfRefresh()?'Runden er slettet.':'Runden er slettet. Trykk Oppdater for å hente listen.';
+  }catch{status.textContent='Kunne ikke bekrefte slettingen. Oppdater listen og prøv igjen.'}
+  finally{sfDeletingRound=false}
+}
+function beginSavedRoundAction(type,group,seriesId){
+  if(savedRoundLoginBusy||sfDeletingRound)return;
+  const action={type,seriesId,ids:group.map(p=>p.id)};
+  if(password){void performSavedRoundAction(action);return}
+  pendingSavedRoundAction=action;
+  sfGet('savedRoundLoginAction').textContent=type==='delete'?'Logg inn for å slette runden.':'Logg inn for å redigere runden.';
+  sfGet('savedRoundLoginPassword').value='';
+  sfGet('savedRoundLoginStatus').textContent='';
+  const dialog=sfGet('savedRoundLoginDialog');
+  if(!dialog.open)dialog.showModal();
+  sfGet('savedRoundLoginPassword').focus();
+}
+sfGet('savedRoundLoginCancel').onclick=()=>{if(!savedRoundLoginBusy)closeSavedRoundLogin()};
+sfGet('savedRoundLoginDialog').addEventListener('cancel',event=>{
+  event.preventDefault();
+  if(!savedRoundLoginBusy)closeSavedRoundLogin();
+});
+sfGet('savedRoundLoginForm').onsubmit=async event=>{
+  event.preventDefault();
+  if(savedRoundLoginBusy||!pendingSavedRoundAction)return;
+  const status=sfGet('savedRoundLoginStatus');
+  if(busy){status.textContent='Vent litt og prøv igjen.';return}
+  const action=pendingSavedRoundAction;
+  savedRoundLoginBusy=true;busy=true;controls();
+  const fields=['savedRoundLoginSubmit','savedRoundLoginCancel','savedRoundLoginPassword'];
+  fields.forEach(id=>sfGet(id).disabled=true);
+  status.textContent='Logger inn …';
+  let success=false;
+  try{
+    await verifyAdminPassword(sfGet('savedRoundLoginPassword').value);
+    success=true;
+  }catch(error){status.textContent=error.message}
+  finally{
+    busy=false;savedRoundLoginBusy=false;controls();
+    fields.forEach(id=>sfGet(id).disabled=false);
+  }
+  if(pendingSavedRoundAction!==action||!sfGet('savedRoundLoginDialog').open)return;
+  if(!success){sfGet('savedRoundLoginPassword').focus();sfGet('savedRoundLoginPassword').select();return}
+  closeSavedRoundLogin();
+  await performSavedRoundAction(action);
+};
 function renderD1Groups(){
   const list=sfGet('sfD1List');
   list.replaceChildren();
@@ -920,7 +1013,10 @@ function renderD1Groups(){
     const section=document.createElement('section'), details=document.createElement('details'), summary=document.createElement('summary');
     section.className='panel saved-round';
     details.open=groupIndex===0||editing;
-    summary.textContent=[Number.isFinite(date.getTime())?date.toLocaleDateString('nb-NO'):null,courseDisplay(first),group.map(p=>p.name).join(', ')].filter(Boolean).join(' · ');
+    summary.textContent=[Number.isFinite(date.getTime())?date.toLocaleDateString('nb-NO'):null,group.map(p=>p.name).join(', ')].filter(Boolean).join(' · ');
+    const course=document.createElement('span');
+    course.className='saved-round-course';course.textContent=courseDisplay(first);
+    summary.append(course);
     details.append(summary);
     const frame=document.createElement('div'), table=document.createElement('table');
     frame.className='scroll sf-card-frame';
@@ -1008,32 +1104,10 @@ function renderD1Groups(){
       actions.append(save,cancel);
     }else{
       const edit=document.createElement('button');edit.type='button';edit.textContent='Rediger runde';
-      edit.onclick=()=>{
-        if(!password){
-          let hint=section.querySelector('.saved-edit-status');
-          if(!hint){
-            hint=document.createElement('p');hint.className='note saved-edit-status';
-            const link=document.createElement('a');link.href='#stableford';link.textContent='Gå til Stableford og logg inn';
-            hint.append(document.createTextNode('Logg inn som administrator for å endre runden. '),link);
-            actions.append(hint);
-          }
-          return;
-        }
-        sfEditingRoundId=roundKey;sfRender();
-      };
+      edit.onclick=()=>beginSavedRoundAction('edit',group,series.id);
       const remove=document.createElement('button');
-      remove.type='button';remove.className='danger';remove.dataset.edit='';remove.textContent='Slett denne runden';
-      remove.onclick=async()=>{
-        if(!password || !confirm('Slette skårkortet fra D1?\n'+summary.textContent))return;
-        remove.disabled=true;
-        const status=sfGet('sfD1Status');
-        try{
-          const response=await fetch(sfApi,{method:'DELETE',headers:{Authorization:'Bearer '+encodeURIComponent(password),'Content-Type':'application/json'},body:JSON.stringify({ids:group.map(p=>p.id)})});
-          if(!response.ok || !(await response.json()).deleted)throw Error();
-          status.textContent=await sfRefresh()?'Runden er slettet.':'Runden er slettet. Trykk Oppdater for å hente listen.';
-        }catch{status.textContent='Kunne ikke bekrefte slettingen. Oppdater listen og prøv igjen.'}
-        finally{remove.disabled=false}
-      };
+      remove.type='button';remove.className='danger';remove.textContent='Slett runde';
+      remove.onclick=()=>beginSavedRoundAction('delete',group,series.id);
       actions.append(edit,remove);
     }
     details.append(actions);section.append(details);list.append(section);
@@ -1541,6 +1615,7 @@ function openPage(previousPage) {
   const stableford = page === '#stableford';
   const cup = page === '#golf-cup';
   const saved = page === '#lagrede-runder';
+  if(!saved && get('savedRoundLoginDialog').open)closeSavedRoundLogin();
   const results = page === '#stableford-resultater';
 
   get('homePage').hidden = manual || stableford || cup || saved || results || backup;
