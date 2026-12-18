@@ -184,7 +184,7 @@ body:has(:is(#homePage, #cupPage, #manualCourse, #savedRoundsPage, #stablefordRe
 #sfD1List tfoot td:first-child {text-align:left}
 #sfD1List .saved-round {margin-bottom:12px}
 #sfD1List summary {cursor:pointer; font-weight:700; padding:4px 0}
-#sfD1List .saved-round-course{display:block;margin-top:4px;overflow-wrap:anywhere}
+#sfD1List .saved-round-course{display:inline;overflow-wrap:anywhere}
 #sfD1List .saved-tee {font-size:11px; display:block; font-weight:400}
 #sfD1List .saved-hole-meta {font-size:10px; display:block}
 /* Keep player names visible while scrolling a saved scorecard. */
@@ -1016,7 +1016,7 @@ function renderD1Groups(){
     summary.textContent=[Number.isFinite(date.getTime())?date.toLocaleDateString('nb-NO'):null,group.map(p=>p.name).join(', ')].filter(Boolean).join(' · ');
     const course=document.createElement('span');
     course.className='saved-round-course';course.textContent=courseDisplay(first);
-    summary.append(course);
+    summary.append(document.createElement('br'),course);
     details.append(summary);
     const frame=document.createElement('div'), table=document.createElement('table');
     frame.className='scroll sf-card-frame';
