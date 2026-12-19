@@ -306,6 +306,31 @@ header h1 .home-banner {max-width:100%; min-width:0; flex:0 1 auto}
 .course-edit-row input{background:#fffdf3;color:#122d20;border-color:var(--course-meta-border);font-weight:700}
 .quick-select label{padding:4px 6px;background:var(--course-meta-bg);color:var(--course-meta-text);border:1px solid var(--course-meta-border);border-radius:6px;font-weight:700}
 #quickPar,#quickIndex,#quickReceived{display:inline-block;padding:4px 7px;background:var(--course-meta-bg);color:var(--course-meta-text);border:1px solid var(--course-meta-border);border-radius:6px;font-weight:700}
+/* Compact saved-round list and read-only cards; editing keeps full-size inputs. */
+#savedRoundsPage{padding-inline:8px}
+#sfD1List .saved-round{padding:5px 6px;margin-bottom:5px;border-radius:8px}
+#sfD1List summary{padding:3px 0;font-size:14px;line-height:1.25;overflow-wrap:anywhere}
+#sfD1List .saved-round-course{line-height:1.2}
+#sfD1List details[open]>summary{margin-bottom:4px}
+#sfD1List .saved-round-actions{margin-top:5px;gap:5px}
+#sfD1List .saved-round-actions button{padding:5px 9px;font-size:13px}
+#sfD1List .saved-round:not(.is-editing) :is(th,td){padding:1px 2px;line-height:1.15}
+#sfD1List .saved-round:not(.is-editing) :is(thead,tbody) tr>:nth-child(-n+3){width:30px;min-width:30px;max-width:30px;font-size:12px}
+#sfD1List .saved-round:not(.is-editing) :is(thead,tbody) tr>:nth-child(2){left:30px}
+#sfD1List .saved-round:not(.is-editing) :is(thead,tbody) tr>:nth-child(3){left:60px}
+#sfD1List .saved-round:not(.is-editing) tr>:nth-child(n+4){min-width:42px}
+#sfD1List .saved-round:not(.is-editing) .hole-score{width:34px;font-size:15px;border-radius:4px}
+#sfD1List .saved-round:not(.is-editing) .saved-gross{min-height:19px;line-height:19px}
+#sfD1List .saved-round:not(.is-editing) .score-details{line-height:12px;gap:1px;font-size:11px}
+#sfD1List .saved-round:not(.is-editing) .stroke-dots{font-size:9px;line-height:11px}
+#sfD1List .saved-round:not(.is-editing) .saved-hole-meta{white-space:normal;font-size:9px;line-height:1.15}
+#sfD1List .saved-round:not(.is-editing) tfoot td{padding-block:3px}
+#sfD1List .saved-round:not(.is-editing) .out-summary td{padding-block:3px}
+#savedRoundsPage>section:first-child{padding:7px;margin-bottom:6px}
+#savedRoundsPage #backSavedRounds{margin:0 auto 5px;padding:5px 10px}
+#savedRoundsPage #sfD1Status{margin:4px 0}
+#savedRoundsPage #sfD1Status:empty{display:none}
+#savedRoundsPage #refreshSavedRounds{margin-top:5px;padding:5px 10px}
 </style>
 <main id="homePage" class="home-page">
   
@@ -1144,7 +1169,7 @@ function renderD1Groups(){
     const first=group[0], date=new Date(first.date), roundKey=first.groupId||first.id;
     const editing=sfEditingRoundId===roundKey;
     const section=document.createElement('section'), details=document.createElement('details'), summary=document.createElement('summary');
-    section.className='panel saved-round';
+    section.className='panel saved-round'+(editing?' is-editing':'');
     details.open=groupIndex===0||editing;
     summary.textContent=[Number.isFinite(date.getTime())?date.toLocaleDateString('nb-NO'):null,group.map(p=>p.name).join(', ')].filter(Boolean).join(' · ');
     const course=document.createElement('span');
