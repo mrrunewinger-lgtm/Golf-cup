@@ -320,8 +320,8 @@ header h1 .home-banner {max-width:100%; min-width:0; flex:0 1 auto}
 #sfD1List .saved-round:not(.is-editing) :is(thead,tbody) tr>:nth-child(3){left:60px}
 #sfD1List .saved-round:not(.is-editing) tr>:nth-child(n+4){min-width:42px}
 /* Vertical player names keep the saved scorecard columns narrow. */
-#sfD1List .saved-player-heading{vertical-align:bottom}
-#sfD1List .saved-player-name{display:inline-block;writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;line-height:1.2;padding-block:2px;padding-inline:4px}
+#sfD1List :is(.saved-player-heading,.saved-meta-heading){vertical-align:bottom}
+#sfD1List :is(.saved-player-name,.saved-meta-label){display:inline-block;writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;line-height:1.2;padding-block:2px;padding-inline:4px}
 #sfD1List .saved-player-heading .saved-tee{max-width:38px;margin:2px auto 0;white-space:normal;overflow-wrap:anywhere;line-height:1.1}
 #sfD1List .saved-round:not(.is-editing) .hole-score{width:34px;font-size:15px;border-radius:4px}
 #sfD1List .saved-round:not(.is-editing) .saved-gross{min-height:19px;line-height:19px}
@@ -1194,7 +1194,8 @@ function renderD1Groups(){
     frame.className='scroll sf-card-frame';
     const heading=table.createTHead().insertRow();
     for(const title of ['Hull','Par','Index']){
-      const th=document.createElement('th');th.scope='col';th.textContent=title;heading.append(th);
+      const th=document.createElement('th');th.scope='col';th.className='saved-meta-heading';
+      const label=document.createElement('span');label.className='saved-meta-label';label.textContent=title;th.append(label);heading.append(th);
     }
     const standardTee=savedGroupStandardTee(group);
     for(const player of group){
