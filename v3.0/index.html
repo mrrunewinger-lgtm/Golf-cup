@@ -319,7 +319,7 @@ header h1 .home-banner {max-width:100%; min-width:0; flex:0 1 auto}
 <h2 id="pageTitle3" class="page-title">Golf Cup</h2>
 <div class="panel turneringsvalg"><label class="field-label">Turnering<select id="tournament" aria-label="Turnering" onchange="switchTournament(this.value)"></select></label><div class="tournament-actions" data-edit><button data-edit class="danger" onclick="removeTournament()">Slett turnering</button><button data-edit onclick="newTournament()">Ny turnering</button><button data-edit onclick="renameTournament()">Endre navn</button></div></div>
 <nav id="cupTabs" aria-label="Golf Cup"><button id="tab-stand" class="active" onclick="tab('stand')">Resultater</button><button id="tab-rounds" onclick="tab('rounds')">Alle runder</button><button data-edit id="tab-players" onclick="tab('players')">Spillere</button></nav>
-<section id="stand"><div data-edit class="panel"><h3>Registrer runde</h3><div class="row"><label>Spiller<select id="who" style="width:100%;padding:10px;font-size:16px"></select></label><label>Brutto slag<input id="gross" type="number" min="0" step="1" inputmode="numeric" placeholder="Slag"></label><button onclick="addRound()">Lagre</button></div></div><div class="panel resultat-panel"><h3 class="resultat-tittel">Stilling</h3><div class="scroll"><table><thead><tr><th scope="col" aria-label="Plassering"></th><th>Spiller</th><th>Tildelte slag</th><th>Brutto</th><th>Netto</th></tr></thead><tbody id="board"></tbody></table></div></div></section>
+<section id="stand"><button type="button" id="startCupRound3" class="primary3" style="margin-bottom:12px" disabled onclick="startCupRound3()">＋ Registrer ny runde</button><div data-edit class="panel"><h3>Registrer ny runde</h3><div class="row"><label>Spiller<select id="who" style="width:100%;padding:10px;font-size:16px"></select></label><label>Brutto slag<input id="gross" type="number" min="0" step="1" inputmode="numeric" placeholder="Slag"></label><button onclick="addRound()">Lagre</button></div></div><div class="panel resultat-panel"><h3 class="resultat-tittel">Stilling</h3><div class="scroll"><table><thead><tr><th scope="col" aria-label="Plassering"></th><th>Spiller</th><th>Tildelte slag</th><th>Brutto</th><th>Netto</th></tr></thead><tbody id="board"></tbody></table></div></div></section>
 <section id="rounds" class="hidden"><div class="panel resultat-panel"><h3 class="resultat-tittel">Alle spilte runder</h3><div class="scroll"><table><thead id="roundHead"></thead><tbody id="roundBody"></tbody></table></div></div></section>
 <section data-edit id="players" class="hidden"><div class="panel"><h3>Administrer spillere</h3><div id="playerRows"></div><div class="row"><label>Nytt navn<input id="newName" maxlength="10" placeholder="Navn"></label><label>HCP<input id="newHcp" type="number" step="0.1" value="0" inputmode="decimal"></label><button onclick="addPlayer()">Legg til</button></div></div></section>
 <section id="stableford" class="hidden"><div class="panel sf-main-panel"><button type="button" id="startRound3" class="primary3">＋ Registrer ny runde</button><div hidden><label hidden>Spiller<input id="sfName" list="sfNames"><datalist id="sfNames"></datalist></label><label>Land<input id="sfCountry"></label><label>Bane<input id="sfCourse"></label><label>Utslagssted<input id="sfTee"></label></div><div id="coursePicker3" class="panel"><label>Velg bane og utslagssted<select id="sfPrevious" style="width:100%;font-size:16px"></select></label> </div><div hidden><label hidden>Handicapindeks<input id="sfHcp" type="number" step="0.1"></label><label>Slope<input id="sfSlope" type="number"></label><label>Course Rating<input id="sfCR" type="number" step="0.1"></label></div><p id="sfAllowance" hidden></p><div class="scroll" hidden><table><thead><tr><th>Hull</th><th>Par</th><th>Indeks</th><th>Brutto</th><th>Mottatt</th><th>Poeng</th></tr></thead><tbody id="sfRows"></tbody></table></div><p id="sfTotal" hidden></p><div id="sfMulti"><div class="sf-setup-actions"><button type="button" id="sfPlayerToggle" hidden aria-expanded="false" aria-controls="sfPlayerPanel">Vis spillere</button></div><div id="roundEntry" hidden><h3 id="roundTitle3">Scorekort</h3><div id="sfPlayerPanel" hidden><button type="button" onclick="sfMultiLoad()">Hent spillere fra valgt turnering</button><p class="note">Velg bane og utslagssted ovenfor. Alle bruker valgt tee som standard; spillehandicap kan justeres individuelt.</p><div id="sfMultiPlayers"></div></div><fieldset id="quickScores"><legend>Hurtigregistrering</legend>
@@ -332,14 +332,14 @@ header h1 .home-banner {max-width:100%; min-width:0; flex:0 1 auto}
 <p>Hver spiller kan registrere opptil ti runder. Etter fire gyldige runder får spilleren en plassering. Lavest sum av de fire beste nettoscorene vinner. Runder med 0 slag vises i oversikten og holdes utenfor beregningen.</p>
 <p>Åpne «Alle runder» for å se brutto og netto per runde. Grønne felt viser rundene som teller. Sveip sidelengs for å se flere runder. Trykk «Oppdater» for å hente siste resultatliste.</p>
 <h3>For administrator</h3>
-<p>Trykk «Admin login» og logg inn. Under «Resultater» velger du spiller, skriver inn brutto slag og trykker «Lagre». For å rette eller slette en runde, trykk på resultatet under «Alle runder».</p>
+<p>Trykk «Registrer ny runde» under «Resultater» og logg inn om nødvendig. Velg spiller, skriv inn brutto slag og trykk «Lagre». For å rette eller slette en runde, trykk på resultatet under «Alle runder».</p>
 <p>Under «Spillere» kan du endre navn og handicap. Endrer du handicap, beregnes også tidligere nettoscorer på nytt. Når du er logget inn, finner du eksport og import under «Sikkerhetskopi».</p>
 </div>
 <a class="home-return" id="homeReturn" href="#forside">Forside</a>
 </footer>
 </main>
 <dialog id="roundLogin3" aria-labelledby="roundLoginTitle3">
-<form id="roundLoginForm3"><h3 id="roundLoginTitle3">Administrator</h3><p>Logg inn for å lagre runden i D1.</p><label>Administratorpassord<input type="password" required autocomplete="current-password" id="roundPassword3"></label><p id="roundLoginStatus3" role="status"></p><div class="course-actions"><button type="submit" class="primary3">Logg inn og lagre</button><button type="button" id="roundLoginCancel3">Avbryt</button></div></form></dialog>
+<form id="roundLoginForm3"><h3 id="roundLoginTitle3">Administrator</h3><p id="roundLoginAction3">Logg inn for å lagre runden i D1.</p><label>Administratorpassord<input type="password" required autocomplete="current-password" id="roundPassword3"></label><p id="roundLoginStatus3" role="status"></p><div class="course-actions"><button type="submit" class="primary3" id="roundLoginSubmit3">Logg inn og lagre</button><button type="button" id="roundLoginCancel3">Avbryt</button></div></form></dialog>
 <main id="manualCourse" hidden>
   <section class="panel">
     <button type="button" id="backManual">Tilbake til Stableford</button>
@@ -504,7 +504,8 @@ function updateNav3(page){
  links[3].href=cup?'#golf-cup':'#lagrede-runder';
  links[2].onclick=cup?e=>{e.preventDefault();tab('stand');window.scrollTo(0,0)}:null;
  links[3].onclick=cup?e=>{e.preventDefault();tab('rounds');window.scrollTo(0,0)}:null;
- links[1].onclick=()=>{document.body.classList.add('round-started3');if(location.hash==='#stableford')startRound3()};
+ links[1].href=cup?'#golf-cup':'#stableford';
+ links[1].onclick=cup?e=>{e.preventDefault();startCupRound3()}:()=>{document.body.classList.add('round-started3');if(location.hash==='#stableford')startRound3()};
  const active=({'#stableford':'new','#stableford-resultater':'results','#lagrede-runder':'rounds','#administrasjon':'admin','#golf-cup':'results'})[page];
  for(const link of links){if(link.dataset.nav===active)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current')}
 }
@@ -531,7 +532,17 @@ function startRound3(){
  }
  list.focus();
 }
-function requestRoundLogin3(){
+function startCupRound3(){
+ if(busy||!ready||!shared)return;
+ tab('stand');window.scrollTo(0,0);
+ if(password){el('who').focus();return}
+ requestRoundLogin3('cup');
+}
+let roundLoginMode3='stableford';
+function requestRoundLogin3(mode='stableford'){
+ roundLoginMode3=mode;
+ el('roundLoginAction3').textContent=mode==='cup'?'Logg inn for å registrere en ny Golf Cup-runde.':'Logg inn for å lagre runden i D1.';
+ el('roundLoginSubmit3').textContent=mode==='cup'?'Logg inn':'Logg inn og lagre';
  const dialog=el('roundLogin3');el('roundPassword3').value='';el('roundLoginStatus3').textContent='';
  if(!dialog.open)dialog.showModal();el('roundPassword3').focus();
 }
@@ -585,6 +596,8 @@ function controls() {
   el('adminTools3').classList.toggle('admin-logged3',Boolean(password));
   const editing = Boolean(password && ready && !busy && shared);
   document.body.classList.toggle('editing', editing);
+  el('startCupRound3').hidden = editing;
+  el('startCupRound3').disabled = busy || !ready || !shared;
   el('login').disabled = busy || !ready;
   const open = !el('credentials').hidden;
   el('login').setAttribute('aria-expanded', String(open));
@@ -753,7 +766,7 @@ function tab(selected) {
     button.classList.toggle('active', button.id === 'tab-' + selected);
   }
 }
-function addRound(){let p=activeTournament().players.find(x=>x.id===document.getElementById('who').value),raw=document.getElementById('gross').value.trim(),n=Number(raw);if(!p||raw===''||!Number.isInteger(n)||n<0){alert('Skriv inn et gyldig antall slag (0 eller mer).');return}if(p.rounds.length>=10){alert('Denne spilleren har allerede 10 runder.');return}p.rounds.push(n);document.getElementById('gross').value='';save()}
+function addRound(){if(!password||busy||!ready||!shared)return;let p=activeTournament().players.find(x=>x.id===document.getElementById('who').value),raw=document.getElementById('gross').value.trim(),n=Number(raw);if(!p||raw===''||!Number.isInteger(n)||n<0){alert('Skriv inn et gyldig antall slag (0 eller mer).');return}if(p.rounds.length>=10){alert('Denne spilleren har allerede 10 runder.');return}p.rounds.push(n);document.getElementById('gross').value='';save()}
 function addPlayer(){let name=document.getElementById('newName').value.trim().slice(0,10),hcp=Number(document.getElementById('newHcp').value);if(!name||!Number.isFinite(hcp)){alert('Oppgi navn og gyldig handicap.');return}activeTournament().players.push({id:crypto.randomUUID(),name,hcp,rounds:[]});document.getElementById('newName').value='';save()}
 function updatePlayer(id){let p=activeTournament().players.find(x=>x.id===id),name=document.getElementById('n'+id).value.trim().slice(0,10),hcp=Number(document.getElementById('h'+id).value);if(!name||!Number.isFinite(hcp)){alert('Ugyldig navn eller handicap.');return}p.name=name;p.hcp=hcp;save()}
 function removePlayer(id){let p=activeTournament().players.find(x=>x.id===id);if(confirm('Slette '+p.name+' og alle rundene?')){activeTournament().players=activeTournament().players.filter(x=>x.id!==id);save()}}
@@ -2231,7 +2244,7 @@ el('roundLoginForm3').onsubmit=async e=>{
  const status=el('roundLoginStatus3');busy=true;controls();status.textContent='Logger inn …';
  let ok=false;try{await verifyAdminPassword(el('roundPassword3').value);ok=true}catch(err){status.textContent=err.message}
  finally{busy=false;controls()}
- if(ok){el('roundPassword3').value='';el('roundLogin3').close();sfMultiSave()}
+ if(ok){el('roundPassword3').value='';el('roundLogin3').close();if(roundLoginMode3==='cup'){startCupRound3()}else{sfMultiSave()}}
 };
 </script></body></html>
 
