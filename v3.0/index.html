@@ -331,6 +331,15 @@ header h1 .home-banner {max-width:100%; min-width:0; flex:0 1 auto}
 #savedRoundsPage #sfD1Status{margin:4px 0}
 #savedRoundsPage #sfD1Status:empty{display:none}
 #savedRoundsPage #refreshSavedRounds{margin-top:5px;padding:5px 10px}
+/* Compact Golf Cup round overview; keep player names pinned and edit targets accessible. */
+#rounds .resultat-panel{padding:5px 4px;margin-bottom:8px}
+#rounds .resultat-tittel{margin-bottom:4px}
+#rounds table{width:max-content;max-width:none;font-size:13px}
+#rounds :is(th,td){padding:3px 2px;line-height:1.15}
+#rounds :is(th:first-child,td.name){padding-inline:4px 6px}
+#rounds .round-btn{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:50px;min-width:50px;min-height:44px;padding:3px 2px;border-radius:5px;font-size:14px;line-height:1.15;font-variant-numeric:tabular-nums}
+#rounds .round-net{margin-top:1px;font-size:11px;line-height:1.1;white-space:normal}
+body:not(.editing) #rounds .round-btn{min-height:0}
 </style>
 <main id="homePage" class="home-page">
   
