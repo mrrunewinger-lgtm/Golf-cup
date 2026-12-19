@@ -181,7 +181,8 @@ body:has(:is(#homePage, #cupPage, #manualCourse, #savedRoundsPage, #stablefordRe
 #sfD1List .stroke-dots {font-size:10px; line-height:12px; color:#285b3a; overflow-wrap:anywhere}
 #sfD1List .out-summary td, #sfD1List tfoot td {font-weight:700; border-block:1px solid #83a68e; white-space:pre-line}
 #sfD1List tfoot tr>td:nth-child(n) {position:static; width:auto; min-width:0; max-width:none; box-shadow:none}
-#sfD1List tfoot td:first-child {text-align:left}
+/* Keep the four summary labels fixed at the left edge, like Hull/Par/Index. */
+#sfD1List tfoot tr>td:first-child {position:sticky;left:0;z-index:2;text-align:left;background:var(--course-meta-bg,#09291d);box-shadow:2px 0 #83a68e}
 #sfD1List .saved-round {margin-bottom:12px}
 #sfD1List summary {cursor:pointer; font-weight:700; padding:4px 0}
 #sfD1List .saved-round-course{display:inline;overflow-wrap:anywhere}
