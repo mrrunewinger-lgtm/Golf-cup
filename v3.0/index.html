@@ -55,11 +55,14 @@ body:not(.editing) [data-edit]{display:none!important}body:not(.editing) .round-
 #sfMultiCard :is(thead,tbody) tr>:first-child{box-sizing:border-box;width:var(--hole-width);min-width:var(--hole-width);max-width:var(--hole-width)}
 #sfMultiCard :is(thead,tbody) tr>:nth-child(2){box-sizing:border-box;width:var(--par-width);min-width:var(--par-width);max-width:var(--par-width);left:var(--hole-width)}
 #sfMultiCard :is(thead,tbody) tr>:nth-child(3){left:calc(var(--hole-width) + var(--par-width));box-shadow:2px 0 #83a68e}
-#sfMultiCard :is(thead,tbody) tr>:is(:nth-child(2),:nth-child(3)){position:sticky;background:var(--hole-background);z-index:1} #sfMultiPlayers{display:grid;grid-template-columns:minmax(0,1fr) 5.5rem;align-items:center;gap:3px 8px;border:1px solid #83a68e;border-radius:8px;padding:6px 9px;margin:6px 0;font-size:14px}
+#sfMultiCard :is(thead,tbody) tr>:is(:nth-child(2),:nth-child(3)){position:sticky;background:var(--hole-background);z-index:1} #sfMultiPlayers{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);align-items:center;gap:3px 8px;border:1px solid #83a68e;border-radius:8px;padding:6px 9px;margin:6px 0;font-size:14px}
 #sfMultiPlayers:empty{display:none}
 #sfMultiPlayers label{display:flex;align-items:center;gap:7px;min-width:0;min-height:34px;margin:0;overflow-wrap:anywhere}
 #sfMultiPlayers input[type=checkbox]{flex:none;margin:0}
 #sfMultiPlayers input[type=number]{width:100%;box-sizing:border-box;margin:0;padding:4px;text-align:center;font-size:16px}
+#sfMultiPlayers .player-round-settings{min-width:0}
+#sfMultiPlayers [data-player-tee]{width:100%;min-width:0}
+#sfMultiPlayers .player-assigned-strokes{display:block;font-size:13px;margin-block:3px}
 #sfMultiPlayers strong:last-of-type{text-align:center} nav{flex-wrap:wrap} nav button{flex:1;min-width:0} #rounds td.name{max-width:none;overflow:visible}.tournament-actions { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin-top:8px; }
 .tournament-actions button { min-width:0; padding-inline:4px; white-space:normal; }
 #quickScores{margin:12px 0;padding:10px;min-width:0} .quick-select{display:flex;gap:8px}.quick-select label{min-width:0}.quick-select select{display:block;max-width:100%;font-size:16px}#quickFacts{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;padding:5px 8px;background:#dcefe1;color:#173e29;border-radius:4px;font-size:14px}#quickKeys{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:8px 0}#quickKeys button{margin:0;min-height:44px;touch-action:manipulation}#quickKeys [aria-pressed=true]{outline:3px solid currentColor;outline-offset:-5px}#sfMultiCard tfoot td{font-weight:700;background:#195137;color:white;border-top:1px solid #83a68e}
@@ -1542,7 +1545,7 @@ function updateTeeChoices(){
       sfMultiRender();
       return;
     }
-    select.replaceChildren(new Option('Gruppens utslagssted',''));
+    select.replaceChildren(new Option(sfGet('sfTee').value.trim() || 'Gruppens utslagssted',''));
     for(const [key,tee] of choices) select.add(new Option(tee.tee,key));
     select.value=player.teeData?courseKey(player.teeData):'';
   }
@@ -1566,7 +1569,31 @@ if (multi.length) {
     root.append(heading);
   }
 }
-multi.forEach((p,j)=>{let l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.style.width='auto';c.checked=p.selected;c.onchange=()=>{p.selected=c.checked;sfMultiRender()};l.append(c,document.createTextNode(p.name+' · HCP '+p.hcp));let n=document.createElement('input');n.type='number';n.placeholder='Auto';n.setAttribute('aria-label','Overstyr spille-HCP for '+p.name);n.value=p.override;n.oninput=()=>{p.override=n.value;sfMultiCalc();showQuickScore()};const settings=document.createElement('div');settings.append(teeControl(p,j),n);root.append(l,settings)});let head=table.createTHead().insertRow();['Hull','Par','Indeks',...multi.filter(p=>p.selected).map(p=>p.name)].forEach(v=>{let th=document.createElement('th');th.textContent=v;head.append(th)});let body=table.createTBody();for(let i=0;i<18;i++){let r=body.insertRow();const number=document.createElement('span');number.className='hole-number';number.textContent=i+1;r.insertCell().append(number);for(let k of ['par','si']){let c=r.insertCell();c.id='m'+k+i;let n=document.createElement('input');n.type='number';n.inputMode='numeric';n.value=sfGet('sf'+k+i).value;n.oninput=()=>{sfGet('sf'+k+i).value=n.value;sfMultiCalc()};c.append(n)}multi.forEach((p,j)=>{if(!p.selected)return;let c=r.insertCell(),n=document.createElement('input'),q=document.createElement('output');n.type='number';n.min=0;n.step=1;n.inputMode='numeric';n.value=p.scores[i];n.placeholder='–';n.setAttribute('aria-label',p.name+' bruttoslag hull '+(i+1));n.oninput=()=>{p.scores[i]=n.value;sfMultiCalc();showQuickScore()};q.id='mp'+j+'-'+i;q.style.fontSize='12px';q.style.whiteSpace='nowrap';let a=document.createElement('div');a.id='ma'+j+'-'+i;a.className='stroke-dots';a.setAttribute('role','img');const box=document.createElement('div');
+multi.forEach((player, index) => {
+  const label = document.createElement('label');
+  const checkbox = document.createElement('input');
+  checkbox.type = 'checkbox';
+  checkbox.style.width = 'auto';
+  checkbox.checked = player.selected;
+  checkbox.onchange = () => { player.selected = checkbox.checked; sfMultiRender(); };
+  label.append(checkbox, document.createTextNode(player.name + ' · HCP ' + player.hcp));
+
+  const assigned = document.createElement('output');
+  assigned.id = 'playerAssigned' + index;
+  assigned.className = 'player-assigned-strokes';
+  const override = document.createElement('input');
+  override.type = 'number';
+  override.placeholder = 'Overstyr';
+  override.setAttribute('aria-label', 'Overstyr tildelte slag for ' + player.name);
+  override.value = player.override;
+  override.oninput = () => { player.override = override.value; sfMultiCalc(); showQuickScore(); };
+
+  const settings = document.createElement('div');
+  settings.className = 'player-round-settings';
+  settings.append(teeControl(player, index), assigned, override);
+  root.append(label, settings);
+});
+let head=table.createTHead().insertRow();['Hull','Par','Indeks',...multi.filter(p=>p.selected).map(p=>p.name)].forEach(v=>{let th=document.createElement('th');th.textContent=v;head.append(th)});let body=table.createTBody();for(let i=0;i<18;i++){let r=body.insertRow();const number=document.createElement('span');number.className='hole-number';number.textContent=i+1;r.insertCell().append(number);for(let k of ['par','si']){let c=r.insertCell();c.id='m'+k+i;let n=document.createElement('input');n.type='number';n.inputMode='numeric';n.value=sfGet('sf'+k+i).value;n.oninput=()=>{sfGet('sf'+k+i).value=n.value;sfMultiCalc()};c.append(n)}multi.forEach((p,j)=>{if(!p.selected)return;let c=r.insertCell(),n=document.createElement('input'),q=document.createElement('output');n.type='number';n.min=0;n.step=1;n.inputMode='numeric';n.value=p.scores[i];n.placeholder='–';n.setAttribute('aria-label',p.name+' bruttoslag hull '+(i+1));n.oninput=()=>{p.scores[i]=n.value;sfMultiCalc();showQuickScore()};q.id='mp'+j+'-'+i;q.style.fontSize='12px';q.style.whiteSpace='nowrap';let a=document.createElement('div');a.id='ma'+j+'-'+i;a.className='stroke-dots';a.setAttribute('role','img');const box=document.createElement('div');
 box.className='hole-score';
 n.id='gross-'+j+'-'+i;
 q.htmlFor.add(n.id);
@@ -1594,13 +1621,19 @@ function sfMultiCalc(){let holes=Array.from({length:18},(_,i)=>({par:sfNum('sfpa
   if (cell) cell.textContent = nine.every(h => Number.isInteger(h.par) && h.par >= 3 && h.par <= 6)
     ? nine.reduce((sum, h) => sum + h.par, 0) : '–';
 }
-const rows=multi.flatMap((p,j)=>{if(!p.selected)return [];const tee=p.teeData;
+const groupTee = sfGet('sfTee').value.trim();
+const rows=multi.flatMap((p,j)=>{const tee=p.teeData;
 const playerHoles=tee?tee.holes:holes;
 const playerPar=playerHoles.reduce((sum,h)=>sum+h.par,0);
 const playerSlope=tee?Number(tee.slope):slope;
 const playerCR=tee?Number(tee.cr):cr;
 const ph=p.override!==''?Number(p.override):Math.round(p.hcp*playerSlope/113+playerCR-playerPar);
 const ok=validCourseHoles(playerHoles)&&Number.isInteger(ph)&&Math.abs(ph)<=100&&(p.override!==''||(playerSlope>=55&&playerSlope<=155&&playerCR>0));
+const teeSelect = document.querySelector('[data-player-tee="' + j + '"]');
+if (teeSelect?.options[0]) teeSelect.options[0].text = groupTee || 'Gruppens utslagssted';
+const assigned = sfGet('playerAssigned' + j);
+if (assigned) assigned.textContent = 'Tildelte slag: ' + (ok ? ph : '–');
+if (!p.selected) return [];
 let gross=0,net=0,points=0,played=0,picked=false;let results=playerHoles.map((h,i)=>{let g=p.scores[i]===''?NaN:Number(p.scores[i]),received=ph>=0?Math.floor(ph/18)+(h.si<=ph%18?1:0):-(Math.floor(-ph/18)+(h.si>18-(-ph%18)?1:0));let pts=ok&&Number.isInteger(g)&&g>=0?(g===0?0:Math.max(0,2+h.par+received-g)):null;if(pts!==null){played++;points+=pts;gross+=g;net+=g-received;if(g===0)picked=true}
 let e=sfGet('mp'+j+'-'+i);if(e)e.textContent=pts===null?'–':pts+'P';let a=sfGet('ma'+j+'-'+i);if(a){
   const label=ok?(received<0?'Avgitte slag: ':'Tildelte slag: ')+Math.abs(received):'Tildelte slag er ukjent';
