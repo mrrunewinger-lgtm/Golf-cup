@@ -446,6 +446,7 @@ body:not(.editing) #rounds .round-empty{background:transparent;color:inherit;fon
           <button type="button" class="active" id="saveCourseHoles">Lagre endringer i D1</button>
           <button type="button" id="reloadCourseHoles">Hent siste verdier</button>
           <button type="button" id="cancelCourseHoles">Avbryt</button>
+          <button type="button" class="danger" id="deleteSavedCourse">Slett bane</button>
         </div>
       </div>
       <p id="editCourseStatus" role="status"></p>
@@ -973,7 +974,7 @@ sfGet('sfNewRound').onclick=()=>{
 let sfShared=[], sfSaving=false, sfLastCard='';
 const savedCourseKey='purra-saved-courses-v1';
 const coursesApi=api.replace('/api/state','/api/courses');
-let sharedCourses=[], courseSaving=false, courseRequest=0, courseAliases=new Map(), aliasSupported=false;
+let sharedCourses=[], courseSaving=false, courseRequest=0, courseAliases=new Map(), aliasSupported=false, deletedCourses=new Set(), courseDeletionSupported=false;
 function courseIdentity(r){return JSON.stringify([r.country,r.course].map(v=>String(v||'').trim().toLowerCase()))}
 function courseAlias(r){return courseAliases.get(courseIdentity(r))||''}
 function courseDisplay(r){return courseAlias(r)||r.course||''}
@@ -985,10 +986,12 @@ async function fetchCourses() {
   const request=++courseRequest;
   const res=await fetch(coursesApi,{cache:'no-store'});
   if(!res.ok)throw Error();
-  const {courses,aliases}=await res.json();
+  const {courses,aliases,deleted}=await res.json();
   if(!Array.isArray(courses))throw Error();
   if(request===courseRequest){
     sharedCourses=courses;
+    courseDeletionSupported=Array.isArray(deleted);
+    if(courseDeletionSupported)deletedCourses=new Set(deleted);
     const prior=JSON.stringify([...courseAliases]);
     aliasSupported=Array.isArray(aliases);
     if(aliasSupported)courseAliases=new Map(aliases.map(a=>[a.id,a.alias]));
@@ -1045,7 +1048,7 @@ function renderPreviousCourses(){
   const selected = list.value === "" ? null : previousCourses[Number(list.value)];
   const courses=new Map();
   for(const r of sfShared){
-    if(!r.course || !validCourseHoles(r.holes)) continue;
+    if(!r.course || deletedCourses.has(courseIdentity(r)) || !validCourseHoles(r.holes)) continue;
     const key=courseKey(r);
     const prior=courses.get(key);
     if(!prior || String(r.date||'')>String(prior.date||'')) courses.set(key,r);
@@ -2169,6 +2172,49 @@ get('cancelCourseHoles').onclick=()=>{
   get('editCourseSelect').value='';
   resetCourseEditor();
   get('editCourseStatus').textContent='Endringene er avbrutt.';
+};
+get('deleteSavedCourse').onclick=async()=>{
+  const msg=get('editCourseStatus');
+  if(!editingCourse || courseSaving)return;
+  if(!password){msg.textContent='Logg inn som administrator for å slette banen.';return}
+  if(!courseDeletionSupported){msg.textContent='Sletting er ikke tilgjengelig på serveren ennå.';return}
+  const original=editingCourse, id=courseIdentity(original);
+  const name=courseDisplay(original);
+  if(!confirm('Slette «'+name+'» og alle utslagssteder fra baneregisteret? Tidligere lagrede runder beholdes.'))return;
+  courseSaving=true;
+  get('deleteSavedCourse').disabled=true;
+  get('saveCourseHoles').disabled=true;
+  get('editCourseSelect').disabled=true;
+  msg.textContent='Kontrollerer banen i D1 …';
+  try{
+    await fetchCourses();
+    const latest=sharedCourses.find(r=>courseKey(r)===courseKey(original));
+    if(!latest || JSON.stringify(latest)!==JSON.stringify(original)){
+      msg.textContent='Banen er endret. Hent siste verdier før sletting.';
+      return;
+    }
+    const response=await fetch(coursesApi,{method:'DELETE',headers:{
+      Authorization:'Bearer '+encodeURIComponent(password),'Content-Type':'application/json'
+    },body:JSON.stringify({course:{country:original.country,course:original.course}})});
+    if(!response.ok)throw Error('D1 avviste slettingen (HTTP '+response.status+').');
+    const result=await response.json();
+    if(!result.deleted)throw Error('D1 bekreftet ikke slettingen.');
+    await fetchCourses();
+    if(sharedCourses.some(r=>courseIdentity(r)===id) || !deletedCourses.has(id)){
+      throw Error('Kunne ikke bekrefte slettingen. Oppdater baneregisteret.');
+    }
+    resetCourseEditor();
+    get('editCourseSelect').value='';
+    msg.textContent='«'+name+'» er slettet fra baneregisteret. Tidligere runder er beholdt.';
+  }catch(error){
+    msg.textContent=error.message||'Kunne ikke bekrefte slettingen. Oppdater baneregisteret.';
+  }finally{
+    courseSaving=false;
+    get('deleteSavedCourse').disabled=false;
+    get('saveCourseHoles').disabled=false;
+    get('editCourseSelect').disabled=!sharedCourses.length;
+    renderCourseEditorChoices();
+  }
 };
 get('saveCourseHoles').onclick=async()=>{
   const msg=get('editCourseStatus');
