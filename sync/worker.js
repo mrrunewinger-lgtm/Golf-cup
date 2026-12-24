@@ -127,23 +127,43 @@ async function coursesApi(request, env) {
   if (origins.has(origin)) cors['Access-Control-Allow-Origin'] = origin;
   const reply = (data, status = 200) => Response.json(data, { status, headers: cors });
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: {
-    ...cors, 'Access-Control-Allow-Headers': 'Authorization, Content-Type', 'Access-Control-Allow-Methods': 'GET, PUT, OPTIONS'
+    ...cors, 'Access-Control-Allow-Headers': 'Authorization, Content-Type', 'Access-Control-Allow-Methods': 'GET, PUT, DELETE, OPTIONS'
   } });
-  if (!['GET', 'PUT'].includes(request.method)) return reply({}, 405);
-  if (request.method === 'PUT' && (!env.ADMIN_PASSWORD ||
+  if (!['GET', 'PUT', 'DELETE'].includes(request.method)) return reply({}, 405);
+  if (request.method !== 'GET' && (!env.ADMIN_PASSWORD ||
     request.headers.get('Authorization') !== 'Bearer ' + encodeURIComponent(env.ADMIN_PASSWORD))) return reply({}, 401);
   try {
     await env.DB.prepare('CREATE TABLE IF NOT EXISTS stableford_courses (id TEXT PRIMARY KEY, data TEXT NOT NULL)').run();
     await env.DB.prepare('CREATE TABLE IF NOT EXISTS stableford_course_aliases (id TEXT PRIMARY KEY, alias TEXT NOT NULL)').run();
+    await env.DB.prepare('CREATE TABLE IF NOT EXISTS stableford_deleted_courses (id TEXT PRIMARY KEY)').run();
     if (request.method === 'GET') {
       const { results } = await env.DB.prepare('SELECT data FROM stableford_courses ORDER BY id').all();
       const { results: aliases } = await env.DB.prepare('SELECT id, alias FROM stableford_course_aliases').all();
-      return reply({ courses: results.map(row => JSON.parse(row.data)), aliases });
+      const { results: deleted } = await env.DB.prepare('SELECT id FROM stableford_deleted_courses').all();
+      return reply({ courses: results.map(row => JSON.parse(row.data)), aliases, deleted: deleted.map(row => row.id) });
     }
     const raw = await request.text();
     if (raw.length > 200000) return reply({}, 413);
     let body;
     try { body = JSON.parse(raw); } catch { return reply({}, 400); }
+    if (request.method === 'DELETE') {
+      const c = body?.course;
+      if (!c || typeof c.country !== 'string' || c.country.length > 200 ||
+          typeof c.course !== 'string' || !c.course.trim() || c.course.length > 200) return reply({}, 400);
+      const id = JSON.stringify([c.country, c.course].map(v => v.trim().toLowerCase()));
+      const { results } = await env.DB.prepare('SELECT id, data FROM stableford_courses').all();
+      const matches = results.filter(row => {
+        const r = JSON.parse(row.data);
+        return JSON.stringify([r.country, r.course].map(v => String(v || '').trim().toLowerCase())) === id;
+      });
+      if (!matches.length) return reply({}, 404);
+      await env.DB.batch([
+        ...matches.map(row => env.DB.prepare('DELETE FROM stableford_courses WHERE id=?').bind(row.id)),
+        env.DB.prepare('DELETE FROM stableford_course_aliases WHERE id=?').bind(id),
+        env.DB.prepare('INSERT OR IGNORE INTO stableford_deleted_courses(id) VALUES(?)').bind(id)
+      ]);
+      return reply({ deleted: true, count: matches.length });
+    }
     if (!Array.isArray(body?.courses) || body.courses.length > 50 || (!body.courses.length && !body.alias)) return reply({}, 400);
     const courses = body.courses.map(normalizeCourse);
     if (courses.some(course => !course)) return reply({}, 400);
@@ -153,6 +173,10 @@ async function coursesApi(request, env) {
       return env.DB.prepare('INSERT INTO stableford_courses(id,data) VALUES(?,?) ON CONFLICT(id) ' + conflict)
         .bind(id, JSON.stringify(course));
     });
+    for (const course of courses) {
+      const id = JSON.stringify([course.country, course.course].map(v => v.toLowerCase()));
+      statements.push(env.DB.prepare('DELETE FROM stableford_deleted_courses WHERE id=?').bind(id));
+    }
     if (body.alias !== undefined) {
       const a = body.alias;
       if (!a || !['country','course','alias'].every(k => typeof a[k] === 'string') ||
